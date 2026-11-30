@@ -27,7 +27,7 @@ Type the amount, tap a category, save. That's it.
 - **Private.** No account, no network, no ads. Your data stays on your phone.
 - **94 charts, your layout.** Build your own month and year dashboards from accounts, categories, transactions, savings and budget charts.
 - **One file holds everything.** Back up and restore with a single `.sqlite` file.
-- **Light.** About 4 MB, starts quickly, and stays smooth on older phones.
+- **Light.** About 12 MB, starts quickly, and stays smooth on older phones.
 - **English and Vietnamese.**
 
 ## Features
@@ -126,6 +126,11 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - Tap a transaction to edit or delete it.
 
 <br clear="right" />
+
+### Built-in guides
+
+- **A short tour** opens on the first launch. Close it with the **x**, the last page's button or a tap outside.
+- **Settings → How to use the app** lists 16 questions. Tap one to see each step in order, mostly as animated screenshots with numbered taps, in the app's language.
 
 ### Settings and data
 

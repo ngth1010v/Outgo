@@ -85,6 +85,13 @@ class SettingRepository(private val context: Context, private val settingDao: Se
     suspend fun setPredictMinConfidence(percent: Int) =
         settingDao.set(SettingEntity(SettingKeys.PREDICT_MIN_CONFIDENCE, percent.toString()))
 
+    /** True once, on a fresh install: the first-launch tour should open now (see [SettingKeys.TOUR_PENDING]). */
+    suspend fun takeTourPending(): Boolean {
+        if (settingDao.get(SettingKeys.TOUR_PENDING) != "1") return false
+        setFlag(SettingKeys.TOUR_PENDING, false)
+        return true
+    }
+
     private suspend fun setFlag(key: String, value: Boolean) {
         settingDao.set(SettingEntity(key, if (value) "1" else "0"))
     }

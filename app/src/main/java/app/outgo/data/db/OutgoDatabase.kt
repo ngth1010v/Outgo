@@ -400,15 +400,20 @@ private object OutgoCallback : RoomDatabase.Callback() {
         val vi = Locale.getDefault().language == "vi"
         fun t(viName: String, enName: String) = if (vi) viName else enName
 
+        fun setting(key: String, value: String) {
+            db.insert(
+                "setting",
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                ContentValues().apply {
+                    put("key", key)
+                    put("value", value)
+                },
+            )
+        }
+
         // The fresh install's currency: its region's, see Money.regionalSymbol.
-        db.insert(
-            "setting",
-            android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
-            ContentValues().apply {
-                put("key", SettingKeys.CURRENCY)
-                put("value", Money.regionalSymbol())
-            },
-        )
+        setting(SettingKeys.CURRENCY, Money.regionalSymbol())
+        setting(SettingKeys.TOUR_PENDING, "1")
 
         // Trades go to a subaccount, so the parent gets its default one (same color, its own name
         // so the two can be told apart).

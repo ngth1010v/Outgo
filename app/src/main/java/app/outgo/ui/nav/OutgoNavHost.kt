@@ -23,9 +23,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -43,6 +46,9 @@ import app.outgo.ui.component.LocalSwipeParent
 import app.outgo.ui.component.rememberSwipeLevel
 import app.outgo.ui.component.swipeShift
 import app.outgo.ui.component.swipeStep
+import app.outgo.ui.guide.Guide
+import app.outgo.ui.guide.GuideDialog
+import app.outgo.ui.guide.GuideScreen
 import app.outgo.ui.history.HistoryScreen
 import app.outgo.ui.history.HistoryTabScreen
 import app.outgo.ui.home.HomeScreen
@@ -111,10 +117,19 @@ fun OutgoRoot(openSetting: Boolean = false) {
     val negativeBalance by remember { accounts.observeActive().map { all -> all.any { !it.isParent && it.balance < 0 } } }
         .collectAsState(initial = false)
 
+    // The guide popup on screen, if any: the tour on a fresh install, or one picked on GuideScreen.
+    var guide by rememberSaveable { mutableStateOf<Guide?>(null) }
+    val settings = LocalAppContainer.current.settingRepository
+    LaunchedEffect(Unit) {
+        withFrameNanos { } // the first frame never waits for the database
+        if (settings.takeTourPending()) guide = Guide.TOUR
+    }
+
     // A page over the whole app, bottom bar included (a chart shown full screen).
     val overlay = remember { OverlayHost() }
     CompositionLocalProvider(LocalOverlayHost provides overlay) {
-    Box {
+    // Blurred behind a guide. Does nothing below Android 12, where the popup only dims the app.
+    Box(if (guide != null) Modifier.blur(12.dp) else Modifier) {
     Scaffold(
         bottomBar = {
             OutgoBottomBar(
@@ -181,6 +196,13 @@ fun OutgoRoot(openSetting: Boolean = false) {
                     TradeScreen(editingTradeId = tradeId, onClose = { navController.popBackStack() })
                 }
 
+                composable(Routes.GUIDE) {
+                    GuideScreen(
+                        onBack = { navController.popBackStack(Routes.GUIDE, inclusive = true) },
+                        onOpen = { guide = it },
+                    )
+                }
+
                 composable(Routes.DRAFTS) {
                     DraftListScreen(
                         // Only while it is on the stack: it can close itself and be closed by Back at once.
@@ -235,6 +257,7 @@ fun OutgoRoot(openSetting: Boolean = false) {
     OverlayHostContent(overlay)
     }
     }
+    guide?.let { GuideDialog(it, onDismiss = { guide = null }) }
 }
 
 @Composable
@@ -263,7 +286,7 @@ private fun TabContent(route: String, shown: Boolean, navController: NavHostCont
             visible = shown,
             onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
         )
-        Routes.SETTING -> SettingScreen()
+        Routes.SETTING -> SettingScreen(onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } })
     }
 }
 

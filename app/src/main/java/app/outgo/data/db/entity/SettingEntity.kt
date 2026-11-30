@@ -71,4 +71,10 @@ object SettingKeys {
 
     /** Lowest confidence, in percent, a Trade screen prediction needs to show. Absent row means 60. */
     const val PREDICT_MIN_CONFIDENCE = "predict_min_confidence"
+
+    /**
+     * "1" until the first-launch tour has opened. Only a new database gets the row, so an absent one
+     * (every older install and backup) means no tour.
+     */
+    const val TOUR_PENDING = "tour_pending"
 }

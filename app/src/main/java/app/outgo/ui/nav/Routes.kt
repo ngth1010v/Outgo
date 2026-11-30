@@ -23,6 +23,9 @@ object Routes {
     const val TRADE_EDIT_PATTERN = "trade/edit/{tradeId}"
     fun tradeEdit(tradeId: Long) = "trade/edit/$tradeId"
 
+    /** The list of how-to questions, opened from Setting. */
+    const val GUIDE = "guide"
+
     /** The draft list (Add screen's "Draft (n)"), and the editor of one of its transactions. */
     const val DRAFTS = "drafts"
     const val DRAFT_EDIT_PATTERN = "drafts/edit/{draftId}"

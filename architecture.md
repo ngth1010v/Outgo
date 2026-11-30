@@ -132,7 +132,7 @@ app/src/main/java/app/outgo/
 │   ├── nav/                    # Routes, OutgoNavHost, BottomBar
 │   ├── theme/                  # màu, typography, BudgetColors
 │   ├── component/              # AmountField, IconGrid, BudgetProgress, PlusRow, EditSheet
-│   ├── trade/  home/  balance/  category/  history/  analysis/  setting/
+│   ├── trade/  home/  balance/  category/  history/  analysis/  setting/  guide/
 └── util/                       # MoneyFormat, MonthKey, Clock
 app/src/main/assets/icons/      # icon có sẵn (PNG)
 app/src/main/res/drawable/      # ph_*.xml (Phosphor vector cho bottom bar)
@@ -605,6 +605,9 @@ flowchart TB
     AccountSheet & CategorySheet & SavingSheet --> IconPicker["sheet: chọn / import icon"]
     Setting --> Backup["backup / restore"]
     Setting --> IconLib["quản lý icon"]
+    Setting --> Guide["guide: danh sách câu hỏi"]
+    Guide --> GuidePopup["popup hướng dẫn"]
+    Launch -. "chỉ lần đầu sau khi cài" .-> GuidePopup
 ```
 
 Tất cả popup được hiện bằng `ModalBottomSheet`, không phải route riêng. Nhờ vậy màn phía sau không phải dựng lại và việc đóng/mở tốn ít chi phí.
@@ -949,9 +952,16 @@ Biểu đồ **trung bình mỗi tháng** của năm (`YEAR_*_AVG_SHARE`, theo t
 | Hiển thị | Theme (Hệ thống / Sáng / Tối), ký hiệu tiền (`₫`), dấu phân cách hàng nghìn |
 | Nhập liệu | Tài khoản mặc định, loại mặc định (Chi) |
 | Icon | Quản lý icon đã import (xem, xoá icon không còn dùng) |
-| Thông tin | Phiên bản, giấy phép (Phosphor Icons – MIT) |
+| Thông tin | Hướng dẫn sử dụng, phiên bản, giấy phép (Phosphor Icons – MIT) |
 
 Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Riêng `theme` được **ghi thêm** vào SharedPreferences để frame đầu vẽ đúng màu.
+
+#### Hướng dẫn sử dụng
+
+- **Nội dung** nằm trong enum `Guide` (`ui/guide/Guide.kt`): tour lần đầu (`TOUR`) và 16 câu hỏi của màn `guide`, chia theo nhóm. Mỗi trang gồm một ảnh và một đoạn chữ. Câu hỏi cần đi nhiều bước thường bắt đầu từ Tổng quan và chia thành nhiều trang. Số đỏ ở chỗ chạm trong ảnh khớp với số bước trong phần chữ, và đếm tiếp sang trang sau nếu cùng một quy trình.
+- **Popup** (`GuideDialog`) nằm giữa màn hình và do `OutgoRoot` hiện, nên làm mờ được cả thanh tab (`Modifier.blur`, Android 12 trở lên; máy cũ hơn chỉ tối nền). Đóng bằng nút x, nút ở trang cuối, Back hoặc chạm ra ngoài.
+- **Tour chỉ tự mở một lần** sau khi cài mới. `OutgoCallback.seed` ghi `tour_pending = "1"` khi tạo DB; `takeTourPending()` đọc rồi đặt lại thành "0" sau frame đầu, nên không ảnh hưởng cold start. DB và backup cũ không có dòng này nên không hiện tour.
+- **Ảnh** có hai bộ cùng tên: `drawable-nodpi` (tiếng Anh) và `drawable-vi-nodpi` (tiếng Việt). Ảnh tĩnh, WebP động và GIF đều được giải mã bằng `ImageDecoder` trên luồng IO, không cần thư viện ảnh.
 
 ---
 

@@ -57,7 +57,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingScreen() {
+fun SettingScreen(onOpenGuide: () -> Unit) {
     val container = LocalAppContainer.current
     val viewModel: SettingViewModel = viewModel(
         factory = viewModelFactory { initializer { SettingViewModel(container.backupManager, container.settingRepository) } },
@@ -170,6 +170,11 @@ fun SettingScreen() {
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
             SectionLabel(stringResource(R.string.setting_section_about))
+            SettingRow(
+                title = stringResource(R.string.guide_screen_title),
+                subtitle = stringResource(R.string.guide_screen_desc),
+                onClick = onOpenGuide,
+            )
             SettingRow(title = stringResource(R.string.setting_version), subtitle = versionName, onClick = null)
             SettingRow(title = stringResource(R.string.setting_licenses), subtitle = stringResource(R.string.setting_licenses_body), onClick = null)
         }
@@ -331,12 +336,12 @@ private fun PredictSettings(enabled: Boolean, minConfidence: Int, onEnabledChang
 }
 
 @Composable
-private fun SectionLabel(text: String) {
+internal fun SectionLabel(text: String) {
     Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
 }
 
 @Composable
-private fun SettingRow(title: String, subtitle: String?, onClick: (() -> Unit)?) {
+internal fun SettingRow(title: String, subtitle: String?, onClick: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()

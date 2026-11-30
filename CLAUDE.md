@@ -134,6 +134,22 @@ The category picker also offers Tabler Icons as VectorDrawables (`res/drawable/i
 rewrites `data/icon/TablerIcons.kt`. Never remove or rename a shipped icon key: it is stored in users'
 databases and backups.
 
+### Guides
+
+`ui/guide/Guide.kt` lists every guide: the first-launch tour (`Guide.TOUR`) and the questions on
+Settings' "How to use the app". `GuideDialog` is shown from `OutgoRoot`, which blurs the app behind it.
+The tour opens once, only when the `tour_pending` setting is "1"; only `OutgoCallback`'s seed writes
+that, so updates and older backups never open it.
+
+Each image exists twice under the same name, `res/drawable-nodpi/guide_*.webp` (English UI) and
+`res/drawable-vi-nodpi/guide_*.webp` (Vietnamese UI): 540x1164, status bar cropped off, taken with
+sample data at **font scale 1.0**. Stills, animated WebP and GIF all work (the platform's
+`ImageDecoder`, no image library). Show a multi-step route as short animations: normally start from
+Home, with at most 3-4 steps per page. Each step's red number matches the number in the page's text
+and counts on across pages of one route. Save animations as lossless WebP with the colours reduced
+to about 256 (keep the flat fills exact): smaller than lossy, and no ghosting. Retake them, and check
+the guide's text, when a screen they show changes.
+
 ### Large fonts
 
 `OutgoTheme` caps the font scale at 1.3 (`MaxFontScale` in `ui/theme/Theme.kt`); design and test up to

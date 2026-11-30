@@ -38,6 +38,7 @@ class FrameBenchmark {
         setupBlock = {
             pressHome()
             startActivityAndWait()
+            closeTour()
             device.wait(Until.hasObject(By.text("Save")), TIMEOUT)
         },
     ) {

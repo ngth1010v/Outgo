@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
  *
  * Journeys cover cold start (startup profile) and every screen switch that stutters on
  * un-compiled code: the Trade type tabs, the category sheet, each bottom-bar switch, the Home
- * history tabs and scroll, the Category tabs and an Analysis sub screen.
+ * history tabs and scroll, the Category tabs, an Analysis sub screen and the guide popup.
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -30,10 +30,23 @@ class BaselineProfileGenerator {
     fun generate() = rule.collect(packageName = PACKAGE, includeInStartupProfile = true) {
         pressHome()
         startActivityAndWait()
+        closeTour()
         device.wait(Until.hasObject(By.text("Save")), TIMEOUT)
 
         animationJourney()
     }
+}
+
+/** Pages through and closes the tour a fresh install opens over the first screen; later launches have none. */
+internal fun MacrobenchmarkScope.closeTour() {
+    if (!device.wait(Until.hasObject(By.text("Welcome to Outgo")), TIMEOUT)) return
+    closeGuide()
+}
+
+/** Pages through the open guide and closes it on its last page. */
+private fun MacrobenchmarkScope.closeGuide() {
+    while (device.hasObject(By.text("Next"))) tap(By.text("Next"))
+    tap(By.text("Got it"))
 }
 
 /** Walks every animated transition once; shared with [FrameBenchmark]. */
@@ -101,6 +114,15 @@ internal fun MacrobenchmarkScope.animationJourney() {
     flingDownAndUp()
     tap(By.text("Year"))
     flingDownAndUp()
+
+    // Settings' how-to list and one of its guides.
+    tap(By.desc("Settings"))
+    fling(Direction.DOWN)
+    tap(By.text("How to use the app"))
+    tap(By.text("How do I add an expense or income?"))
+    closeGuide()
+    device.pressBack()
+    device.waitForIdle()
 }
 
 /** Opens an editor section's month picker (its "MM/yyyy" label), then closes it with Back. */
@@ -122,18 +144,21 @@ private fun MacrobenchmarkScope.hideKeyboard() {
 }
 
 private fun MacrobenchmarkScope.flingDownAndUp() {
-    for (direction in listOf(Direction.DOWN, Direction.UP)) {
-        // The list can be recomposed (a page settling in) between finding and flinging it; find it again.
-        for (attempt in 1..3) {
-            try {
-                device.findObject(By.scrollable(true))?.fling(direction)
-                break
-            } catch (_: StaleObjectException) {
-                device.waitForIdle()
-            }
+    fling(Direction.DOWN)
+    fling(Direction.UP)
+}
+
+private fun MacrobenchmarkScope.fling(direction: Direction) {
+    // The list can be recomposed (a page settling in) between finding and flinging it; find it again.
+    for (attempt in 1..3) {
+        try {
+            device.findObject(By.scrollable(true))?.fling(direction)
+            break
+        } catch (_: StaleObjectException) {
+            device.waitForIdle()
         }
-        device.waitForIdle()
     }
+    device.waitForIdle()
 }
 
 private fun MacrobenchmarkScope.tap(selector: BySelector) {
