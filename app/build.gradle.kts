@@ -20,12 +20,12 @@ val hasSigningConfig = keystorePropsFile.exists()
 
 android {
     namespace = "app.outgo"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.outgo"
         minSdk = 30
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 64
         versionName = "4.31.0"
 
@@ -73,6 +73,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // Settings can switch the app's language, so a Play install needs both languages, not only the
+    // device's own.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     packaging {

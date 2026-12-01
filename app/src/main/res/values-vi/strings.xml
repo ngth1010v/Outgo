@@ -283,6 +283,7 @@
     <string name="setting_licenses_body">Icon điều hướng và giao diện dựa trên Phosphor Icons (giấy phép MIT), phosphoricons.com. Một phần icon danh mục lấy từ Tabler Icons (giấy phép MIT), tabler.io/icons.</string>
     <string name="license_phosphor_usage">Icon giao diện và một phần icon danh mục, một số đã được chỉnh sửa. Icon biểu đồ vẽ theo phong cách của bộ này.</string>
     <string name="license_tabler_usage">Một phần icon danh mục, được vẽ lại theo kiểu tô đặc.</string>
+    <string name="license_libraries_usage">Các thư viện dùng trong app, theo giấy phép Apache 2.0: AndroidX (gồm Jetpack Compose, Material 3 và Room), thư viện chuẩn Kotlin, kotlinx.coroutines, kotlinx.serialization, JetBrains annotations và Guava ListenableFuture.</string>
 
     <string name="icon_picker_title">Chọn icon</string>
     <string name="icon_picker_import">Import từ thiết bị</string>

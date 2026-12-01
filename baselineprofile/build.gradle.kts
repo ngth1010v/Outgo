@@ -6,11 +6,11 @@ plugins {
 
 android {
     namespace = "app.outgo.baselineprofile"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 30
-        targetSdk = 34
+        targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Benchmarks refuse to run on emulators otherwise; numbers there are only relative.
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"

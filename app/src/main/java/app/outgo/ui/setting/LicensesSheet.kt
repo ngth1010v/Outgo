@@ -24,20 +24,21 @@ import app.outgo.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** An icon set the app ships, with its license text copied word for word from the set's npm package. */
-private enum class IconLicense(val title: String, val url: String, @StringRes val usage: Int, @RawRes val text: Int) {
+/** Third-party work the app ships. Each license text is copied word for word from a package it came in. */
+private enum class License(val title: String, val url: String, @StringRes val usage: Int, @RawRes val text: Int) {
     PHOSPHOR("Phosphor Icons", "phosphoricons.com", R.string.license_phosphor_usage, R.raw.license_phosphor),
     TABLER("Tabler Icons", "tabler.io/icons", R.string.license_tabler_usage, R.raw.license_tabler),
+    LIBRARIES("AndroidX, Kotlin, Guava", "apache.org/licenses/LICENSE-2.0", R.string.license_libraries_usage, R.raw.license_apache),
 }
 
-/** The icon sets' full license texts, which MIT requires in every copy of the app. They stay in English. */
+/** The full license texts, which MIT and Apache 2.0 require with every copy of the app. They stay in English. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LicensesSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val texts by produceState(emptyMap<IconLicense, String>(), context) {
+    val texts by produceState(emptyMap<License, String>(), context) {
         value = withContext(Dispatchers.IO) {
-            IconLicense.entries.associateWith { license ->
+            License.entries.associateWith { license ->
                 unwrap(context.resources.openRawResource(license.text).bufferedReader().use { it.readText() })
             }
         }
@@ -49,7 +50,7 @@ internal fun LicensesSheet(onDismiss: () -> Unit) {
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             Text(stringResource(R.string.setting_licenses), style = MaterialTheme.typography.titleLarge)
-            IconLicense.entries.forEach { license ->
+            License.entries.forEach { license ->
                 Spacer(Modifier.height(20.dp))
                 Text(license.title, style = MaterialTheme.typography.titleMedium)
                 Text(license.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -65,6 +66,6 @@ internal fun LicensesSheet(onDismiss: () -> Unit) {
     }
 }
 
-/** Joins each paragraph's lines, which the files break at 80 columns: too wide for a phone. */
+/** Joins each paragraph's lines, which the files indent and break at 80 columns: too wide for a phone. */
 private fun unwrap(text: String): String =
-    text.replace("\r\n", "\n").trim().split("\n\n").joinToString("\n\n") { it.replace('\n', ' ') }
+    text.replace("\r\n", "\n").trim().split("\n\n").joinToString("\n\n") { it.lines().joinToString(" ", transform = String::trim) }

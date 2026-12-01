@@ -205,4 +205,4 @@ See [architecture.md](architecture.md) for the full design (in Vietnamese): data
 
 ## License
 
-[MIT](LICENSE) © ngth1010v. Interface icons and part of the category icons come from [Phosphor Icons](https://phosphoricons.com) ([MIT](app/src/main/res/raw/license_phosphor.txt)), some of them modified; the chart icons follow its style. Part of the category icons are redrawn from [Tabler Icons](https://tabler.io/icons) ([MIT](app/src/main/res/raw/license_tabler.txt)).
+[MIT](LICENSE) © ngth1010v. Interface icons and part of the category icons come from [Phosphor Icons](https://phosphoricons.com) ([MIT](app/src/main/res/raw/license_phosphor.txt)), some of them modified; the chart icons follow its style. Part of the category icons are redrawn from [Tabler Icons](https://tabler.io/icons) ([MIT](app/src/main/res/raw/license_tabler.txt)). The libraries in the app (AndroidX, Kotlin, kotlinx and Guava ListenableFuture) are under the [Apache License 2.0](app/src/main/res/raw/license_apache.txt).
