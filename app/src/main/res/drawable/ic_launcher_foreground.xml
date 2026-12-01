@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vector copy of /icon.svg without its background. Keep the two in step. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- Scaled to fit the adaptive icon safe zone -->
+    <group
+        android:pivotX="256"
+        android:pivotY="257.25"
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateY="-1.25">
+
+        <!-- Lid: five ridges -->
+        <path
+            android:fillColor="#80600D"
+            android:pathData="M184,148V106A6,6 0,0 1,190 100H213V148Z"
+            android:strokeColor="#B8860B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
+        <path
+            android:fillColor="#79590C"
+            android:pathData="M213,100H242V148H213Z"
+            android:strokeColor="#B8860B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
+        <path
+            android:fillColor="#72540B"
+            android:pathData="M242,100H270V148H242Z"
+            android:strokeColor="#B8860B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
+        <path
+            android:fillColor="#6A4F0B"
+            android:pathData="M270,100H299V148H270Z"
+            android:strokeColor="#B8860B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
+        <path
+            android:fillColor="#62490B"
+            android:pathData="M299,100H322A6,6 0,0 1,328 106V148H299Z"
+            android:strokeColor="#B8860B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
+
+        <!-- Jar -->
+        <path
+            android:fillAlpha="0.45"
+            android:pathData="M172,148H340A24,24 0,0 1,364 172V408A24,24 0,0 1,340 432H172A24,24 0,0 1,148 408V172A24,24 0,0 1,172 148Z"
+            android:strokeColor="#B8860B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="8">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endColor="#533E0B"
+                    android:endX="364"
+                    android:endY="432"
+                    android:startColor="#805E0A"
+                    android:startX="148"
+                    android:startY="140"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+
+        <!-- Coin -->
+        <group
+            android:pivotX="256"
+            android:pivotY="296"
+            android:scaleX="0.66"
+            android:scaleY="0.66"
+            android:translateY="-6">
+            <path
+                android:fillColor="#B8860B"
+                android:pathData="M168,296a88,88 0,1 0,176 0a88,88 0,1 0,-176 0Z" />
+            <path
+                android:pathData="M185,296a71,71 0,1 0,142 0a71,71 0,1 0,-142 0Z"
+                android:strokeColor="#0B2E22"
+                android:strokeWidth="6" />
+            <path
+                android:pathData="M256,246V346M280,276A16,16 0,0 0,264 260H248A18,18 0,0 0,248 296H264A18,18 0,0 1,264 332H248A16,16 0,0 1,232 316"
+                android:strokeColor="#0B2E22"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:strokeWidth="13" />
+        </group>
+
+        <!-- Soft gloss on the glass -->
+        <path
+            android:pathData="M170,256V180A10,10 0,0 1,180 170M170,282V288"
+            android:strokeAlpha="0.42"
+            android:strokeColor="#FFF1C2"
+            android:strokeLineCap="round"
+            android:strokeWidth="10" />
+        <path
+            android:pathData="M343,362V401A10,10 0,0 1,333 411"
+            android:strokeAlpha="0.16"
+            android:strokeColor="#FFF1C2"
+            android:strokeLineCap="round"
+            android:strokeWidth="7" />
+        <path
+            android:pathData="M193,135V112A3,3 0,0 1,196 109H201"
+            android:strokeAlpha="0.3"
+            android:strokeColor="#FFF1C2"
+            android:strokeLineCap="round"
+            android:strokeWidth="6" />
+    </group>
+</vector>
