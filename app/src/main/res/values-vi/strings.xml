@@ -776,6 +776,7 @@
     <string name="guide_section_transactions">Giao dịch</string>
     <string name="guide_section_accounts">Tài khoản và danh mục</string>
     <string name="guide_section_tracking">Theo dõi</string>
+    <string name="guide_tour_row">Hướng dẫn chào mừng</string>
     <string name="guide_tour_title">Chào mừng bạn đến với Outgo</string>
     <string name="guide_tour_add">Mở app là nhập được khoản chi ngay.\n1. Nhập số tiền.\n2. Chạm vào danh mục.\n3. Kiểm tra tài khoản.\n4. Bấm Lưu.</string>
     <string name="guide_tour_accounts">Tài khoản: tiền mặt, ngân hàng, ví điện tử hoặc tiết kiệm, bên trong là các tài khoản con. Số dư tự cập nhật theo giao dịch.</string>

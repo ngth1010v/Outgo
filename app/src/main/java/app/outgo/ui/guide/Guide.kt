@@ -13,8 +13,8 @@ import app.outgo.R
 class GuidePage(@DrawableRes val image: Int, @StringRes val text: Int)
 
 /**
- * Everything [GuideDialog] can show. [TOUR] opens by itself on a fresh install; the others are the
- * questions on [GuideScreen], in this order, under their [section].
+ * Everything [GuideDialog] can show. [TOUR] opens by itself on a fresh install and is the first
+ * row on [GuideScreen]; the others are the questions below it, in this order, under their [section].
  */
 enum class Guide(@StringRes val section: Int?, @StringRes val title: Int, vararg val pages: GuidePage) {
     TOUR(

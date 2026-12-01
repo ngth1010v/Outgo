@@ -18,7 +18,7 @@ import app.outgo.ui.component.EditorTitle
 import app.outgo.ui.setting.SectionLabel
 import app.outgo.ui.setting.SettingRow
 
-/** Settings' "How to use the app": one question per row; a tap opens its guide. */
+/** Settings' "How to use the app": the welcome tour, then one question per row; a tap opens its guide. */
 @Composable
 fun GuideScreen(onBack: () -> Unit, onOpen: (Guide) -> Unit) {
     Scaffold { padding ->
@@ -27,8 +27,9 @@ fun GuideScreen(onBack: () -> Unit, onOpen: (Guide) -> Unit) {
         ) {
             EditorTitle(stringResource(R.string.guide_screen_title), onBack)
             Spacer(Modifier.height(16.dp))
-            Guide.entries.filter { it.section != null }.groupBy { it.section!! }.entries.forEachIndexed { i, (section, guides) ->
-                if (i > 0) HorizontalDivider(Modifier.padding(vertical = 16.dp))
+            SettingRow(title = stringResource(R.string.guide_tour_row), subtitle = null, onClick = { onOpen(Guide.TOUR) })
+            Guide.entries.filter { it.section != null }.groupBy { it.section!! }.forEach { (section, guides) ->
+                HorizontalDivider(Modifier.padding(vertical = 16.dp))
                 SectionLabel(stringResource(section))
                 guides.forEach { guide ->
                     SettingRow(title = stringResource(guide.title), subtitle = null, onClick = { onOpen(guide) })

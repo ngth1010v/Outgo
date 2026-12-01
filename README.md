@@ -129,7 +129,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 ### Built-in guides
 
-- **A short tour** opens on the first launch. Close it with the **x**, the last page's button or a tap outside.
+- **A short tour** opens on the first launch. Close it with the **x**, the last page's button or a tap outside. To see it again, open **Settings → How to use the app → Welcome guide**.
 - **Settings → How to use the app** lists 16 questions. Tap one to see each step in order, mostly as animated screenshots with numbered taps, in the app's language.
 
 ### Settings and data

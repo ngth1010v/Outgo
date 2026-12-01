@@ -795,6 +795,7 @@
     <string name="guide_section_transactions">Transactions</string>
     <string name="guide_section_accounts">Accounts and categories</string>
     <string name="guide_section_tracking">Tracking</string>
+    <string name="guide_tour_row">Welcome guide</string>
     <string name="guide_tour_title">Welcome to Outgo</string>
     <string name="guide_tour_add">The app opens ready to add an expense.\n1. Type the amount.\n2. Tap a category.\n3. Check the account.\n4. Tap Save.</string>
     <string name="guide_tour_accounts">Accounts: cash, bank, e-wallet or savings, with subaccounts inside. Your transactions update the balances.</string>

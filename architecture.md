@@ -960,7 +960,7 @@ Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Ri�
 
 - **Nội dung** nằm trong enum `Guide` (`ui/guide/Guide.kt`): tour lần đầu (`TOUR`) và 16 câu hỏi của màn `guide`, chia theo nhóm. Mỗi trang gồm một ảnh và một đoạn chữ. Câu hỏi cần đi nhiều bước thường bắt đầu từ Tổng quan và chia thành nhiều trang. Số đỏ ở chỗ chạm trong ảnh khớp với số bước trong phần chữ, và đếm tiếp sang trang sau nếu cùng một quy trình.
 - **Popup** (`GuideDialog`) nằm giữa màn hình và do `OutgoRoot` hiện, nên làm mờ được cả thanh tab (`Modifier.blur`, Android 12 trở lên; máy cũ hơn chỉ tối nền). Đóng bằng nút x, nút ở trang cuối, Back hoặc chạm ra ngoài.
-- **Tour chỉ tự mở một lần** sau khi cài mới. `OutgoCallback.seed` ghi `tour_pending = "1"` khi tạo DB; `takeTourPending()` đọc rồi đặt lại thành "0" sau frame đầu, nên không ảnh hưởng cold start. DB và backup cũ không có dòng này nên không hiện tour.
+- **Tour chỉ tự mở một lần** sau khi cài mới. `OutgoCallback.seed` ghi `tour_pending = "1"` khi tạo DB; `takeTourPending()` đọc rồi đặt lại thành "0" sau frame đầu, nên không ảnh hưởng cold start. DB và backup cũ không có dòng này nên không hiện tour. Muốn xem lại thì chọn **Hướng dẫn chào mừng**, dòng đầu tiên của màn `guide`.
 - **Ảnh** có hai bộ cùng tên: `drawable-nodpi` (tiếng Anh) và `drawable-vi-nodpi` (tiếng Việt). Ảnh tĩnh, WebP động và GIF đều được giải mã bằng `ImageDecoder` trên luồng IO, không cần thư viện ảnh.
 
 ---
