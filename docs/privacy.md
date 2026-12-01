@@ -1,10 +1,12 @@
 ---
+layout: policy
 title: Outgo Privacy Policy
+description: How Outgo, an offline expense tracker for Android, handles your data.
 ---
 
-# Outgo Privacy Policy
+<section id="en" lang="en" markdown="1">
 
-[Tiếng Việt](#vi)
+# Outgo Privacy Policy
 
 **Effective date:** December 1, 2026
 
@@ -66,11 +68,11 @@ If this policy changes, we will update this page and its effective date. If a fu
 - **Developer:** Ngth
 - **Email:** [nguyenthinh1010v@gmail.com](mailto:nguyenthinh1010v@gmail.com)
 
----
+</section>
 
-<h1 id="vi">Chính sách quyền riêng tư của Outgo</h1>
+<section id="vi" lang="vi" markdown="1">
 
-[English](#outgo-privacy-policy)
+# Chính sách quyền riêng tư của Outgo
 
 **Ngày hiệu lực:** 01/12/2026
 
@@ -131,3 +133,5 @@ Nếu chính sách thay đổi, chúng tôi sẽ cập nhật trang này và ng�
 
 - **Nhà phát triển:** Ngth
 - **Email:** [nguyenthinh1010v@gmail.com](mailto:nguyenthinh1010v@gmail.com)
+
+</section>

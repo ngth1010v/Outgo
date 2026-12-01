@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="{{ '/icon.svg' | relative_url }}">
+<!-- No scripts, web fonts or other third-party requests: this is a privacy policy. -->
+<style>
+:root {
+  --bg: #fbfdf9; --text: #191c1a; --muted: #4c6358; --line: #dce5dd;
+  --accent: #3b6e5a; --on-accent: #fff; --tint: #e6f3eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1512; --text: #e1e7e2; --muted: #a3b5aa; --line: #27332d;
+    --accent: #8fd3b4; --on-accent: #00210f; --tint: #17251e;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 1.0625rem/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: break-word;
+}
+header, main, footer { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+
+header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .75rem; padding-top: 1.25rem; padding-bottom: 1.25rem;
+}
+.brand { display: flex; align-items: center; gap: .75rem; font-size: 1.125rem; font-weight: 600; }
+.brand img { border-radius: .75rem; }
+nav { display: flex; gap: .25rem; padding: .25rem; border-radius: .75rem; background: var(--tint); }
+nav a {
+  padding: .5rem .875rem; border-radius: .5rem; color: var(--muted);
+  font-size: .9375rem; font-weight: 500; line-height: 1.5; text-decoration: none;
+  transition: background-color .2s, color .2s;
+}
+nav a:hover { color: var(--text); }
+
+h1, h2 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 2rem 0 1rem; font-size: clamp(2rem, 7vw, 2.75rem); font-weight: 700; letter-spacing: -.025em; }
+h2 { margin: 2.75rem 0 .75rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
+p, ul { margin: 0 0 1rem; text-wrap: pretty; }
+h1 + p { color: var(--muted); }
+ul { padding-left: 1.25rem; }
+li { margin-bottom: .5rem; }
+li::marker { color: var(--accent); }
+strong { font-weight: 600; }
+code { padding: .125em .375em; border-radius: .375rem; background: var(--tint); font-size: .9em; }
+main a, footer a { color: var(--accent); text-underline-offset: .2em; }
+main a:hover, footer a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }
+
+/* The summary: the first paragraph under the first h2. */
+section > h2:first-of-type + p {
+  padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--tint); font-size: 1.125rem;
+}
+
+footer {
+  margin-top: 3rem; padding-top: 1.5rem; padding-bottom: 3rem;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem;
+}
+
+/* One language at a time: English, unless the address points into #vi. A browser without :has()
+   skips these rules and shows both, one after the other. */
+section + section { margin-top: 4rem; }
+body:not(:has(#vi:target, #vi :target)) #vi,
+body:has(#vi:target, #vi :target) #en { display: none; }
+/* Switching language goes back to the top of the page, header included. */
+body:has(#en) main > section { margin-top: 0; scroll-margin-top: 100vh; }
+body:not(:has(#vi:target, #vi :target)) nav a[href="#en"],
+body:has(#vi:target, #vi :target) nav a[href="#vi"] { background: var(--accent); color: var(--on-accent); }
+
+@media (prefers-reduced-motion: reduce) { nav a { transition: none; } }
+@media print { nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="{{ '/icon.svg' | relative_url }}" width="44" height="44" alt="">Outgo</div>
+  <nav aria-label="Language">
+    <a href="#en" lang="en">English</a>
+    <a href="#vi" lang="vi">Tiếng Việt</a>
+  </nav>
+</header>
+<main>
+{{ content }}
+</main>
+<footer>Outgo · <a href="https://github.com/ngth1010v/Outgo">GitHub</a></footer>
+</body>
+</html>
