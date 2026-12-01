@@ -952,7 +952,7 @@ Biểu đồ **trung bình mỗi tháng** của năm (`YEAR_*_AVG_SHARE`, theo t
 | Hiển thị | Theme (Hệ thống / Sáng / Tối), ký hiệu tiền (`₫`), dấu phân cách hàng nghìn |
 | Nhập liệu | Tài khoản mặc định, loại mặc định (Chi) |
 | Icon | Quản lý icon đã import (xem, xoá icon không còn dùng) |
-| Thông tin | Hướng dẫn sử dụng, phiên bản, giấy phép (Phosphor Icons – MIT) |
+| Thông tin | Hướng dẫn sử dụng, phiên bản, giấy phép (toàn văn MIT của Phosphor Icons và Tabler Icons, `res/raw/license_*.txt`) |
 
 Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Riêng `theme` được **ghi thêm** vào SharedPreferences để frame đầu vẽ đúng màu.
 

@@ -74,6 +74,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var showNumberStylePicker by remember { mutableStateOf(false) }
     var showDecimalsPicker by remember { mutableStateOf(false) }
+    var showLicenses by remember { mutableStateOf(false) }
     val locale by viewModel.locale.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val numberStyle by viewModel.numberStyle.collectAsStateWithLifecycle()
@@ -176,7 +177,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 onClick = onOpenGuide,
             )
             SettingRow(title = stringResource(R.string.setting_version), subtitle = versionName, onClick = null)
-            SettingRow(title = stringResource(R.string.setting_licenses), subtitle = stringResource(R.string.setting_licenses_body), onClick = null)
+            SettingRow(title = stringResource(R.string.setting_licenses), subtitle = stringResource(R.string.setting_licenses_body), onClick = { showLicenses = true })
         }
     }
 
@@ -233,6 +234,8 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
             onDismiss = { showDecimalsPicker = false },
         )
     }
+
+    if (showLicenses) LicensesSheet(onDismiss = { showLicenses = false })
 
     if (showLanguagePicker) {
         LanguagePickerSheet(

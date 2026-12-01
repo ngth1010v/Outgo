@@ -290,6 +290,8 @@
     <string name="setting_version">Version</string>
     <string name="setting_licenses">Open-source licenses</string>
     <string name="setting_licenses_body">Navigation and UI icons based on Phosphor Icons (MIT License), phosphoricons.com. Part of the category icons from Tabler Icons (MIT License), tabler.io/icons.</string>
+    <string name="license_phosphor_usage">Interface icons and part of the category icons, some of them modified. The chart icons follow its style.</string>
+    <string name="license_tabler_usage">Part of the category icons, redrawn in a filled style.</string>
 
     <!-- Icon picker -->
     <string name="icon_picker_title">Choose an icon</string>

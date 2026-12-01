@@ -15,7 +15,8 @@ object BuiltinIcons {
         "salary", "bonus", "investment", "interest", "freelance", "other_income",
         "wallet", "bank", "card", "ewallet",
         "target", "flag",
-        // Phosphor Icons (fill weight, MIT) + Claude mark from Simple Icons (CC0), rendered to 128px PNGs.
+        // Phosphor Icons (fill weight, MIT), rendered to 128px PNGs. "aws" and "claude" show its generic
+        // hard-drives and robot icons, not brand logos; the keys stay because users' data stores them.
         "egg", "meat", "milk", "tea", "bread", "pizza", "hamburger", "fish", "carrot", "orange",
         "avocado", "cookie", "ice_cream", "cake", "wine", "martini", "popcorn", "cigarette",
         "bicycle", "motorcycle", "scooter", "taxi", "train", "suitcase", "tent", "ticket",
