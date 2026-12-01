@@ -279,6 +279,7 @@
     <string name="setting_manage_icons">Quản lý icon đã import</string>
     <string name="setting_section_about">Thông tin</string>
     <string name="setting_version">Phiên bản</string>
+    <string name="setting_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="setting_licenses">Giấy phép mã nguồn mở</string>
     <string name="setting_licenses_body">Icon điều hướng và giao diện dựa trên Phosphor Icons (giấy phép MIT), phosphoricons.com. Một phần icon danh mục lấy từ Tabler Icons (giấy phép MIT), tabler.io/icons.</string>
     <string name="license_phosphor_usage">Icon giao diện và một phần icon danh mục, một số đã được chỉnh sửa. Icon biểu đồ vẽ theo phong cách của bộ này.</string>

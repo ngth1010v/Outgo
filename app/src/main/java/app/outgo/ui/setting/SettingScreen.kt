@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +56,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** GitHub Pages serves this from docs/privacy.md. Play Console links to it too, so keep it working. */
+private const val PRIVACY_POLICY_URL = "https://ngth1010v.github.io/Outgo/privacy"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingScreen(onOpenGuide: () -> Unit) {
@@ -64,6 +68,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     )
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val versionName = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "2.3.0"
     }
@@ -178,6 +183,12 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
             )
             SettingRow(title = stringResource(R.string.setting_version), subtitle = versionName, onClick = null)
             SettingRow(title = stringResource(R.string.setting_licenses), subtitle = stringResource(R.string.setting_licenses_body), onClick = { showLicenses = true })
+            SettingRow(
+                title = stringResource(R.string.setting_privacy_policy),
+                subtitle = PRIVACY_POLICY_URL.removePrefix("https://"),
+                // Throws when no app can open links; the address stays readable in the row.
+                onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
+            )
         }
     }
 

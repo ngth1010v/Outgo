@@ -288,6 +288,7 @@
     <string name="setting_manage_icons">Manage imported icons</string>
     <string name="setting_section_about">About</string>
     <string name="setting_version">Version</string>
+    <string name="setting_privacy_policy">Privacy policy</string>
     <string name="setting_licenses">Open-source licenses</string>
     <string name="setting_licenses_body">Navigation and UI icons based on Phosphor Icons (MIT License), phosphoricons.com. Part of the category icons from Tabler Icons (MIT License), tabler.io/icons.</string>
     <string name="license_phosphor_usage">Interface icons and part of the category icons, some of them modified. The chart icons follow its style.</string>

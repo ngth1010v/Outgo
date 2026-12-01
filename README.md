@@ -203,6 +203,10 @@ apksigner verify --verbose app\build\outputs\apk\release\app-release.apk
 
 See [architecture.md](architecture.md) for the full design (in Vietnamese): data model, triggers, screens, backup format and performance budget.
 
+## Privacy
+
+Outgo does not collect or share your data. See the [privacy policy](https://ngth1010v.github.io/Outgo/privacy).
+
 ## License
 
 [MIT](LICENSE) © ngth1010v. Interface icons and part of the category icons come from [Phosphor Icons](https://phosphoricons.com) ([MIT](app/src/main/res/raw/license_phosphor.txt)), some of them modified; the chart icons follow its style. Part of the category icons are redrawn from [Tabler Icons](https://tabler.io/icons) ([MIT](app/src/main/res/raw/license_tabler.txt)). The libraries in the app (AndroidX, Kotlin, kotlinx and Guava ListenableFuture) are under the [Apache License 2.0](app/src/main/res/raw/license_apache.txt).
