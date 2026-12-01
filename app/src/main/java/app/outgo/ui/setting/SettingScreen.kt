@@ -329,7 +329,7 @@ private fun PredictSettings(enabled: Boolean, minConfidence: Int, onEnabledChang
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(stringResource(R.string.setting_predict), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.setting_predict_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
