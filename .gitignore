@@ -32,3 +32,8 @@ Thumbs.db
 
 # Python bytecode from tools/ scripts.
 __pycache__/
+
+# Local Claude Code settings and working notes
+.claude/
+/PROCESS.md
+/UX_REVIEW.md
