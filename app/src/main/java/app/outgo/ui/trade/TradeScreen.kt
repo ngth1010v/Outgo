@@ -25,13 +25,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -122,7 +125,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TradeScreen(
     editingTradeId: Long?,
@@ -208,7 +211,9 @@ fun TradeScreen(
     var askDiscardInput by remember { mutableStateOf(false) }
     var leaveAfterDiscard by remember { mutableStateOf(false) }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    BackHandler(enabled = !state.isEditing && visible && state.hasInput) { askDiscardInput = true }
+    // Off while the keyboard is up: Back then only hides it. The keyboard's own Back callback was
+    // registered before the first digit turned this one on, so this one would be called instead.
+    BackHandler(enabled = !state.isEditing && visible && state.hasInput && !WindowInsets.isImeVisible) { askDiscardInput = true }
     // Once the input is gone this handler is off, so passing Back on does what Back would have done.
     LaunchedEffect(leaveAfterDiscard, state.hasInput) {
         if (leaveAfterDiscard && !state.hasInput) {
