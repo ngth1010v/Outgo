@@ -25,10 +25,9 @@
 
   <!-- Coin -->
   <g transform="translate(256 290) scale(.76) translate(-256 -296)">
-    <circle cx="256" cy="296" r="88" fill="#FFC93C"/>
-    <circle cx="256" cy="296" r="71" fill="none" stroke="#17694C" stroke-width="9"/>
-    <path fill="none" stroke="#17694C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"
-      d="M256 246V346M280 276A16 16 0 0 0 264 260H248A18 18 0 0 0 248 296H264A18 18 0 0 1 264 332H248A16 16 0 0 1 232 316"/>
+    <circle cx="256" cy="296" r="88" fill="#D6A100"/>
+    <path fill="none" stroke="#FFF6B3" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"
+      d="M256 233.5V358.5M286 271A20 20 0 0 0 266 251H246A22.5 22.5 0 0 0 246 296H266A22.5 22.5 0 0 1 266 341H246A20 20 0 0 1 226 321"/>
   </g>
 
   <!-- Soft gloss on the glass -->

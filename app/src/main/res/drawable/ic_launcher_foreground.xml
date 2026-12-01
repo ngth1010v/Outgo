@@ -61,18 +61,14 @@
             android:scaleY="0.76"
             android:translateY="-6">
             <path
-                android:fillColor="#FFC93C"
+                android:fillColor="#D6A100"
                 android:pathData="M168,296a88,88 0,1 0,176 0a88,88 0,1 0,-176 0Z" />
             <path
-                android:pathData="M185,296a71,71 0,1 0,142 0a71,71 0,1 0,-142 0Z"
-                android:strokeColor="#17694C"
-                android:strokeWidth="9" />
-            <path
-                android:pathData="M256,246V346M280,276A16,16 0,0 0,264 260H248A18,18 0,0 0,248 296H264A18,18 0,0 1,264 332H248A16,16 0,0 1,232 316"
-                android:strokeColor="#17694C"
+                android:pathData="M256,233.5V358.5M286,271A20,20 0,0 0,266 251H246A22.5,22.5 0,0 0,246 296H266A22.5,22.5 0,0 1,266 341H246A20,20 0,0 1,226 321"
+                android:strokeColor="#FFF6B3"
                 android:strokeLineCap="round"
                 android:strokeLineJoin="round"
-                android:strokeWidth="16" />
+                android:strokeWidth="20" />
         </group>
 
         <!-- Soft gloss on the glass -->
