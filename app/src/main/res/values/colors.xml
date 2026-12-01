@@ -3,7 +3,7 @@
     <!-- Brand seed color, used as a static fallback on API levels
          without dynamic color (< 31). -->
     <color name="brand_primary">#3B6E5A</color>
-    <color name="ic_launcher_background">#0B2E22</color>
+    <color name="ic_launcher_background">#17694C</color>
 
     <!-- Splash / cold-start background, read synchronously before Compose
          is up so the very first frame is never a blank white flash. -->

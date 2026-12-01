@@ -2,43 +2,41 @@
   <title>Outgo</title>
   <defs>
     <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="148" y1="140" x2="364" y2="432">
-      <stop offset="0" stop-color="#805E0A"/>
-      <stop offset="1" stop-color="#533E0B"/>
+      <stop offset="0" stop-color="#FFD978"/>
+      <stop offset="1" stop-color="#D79A1E"/>
     </linearGradient>
   </defs>
 
   <!-- Background -->
-  <path fill="#0B2E22" d="M0 0H512V512H0Z"/>
+  <path fill="#17694C" d="M0 0H512V512H0Z"/>
 
   <!-- Artwork centered and scaled to fit the adaptive icon safe zone (66/108 circle, r=156) -->
-  <g transform="translate(256 256) scale(.8) translate(-256 -257.25)">
-  <!-- Lid: five ridges, seated on the jar -->
-  <g stroke="#B8860B" stroke-width="3" stroke-linejoin="round">
-    <path fill="#80600D" d="M184 148V106A6 6 0 0 1 190 100H213V148Z"/>
-    <path fill="#79590C" d="M213 100H242V148H213Z"/>
-    <path fill="#72540B" d="M242 100H270V148H242Z"/>
-    <path fill="#6A4F0B" d="M270 100H299V148H270Z"/>
-    <path fill="#62490B" d="M299 100H322A6 6 0 0 1 328 106V148H299Z"/>
+  <g transform="translate(256 256) scale(.7) translate(-256 -266.5)">
+  <!-- Lid: three ridges, seated on the jar -->
+  <g stroke="#FFC93C" stroke-width="12" stroke-linejoin="round">
+    <path fill="#E3A72B" d="M184 148V106A6 6 0 0 1 190 100H232V148Z"/>
+    <path fill="#D0951F" d="M232 100H280V148H232Z"/>
+    <path fill="#BC8417" d="M280 100H322A6 6 0 0 1 328 106V148H280Z"/>
   </g>
 
   <!-- Jar -->
-  <path fill="url(#glass)" fill-opacity=".45" stroke="#B8860B" stroke-width="8" stroke-linejoin="round"
+  <path fill="url(#glass)" fill-opacity=".3" stroke="#FFC93C" stroke-width="14" stroke-linejoin="round"
     d="M172 148H340A24 24 0 0 1 364 172V408A24 24 0 0 1 340 432H172A24 24 0 0 1 148 408V172A24 24 0 0 1 172 148Z"/>
 
   <!-- Coin -->
-  <g transform="translate(256 290) scale(.66) translate(-256 -296)">
-    <circle cx="256" cy="296" r="88" fill="#B8860B"/>
-    <circle cx="256" cy="296" r="71" fill="none" stroke="#0B2E22" stroke-width="6"/>
-    <path fill="none" stroke="#0B2E22" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"
+  <g transform="translate(256 290) scale(.76) translate(-256 -296)">
+    <circle cx="256" cy="296" r="88" fill="#FFC93C"/>
+    <circle cx="256" cy="296" r="71" fill="none" stroke="#17694C" stroke-width="9"/>
+    <path fill="none" stroke="#17694C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"
       d="M256 246V346M280 276A16 16 0 0 0 264 260H248A18 18 0 0 0 248 296H264A18 18 0 0 1 264 332H248A16 16 0 0 1 232 316"/>
   </g>
 
   <!-- Soft gloss on the glass -->
   <g fill="none" stroke="#FFF1C2" stroke-linecap="round">
-    <path stroke-opacity=".42" stroke-width="10" d="M170 256V180A10 10 0 0 1 180 170"/>
-    <path stroke-opacity=".42" stroke-width="10" d="M170 282V288"/>
-    <path stroke-opacity=".16" stroke-width="7" d="M343 362V401A10 10 0 0 1 333 411"/>
-    <path stroke-opacity=".3" stroke-width="6" d="M193 135V112A3 3 0 0 1 196 109H201"/>
+    <path stroke-opacity=".42" stroke-width="10" d="M175 256V185A10 10 0 0 1 185 175"/>
+    <path stroke-opacity=".42" stroke-width="10" d="M175 282V288"/>
+    <path stroke-opacity=".16" stroke-width="7" d="M338 362V396A10 10 0 0 1 328 406"/>
+    <path stroke-opacity=".3" stroke-width="6" d="M202 129V121A3 3 0 0 1 205 118H210"/>
   </g>
   </g>
 </svg>
