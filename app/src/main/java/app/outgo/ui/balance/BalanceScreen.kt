@@ -549,7 +549,7 @@ private fun EditAccountScreen(
     }
 
     if (showIconPicker) {
-        IconPickerSheet(onIconSelected = { iconId = it; showIconPicker = false }, onDismiss = { showIconPicker = false })
+        IconPickerSheet(selectedIconId = iconId, onIconSelected = { iconId = it; showIconPicker = false }, onDismiss = { showIconPicker = false })
     }
 
     if (showDeleteConfirm && account != null) {
