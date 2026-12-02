@@ -65,6 +65,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,6 +102,7 @@ import app.outgo.ui.LocalAppContainer
 import app.outgo.ui.component.rememberDiscardGuard
 import app.outgo.ui.component.DeleteButton
 import app.outgo.ui.component.EditorTitle
+import app.outgo.ui.theme.CardColor
 import app.outgo.ui.theme.WarningDarkYellow
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -415,20 +419,28 @@ private fun TradeForm(
                     ErrorText(errorFor(TradeError.CATEGORY, R.string.trade_error_category), centered = true)
                     Spacer(Modifier.height(8.dp))
 
-                    CategoryPickerSection(
-                        title = stringResource(R.string.trade_recent),
-                        categories = state.picker.recent,
-                        selectedId = pickedCategoryId,
-                        onSelect = viewModel::onCategorySelected,
-                        onSeeAll = onSeeAll,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    CategoryPickerSection(
-                        title = stringResource(R.string.trade_top_used),
-                        categories = state.picker.top,
-                        selectedId = pickedCategoryId,
-                        onSelect = viewModel::onCategorySelected,
-                    )
+                    // Both quick-pick rows share one card, like the rows on the Accounts and Categories screens.
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(CardColor, RoundedCornerShape(12.dp))
+                            .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 12.dp),
+                    ) {
+                        CategoryPickerSection(
+                            title = stringResource(R.string.trade_recent),
+                            categories = state.picker.recent,
+                            selectedId = pickedCategoryId,
+                            onSelect = viewModel::onCategorySelected,
+                            onSeeAll = onSeeAll,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        CategoryPickerSection(
+                            title = stringResource(R.string.trade_top_used),
+                            categories = state.picker.top,
+                            selectedId = pickedCategoryId,
+                            onSelect = viewModel::onCategorySelected,
+                        )
+                    }
                     Spacer(Modifier.height(16.dp))
                 }
 
@@ -697,14 +709,20 @@ private fun CategoryPickerSection(
     onSeeAll: (() -> Unit)? = null,
 ) {
     Column {
+        // Every header is as tall as the compact "All" button, so the icons sit the same distance
+        // under "Recent" (which has it) as under "Most used" (which doesn't).
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 26.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.labelLarge)
             if (onSeeAll != null) {
-                TextButton(onClick = onSeeAll) { Text(stringResource(R.string.trade_all_categories) + " ›") }
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                    TextButton(onClick = onSeeAll, modifier = Modifier.heightIn(min = 26.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Text(stringResource(R.string.trade_all_categories) + " ›")
+                    }
+                }
             }
         }
         if (categories.isEmpty()) {
