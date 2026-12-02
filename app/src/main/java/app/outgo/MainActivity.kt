@@ -2,14 +2,18 @@ package app.outgo
 
 import android.content.Context
 import android.os.Bundle
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import app.outgo.data.backup.BackupManager
 import app.outgo.ui.LocalAppContainer
 import app.outgo.ui.nav.OutgoRoot
 import app.outgo.ui.theme.OutgoTheme
+import app.outgo.ui.theme.isAppInDarkTheme
 import app.outgo.util.LocalePrefs
 
 class MainActivity : ComponentActivity() {
@@ -30,6 +34,14 @@ class MainActivity : ComponentActivity() {
             intent.getBooleanExtra(BackupManager.EXTRA_RESTORED, false)
 
         setContent {
+            // System bar icons follow the app's light/dark pick, not only the phone's.
+            val dark = isAppInDarkTheme()
+            LaunchedEffect(dark) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                    navigationBarStyle = SystemBarStyle.auto(LightScrim, DarkScrim) { dark },
+                )
+            }
             CompositionLocalProvider(LocalAppContainer provides container) {
                 OutgoTheme {
                     OutgoRoot(openSetting = openSetting)
@@ -38,3 +50,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+// The scrims enableEdgeToEdge() uses by default (androidx.activity keeps its own private).
+private val LightScrim = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DarkScrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b)

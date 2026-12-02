@@ -49,6 +49,7 @@ class OutgoApp : Application() {
             launch { container.settingRepository.observeDecimals().collect { Money.decimals = it } }
             // Also refreshes the mirror after a restore brings another theme color.
             launch { container.settingRepository.observeThemeColor().collect { ThemePrefs.save(this@OutgoApp, it) } }
+            launch { container.settingRepository.observeThemeMode().collect { ThemePrefs.saveMode(this@OutgoApp, it) } }
             container.settingRepository.observeCurrency().collect { Money.symbol = it }
         }
     }

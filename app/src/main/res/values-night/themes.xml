@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dark twin of values/themes.xml: used when the phone is dark and the app follows it, or
+         (API 31+) when Settings picks dark (ThemePrefs.saveMode tells the system). -->
+    <style name="Theme.Outgo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Outgo.Starting" parent="Theme.Outgo">
+        <item name="android:windowBackground">@color/starting_window_background_dark</item>
+    </style>
+
+</resources>

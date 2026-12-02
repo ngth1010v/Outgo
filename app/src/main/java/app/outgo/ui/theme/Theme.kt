@@ -1,8 +1,11 @@
 package app.outgo.ui.theme
 
 import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -29,12 +32,38 @@ private val LightColors = lightColorScheme(
     error = md_light_error,
 )
 
+private val DarkColors = darkColorScheme(
+    primary = md_dark_primary,
+    onPrimary = md_dark_onPrimary,
+    primaryContainer = md_dark_primaryContainer,
+    onPrimaryContainer = md_dark_onPrimaryContainer,
+    secondary = md_dark_secondary,
+    background = md_dark_background,
+    surface = md_dark_surface,
+    onSurface = md_dark_onSurface,
+    surfaceVariant = md_dark_surfaceVariant,
+    error = md_dark_error,
+)
+
+/** Whether the app draws dark: the Settings pick, or the phone's mode when it follows the phone. */
+@Composable
+fun isAppInDarkTheme(): Boolean = when (ThemePrefs.mode) {
+    ThemePrefs.MODE_LIGHT -> false
+    ThemePrefs.MODE_DARK -> true
+    else -> isSystemInDarkTheme()
+}
+
 @Composable
 fun OutgoTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val seed = ThemePrefs.color
-    val colorScheme = remember(context, seed) {
+    val dark = isAppInDarkTheme()
+    darkPalette = dark
+    val colorScheme = remember(context, seed, dark) {
         when {
+            dark && seed != null -> seededDarkColorScheme(Color(seed))
+            dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicDarkColorScheme(context)
+            dark -> DarkColors
             seed != null -> seededColorScheme(Color(seed))
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
             else -> LightColors
@@ -93,5 +122,49 @@ private fun seededColorScheme(seed: Color): ColorScheme {
         surfaceContainerHigh = tint(0.08f),
         surfaceContainerHighest = tint(0.11f),
         error = md_light_error,
+    )
+}
+
+/**
+ * The dark twin of [seededColorScheme]: the seed (lightened until dark text reads on it) is
+ * primary, the backgrounds are near-black with a trace of it.
+ */
+private fun seededDarkColorScheme(seed: Color): ColorScheme {
+    var primary = seed
+    while (primary.luminance() < 0.4f) primary = lerp(primary, Color.White, 0.1f)
+    val secondary = lerp(primary, Color(0xFF909090), 0.3f)
+    val base = Color(0xFF121316)
+    fun tint(f: Float) = lerp(base, primary, f)
+    return darkColorScheme(
+        primary = primary,
+        onPrimary = lerp(primary, Color.Black, 0.8f),
+        primaryContainer = lerp(primary, base, 0.7f),
+        onPrimaryContainer = lerp(primary, Color.White, 0.7f),
+        inversePrimary = lerp(primary, Color.Black, 0.5f),
+        secondary = secondary,
+        onSecondary = lerp(secondary, Color.Black, 0.8f),
+        secondaryContainer = lerp(secondary, base, 0.7f),
+        onSecondaryContainer = lerp(secondary, Color.White, 0.7f),
+        tertiary = secondary,
+        onTertiary = lerp(secondary, Color.Black, 0.8f),
+        tertiaryContainer = lerp(secondary, base, 0.7f),
+        onTertiaryContainer = lerp(secondary, Color.White, 0.7f),
+        background = tint(0.03f),
+        onBackground = Color(0xFFE4E2E6),
+        surface = tint(0.03f),
+        onSurface = Color(0xFFE4E2E6),
+        surfaceVariant = tint(0.16f),
+        onSurfaceVariant = lerp(Color(0xFFC6C5D0), primary, 0.15f),
+        surfaceTint = primary,
+        outline = lerp(Color(0xFF90909A), primary, 0.15f),
+        outlineVariant = lerp(Color(0xFF46464F), primary, 0.1f),
+        surfaceBright = tint(0.14f),
+        surfaceDim = tint(0.03f),
+        surfaceContainerLowest = lerp(base, Color.Black, 0.5f),
+        surfaceContainerLow = tint(0.05f),
+        surfaceContainer = tint(0.07f),
+        surfaceContainerHigh = tint(0.1f),
+        surfaceContainerHighest = tint(0.13f),
+        error = md_dark_error,
     )
 }

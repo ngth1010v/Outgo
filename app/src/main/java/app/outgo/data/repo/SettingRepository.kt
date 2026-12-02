@@ -57,6 +57,14 @@ class SettingRepository(private val context: Context, private val settingDao: Se
         settingDao.set(SettingEntity(SettingKeys.THEME_COLOR, color?.toString().orEmpty()))
     }
 
+    /** [ThemePrefs.MODE_SYSTEM], [ThemePrefs.MODE_LIGHT] or [ThemePrefs.MODE_DARK]. */
+    fun observeThemeMode(): Flow<String> = settingDao.observe(SettingKeys.THEME_MODE).map { it.orEmpty() }
+
+    suspend fun setThemeMode(mode: String) {
+        ThemePrefs.mode = mode
+        settingDao.set(SettingEntity(SettingKeys.THEME_MODE, mode))
+    }
+
     suspend fun setLocale(languageTag: String) {
         settingDao.set(SettingEntity(SettingKeys.LOCALE, languageTag))
         // Mirrored to SharedPreferences so the next cold start can apply it in

@@ -49,6 +49,7 @@ import app.outgo.ui.LocalAppContainer
 import app.outgo.ui.component.ColorField
 import app.outgo.ui.component.ConfirmDialog
 import app.outgo.util.LocalePrefs
+import app.outgo.util.ThemePrefs
 import app.outgo.util.Money
 import app.outgo.util.NumberStyle
 import kotlinx.coroutines.launch
@@ -81,11 +82,13 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     var showNumberStylePicker by remember { mutableStateOf(false) }
     var showDecimalsPicker by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
+    var showThemeModePicker by remember { mutableStateOf(false) }
     val locale by viewModel.locale.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val numberStyle by viewModel.numberStyle.collectAsStateWithLifecycle()
     val decimals by viewModel.decimals.collectAsStateWithLifecycle()
     val themeColor by viewModel.themeColor.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val predictEnabled by viewModel.predictEnabled.collectAsStateWithLifecycle()
     val predictMinConfidence by viewModel.predictMinConfidence.collectAsStateWithLifecycle()
 
@@ -140,6 +143,11 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 onColorChange = viewModel::setThemeColor,
                 defaultLabel = stringResource(R.string.setting_theme_color_default),
                 modifier = Modifier.padding(bottom = 10.dp),
+            )
+            SettingRow(
+                title = stringResource(R.string.setting_theme_mode),
+                subtitle = themeModeLabel(themeMode),
+                onClick = { showThemeModePicker = true },
             )
             SettingRow(
                 title = stringResource(R.string.setting_currency),
@@ -255,6 +263,20 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
         )
     }
 
+    if (showThemeModePicker) {
+        OptionSheet(
+            title = stringResource(R.string.setting_theme_mode),
+            options = ThemeModeOptions,
+            selected = themeMode,
+            label = { themeModeLabel(it) },
+            onSelect = { mode ->
+                showThemeModePicker = false
+                viewModel.setThemeMode(mode)
+            },
+            onDismiss = { showThemeModePicker = false },
+        )
+    }
+
     if (showLicenses) LicensesSheet(onDismiss = { showLicenses = false })
 
     if (showLanguagePicker) {
@@ -283,6 +305,15 @@ private fun languageLabel(tag: String): String = when (tag) {
     "en" -> stringResource(R.string.setting_language_english)
     "vi" -> stringResource(R.string.setting_language_vietnamese)
     else -> stringResource(R.string.setting_language_system)
+}
+
+private val ThemeModeOptions = listOf(ThemePrefs.MODE_SYSTEM, ThemePrefs.MODE_LIGHT, ThemePrefs.MODE_DARK)
+
+@Composable
+private fun themeModeLabel(mode: String): String = when (mode) {
+    ThemePrefs.MODE_LIGHT -> stringResource(R.string.setting_theme_mode_light)
+    ThemePrefs.MODE_DARK -> stringResource(R.string.setting_theme_mode_dark)
+    else -> stringResource(R.string.setting_theme_mode_system)
 }
 
 /** "2 (1,234.00)": [n] decimals, with a sample written in [style]. */

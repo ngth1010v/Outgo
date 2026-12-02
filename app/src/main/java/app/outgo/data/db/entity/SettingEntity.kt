@@ -80,4 +80,7 @@ object SettingKeys {
 
     /** The app's theme color as a signed ARGB int. Absent or empty means the phone's own colors. */
     const val THEME_COLOR = "theme_color"
+
+    /** "light", "dark", or absent/empty to follow the phone (see [app.outgo.util.ThemePrefs]). */
+    const val THEME_MODE = "theme_mode"
 }
