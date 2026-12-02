@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.ngth1010v.outgo"
         minSdk = 30
         targetSdk = 36
-        versionCode = 69
-        versionName = "5.1.0"
+        versionCode = 70
+        versionName = "5.1.1"
 
         vectorDrawables.useSupportLibrary = true
         // Only ship the languages the app actually has strings for.
