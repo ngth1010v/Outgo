@@ -51,7 +51,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -424,7 +426,7 @@ private fun TradeForm(
                         Modifier
                             .fillMaxWidth()
                             .background(CardColor, RoundedCornerShape(12.dp))
-                            .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 12.dp),
+                            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
                     ) {
                         CategoryPickerSection(
                             title = stringResource(R.string.trade_recent),
@@ -719,7 +721,8 @@ private fun CategoryPickerSection(
             Text(title, style = MaterialTheme.typography.labelLarge)
             if (onSeeAll != null) {
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                    TextButton(onClick = onSeeAll, modifier = Modifier.heightIn(min = 26.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    // Shifted by its own padding so its text lines up with the icons' right edge gap.
+                    TextButton(onClick = onSeeAll, modifier = Modifier.offset(x = 8.dp).heightIn(min = 26.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
                         Text(stringResource(R.string.trade_all_categories) + " ›")
                     }
                 }
@@ -891,25 +894,48 @@ private fun NoteField(state: TradeUiState, viewModel: TradeViewModel) {
     // Still focused after a save, the field never gets a new focus event: a note predicted then goes too.
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(predicted, focused) { if (predicted && focused) viewModel.dismissPrediction(PredictField.NOTE) }
-    OutlinedTextField(
-        value = if (predicted) "" else state.note,
+    // A plain field drawn like [OutlineBox] (same padding, border and corners, so the same height):
+    // a Material text field is taller and its floating label adds a gap above it.
+    val value = if (predicted) "" else state.note
+    BasicTextField(
+        value = value,
         onValueChange = viewModel::onNoteChange,
-        label = {
-            if (predicted) Text(state.note, color = ghost, maxLines = 1) else Text(stringResource(R.string.trade_note_hint))
-        },
         singleLine = true,
+        textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         visualTransformation = if (state.noteSuffix.isEmpty()) VisualTransformation.None else GhostSuffix(state.noteSuffix, ghost),
-        trailingIcon = if (state.noteSuffix.isEmpty()) null else {
-            {
-                IconButton(onClick = viewModel::acceptNoteSuffix) {
-                    Icon(painterResource(R.drawable.ph_check), contentDescription = stringResource(R.string.trade_note_accept))
-                }
-            }
-        },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         modifier = Modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused },
+        decorationBox = { inner ->
+            Row(
+                Modifier
+                    .border(1.dp, if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) {
+                        Text(
+                            if (predicted) state.note else stringResource(R.string.trade_note_hint),
+                            color = if (predicted) ghost else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    inner()
+                }
+                if (state.noteSuffix.isNotEmpty()) {
+                    // Icon-sized, so the field stays as tall as the others.
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                        IconButton(onClick = viewModel::acceptNoteSuffix, modifier = Modifier.padding(start = 8.dp).size(24.dp)) {
+                            Icon(painterResource(R.drawable.ph_check), contentDescription = stringResource(R.string.trade_note_accept))
+                        }
+                    }
+                }
+            }
+        },
     )
 }
 
