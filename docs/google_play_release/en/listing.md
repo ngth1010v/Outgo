@@ -128,9 +128,7 @@ https://ngth1010v.github.io/Outgo/privacy
 |---|---|
 | App icon | `icon/icon-512x512.png` |
 | Feature graphic | `feature-graphic/feature-graphic-1024x500.png` |
-| Phone screenshots | `screenshots/01-intro.png` to `08-private.png`, in this order |
-
-Dark mode versions: `feature-graphic/feature-graphic-dark-1024x500.png` and `screenshots/09-dark.png`. Play takes one feature graphic and at most 8 phone screenshots, so each one replaces an image above (for example `07-draft.png`) instead of being added.
+| Phone screenshots | `screenshots/01-intro.png` to `08-dark.png`, in this order (Play takes at most 8) |
 
 Add each alt text below to its image in the main store listing.
 
@@ -138,12 +136,6 @@ Add each alt text below to its image in the main store listing.
 
 ```
 Know where your money goes. Four stacks of gold coins, each taller than the last, on a green background.
-```
-
-## Alt text: feature-graphic-dark-1024x500.png (max 140 characters)
-
-```
-Know where your money goes. Four stacks of gold coins, each taller than the last, on a dark green background.
 ```
 
 ## Alt text: 01-intro.png (max 140 characters)
@@ -173,28 +165,22 @@ Reach your savings goals. An emergency fund is ahead of its monthly target.
 ## Alt text: 05-analysis.png (max 140 characters)
 
 ```
-Understand your spending. A category pie chart, a five-month bar chart and a day calendar.
+Understand your spending: 94 charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
 ```
 
-## Alt text: 06-charts.png (max 140 characters)
-
-```
-94 charts, your layout. A cash flow chart, a savings forecast and a budget burn-down chart.
-```
-
-## Alt text: 07-draft.png (max 140 characters)
+## Alt text: 06-draft.png (max 140 characters)
 
 ```
 Enter now, save together. A draft with six expenses, ready to save to history.
 ```
 
-## Alt text: 08-private.png (max 140 characters)
+## Alt text: 07-private.png (max 140 characters)
 
 ```
 Private and offline. The Home screen with every balance at the top hidden.
 ```
 
-## Alt text: 09-dark.png (max 140 characters)
+## Alt text: 08-dark.png (max 140 characters)
 
 ```
 Easy on the eyes, day and night. The Analysis screen in dark mode, with a pie chart, a bar chart and a day calendar.

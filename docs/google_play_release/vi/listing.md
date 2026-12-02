@@ -128,9 +128,7 @@ https://ngth1010v.github.io/Outgo/privacy
 |---|---|
 | App icon (biểu tượng, giống bản tiếng Anh) | `icon/icon-512x512.png` |
 | Feature graphic (hình ảnh nổi bật) | `feature-graphic/feature-graphic-1024x500.png` |
-| Phone screenshots (ảnh chụp màn hình điện thoại) | `screenshots/01-intro.png` đến `08-private.png`, theo đúng thứ tự |
-
-Bản chế độ tối: `feature-graphic/feature-graphic-dark-1024x500.png` và `screenshots/09-dark.png`. Play chỉ nhận một hình ảnh nổi bật và tối đa 8 ảnh chụp màn hình điện thoại, nên mỗi ảnh này thay cho một ảnh ở trên (ví dụ `07-draft.png`), không thêm vào.
+| Phone screenshots (ảnh chụp màn hình điện thoại) | `screenshots/01-intro.png` đến `08-dark.png`, theo đúng thứ tự (Play nhận tối đa 8 ảnh) |
 
 Thêm từng văn bản thay thế (alt text) dưới đây cho ảnh tương ứng trong Main store listing.
 
@@ -138,12 +136,6 @@ Thêm từng văn bản thay thế (alt text) dưới đây cho ảnh tương �
 
 ```
 Biết tiền của bạn đi đâu. Bốn chồng xu vàng cao dần trên nền xanh lá.
-```
-
-## Alt text: feature-graphic-dark-1024x500.png (max 140 characters)
-
-```
-Biết tiền của bạn đi đâu. Bốn chồng xu vàng cao dần trên nền xanh lá đậm.
 ```
 
 ## Alt text: 01-intro.png (max 140 characters)
@@ -173,28 +165,22 @@ Chủ động với ngân sách. Biểu đồ ngân sách ăn uống so sánh s�
 ## Alt text: 05-analysis.png (max 140 characters)
 
 ```
-Hiểu rõ chi tiêu của bạn. Biểu đồ tròn theo danh mục, biểu đồ cột 5 tháng và lịch theo ngày.
+Hiểu rõ chi tiêu với 94 biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
 ```
 
-## Alt text: 06-charts.png (max 140 characters)
-
-```
-94 biểu đồ, tùy bạn sắp xếp. Biểu đồ dòng tiền, dự báo tiết kiệm và ngân sách còn lại theo ngày.
-```
-
-## Alt text: 07-draft.png (max 140 characters)
+## Alt text: 06-draft.png (max 140 characters)
 
 ```
 Nhập trước, lưu một lần. Bản nháp có sáu khoản chi, sẵn sàng lưu vào lịch sử.
 ```
 
-## Alt text: 08-private.png (max 140 characters)
+## Alt text: 07-private.png (max 140 characters)
 
 ```
 Riêng tư và ngoại tuyến. Màn hình Tổng quan với mọi số dư ở đầu màn hình đã được ẩn.
 ```
 
-## Alt text: 09-dark.png (max 140 characters)
+## Alt text: 08-dark.png (max 140 characters)
 
 ```
 Dịu mắt cả ngày lẫn đêm. Màn hình Phân tích ở chế độ tối, với biểu đồ tròn, biểu đồ cột và lịch theo ngày.
