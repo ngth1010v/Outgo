@@ -22,6 +22,8 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -472,6 +474,14 @@ private fun TradeForm(
     val pickedCategoryId = state.selectedCategory?.id.takeIf { PredictField.CATEGORY !in state.predicted }
     // The "Don't count toward budgets / savings" row at the top of the fields.
     val exemptShown = if (state.type == CategoryKind.EXPENSE) state.showBudgetExempt else state.showSavingExempt
+    // The transfer's longest messages under its panel, measured at the form's width: room for them
+    // is kept under every type's panel, so they never push the buttons off the screen.
+    val measurer = rememberTextMeasurer()
+    val messageStyle = MaterialTheme.typography.bodySmall
+    val selfNote = stringResource(R.string.trade_self_transfer_note)
+    val selfBudgetMessage = stringResource(R.string.trade_error_self_transfer_budget)
+    val fromMessage = stringResource(R.string.trade_error_account)
+    val toMessage = stringResource(R.string.trade_error_to_account)
     // Three blocks: the amount section, the quick-pick panel, and the rest (fields, buttons). An
     // automatic transfer shows its fields but takes no input: a layer on top of each eats the taps.
     Layout(
@@ -666,9 +676,16 @@ private fun TradeForm(
         // Never closer than the minimum gaps around the amount allow (a short screen, or editing).
         val above = (WIDE_GAP - TOGGLE_SLACK - TEXT_INSET).roundToPx()
         val below = WIDE_GAP.roundToPx()
+        // ErrorText: 4dp over it, 4dp in from the start; the self-transfer note: FIELD_GAP under it.
+        fun textHeight(text: String, start: Dp = 4.dp) =
+            measurer.measure(text, messageStyle, constraints = Constraints(maxWidth = (constraints.maxWidth - start.roundToPx()).coerceAtLeast(0))).size.height
+        val messages = maxOf(
+            textHeight(selfNote, 0.dp) + FIELD_GAP.roundToPx() + 4.dp.roundToPx() + textHeight(selfBudgetMessage),
+            2 * 4.dp.roundToPx() + textHeight(fromMessage) + textHeight(toMessage),
+        )
         val panelTop = maxOf(
             above + amountPlaced.height + below,
-            constraints.minHeight - restReference() - panelPlaced.height,
+            constraints.minHeight - restReference() - messages - panelPlaced.height,
         )
         // The amount section in the middle of the room it has.
         val amountTop = above + (panelTop - above - below - amountPlaced.height) / 2
