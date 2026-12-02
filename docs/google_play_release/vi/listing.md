@@ -61,6 +61,7 @@ TÙY CHỈNH THEO Ý BẠN
 • Tự tạo danh mục và danh mục con với màu sắc riêng và 253 icon có sẵn, hoặc dùng ảnh PNG của bạn làm icon.
 • Kéo để sắp xếp lại tài khoản và danh mục.
 • Chọn một trong 20 ký hiệu tiền tệ phổ biến, đồng Việt Nam, hoặc tự nhập ký hiệu riêng, rồi chọn cách viết số và số chữ số thập phân. Outgo dùng một ký hiệu tiền tệ và không quy đổi tiền tệ.
+• Chọn màu chủ đạo, bật hoặc tắt chế độ tối.
 • Dùng ứng dụng bằng tiếng Việt hoặc tiếng Anh.
 • Có sẵn hướng dẫn từng bước bằng hình ảnh.
 

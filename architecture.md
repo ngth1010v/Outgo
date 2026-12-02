@@ -626,7 +626,7 @@ Tất cả popup được hiện bằng `ModalBottomSheet`, không phải route 
 │                                      │
 │              125.000 ₫               │  ← đậm, to, căn giữa; đỏ khi Chi / xanh khi Thu
 │                                      │
-│  Gần đây                    Tất cả › │
+│  Gần đây                    Tất cả › │  ← hai hàng chung một card bo góc (CardColor)
 │  [🍜]   [☕]   [⛽]   [🛒]   [🎬]    │  ← hàng 1: 5 danh mục con dùng gần đây
 │  Phở    Cafe   Xăng   Chợ    Phim    │
 │  Dùng nhiều                          │
@@ -949,12 +949,15 @@ Biểu đồ **trung bình mỗi tháng** của năm (`YEAR_*_AVG_SHARE`, theo t
 | Nhóm | Mục |
 |------|-----|
 | Dữ liệu | Xuất backup, Khôi phục từ backup, Tự động backup (tuỳ chọn) |
-| Hiển thị | Theme (Hệ thống / Sáng / Tối), ký hiệu tiền (`₫`), dấu phân cách hàng nghìn |
+| Hiển thị | Màu chủ đạo (màu của máy hoặc 1 trong 75 màu), Chế độ tối (công tắc bật/tắt), ký hiệu tiền (`₫`), dấu phân cách hàng nghìn |
 | Nhập liệu | Tài khoản mặc định, loại mặc định (Chi) |
 | Icon | Quản lý icon đã import (xem, xoá icon không còn dùng) |
 | Thông tin | Hướng dẫn sử dụng, phiên bản, giấy phép (toàn văn MIT của Phosphor Icons và Tabler Icons, Apache 2.0 của các thư viện, `res/raw/license_*.txt`) |
 
-Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Riêng `theme` được **ghi thêm** vào SharedPreferences để frame đầu vẽ đúng màu.
+Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Riêng `theme_color` (ARGB, rỗng = màu của máy) và `theme_mode` (`light` / `dark`, rỗng = theo máy) được **ghi thêm** vào SharedPreferences (`ThemePrefs`) để frame đầu vẽ đúng màu và đúng chế độ.
+
+- **Màu chủ đạo:** `OutgoTheme` dựng bảng màu quanh màu đã chọn (làm tối dần cho tới khi chữ trắng đọc được trên nó). Không chọn thì dùng dynamic color, hoặc bảng màu xanh cố định trên API 30.
+- **Chế độ tối:** cài mới thì theo máy; lần gạt công tắc đầu tiên cố định app ở sáng hoặc tối. Khi tối, `ExpenseRed` / `IncomeGreen` / `TransferBlue` trả về sắc sáng hơn, `CardColor` pha 8% `onBackground` vào nền (sáng: 3,5%). Icon thanh hệ thống theo chế độ của app; có theme khởi động `values-night`, và từ API 31 lựa chọn được báo cho `UiModeManager` để cửa sổ khởi động khớp.
 
 #### Hướng dẫn sử dụng
 

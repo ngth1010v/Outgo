@@ -61,6 +61,7 @@ MADE TO FIT YOU
 • Create your own categories and subcategories, with colors and 253 built-in icons, or import your own PNG icons.
 • Drag accounts and categories to reorder them.
 • Choose from 20 common currency symbols or type your own, then set the number format and decimal places. Outgo uses one currency symbol and does not convert currencies.
+• Pick a theme color, and turn dark mode on or off.
 • Use the app in English or Vietnamese.
 • Step-by-step picture guides are built in.
 

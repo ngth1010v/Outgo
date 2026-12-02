@@ -28,6 +28,7 @@ Type the amount, tap a category, save. That's it.
 - **94 charts, your layout.** Build your own month and year dashboards from accounts, categories, transactions, savings and budget charts.
 - **One file holds everything.** Back up and restore with a single `.sqlite` file.
 - **Light.** About 12 MB, starts quickly, and stays smooth on older phones.
+- **Your colors, light or dark.** Pick a theme color, and switch dark mode on or off.
 - **English and Vietnamese.**
 
 ## Features
@@ -37,7 +38,7 @@ Type the amount, tap a category, save. That's it.
 <img src="docs/add-expense.gif" align="right" width="240" alt="Logging a coffee in a few taps" />
 
 - **Expense, Income and Transfer** share one form. Swipe left or right to switch.
-- **Smart category grid:** one row shows your 5 most recent categories, one row your 5 most used. Most entries need one tap. **All ›** opens the full list, which you can search.
+- **Smart category grid:** one card holds two rows: your 5 most recent categories and your 5 most used. Most entries need one tap. **All ›** opens the full list, which you can search.
 - **Predictions:** empty fields are guessed from your past transactions and shown faded. Tap a field to clear its guess. You can turn this off or set how sure a guess must be.
 - Pick the account, date, time and an optional note. After **Save** the form resets, and a snackbar offers **Undo**. Swipe the snackbar away to dismiss it.
 - The amount cursor goes where you tap, so you can fix one digit in the middle of a number.
@@ -89,7 +90,8 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - **Two-level categories** (category and subcategory) for expense and income. A default set is created on first launch.
 - A **monthly budget** on any expense category. A category's budget counts the spending of all its subcategories.
 - The bar shows what is left. It turns red, with the amount over, when you go past the budget.
-- **253 built-in icons**, grouped by theme in the picker, or **import your own PNG**. Imported icons are stored in the database, so backups include them.
+- **253 built-in icons**, grouped by theme in the picker, or **import your own PNG**. Imported icons are stored in the database, so backups include them. The picker opens at the current icon and marks it with a ring.
+- Set a category's icon and color from one row: **Select color** and **Select icon** each open a sheet. Accounts work the same way.
 - **Drag to reorder:** long-press a category or subcategory, drag it, let go. Hold a subcategory over a folded category for a moment and it opens, so you can move the subcategory into it. Its past transactions and budget spending move with it.
 
 <br clear="right" />
@@ -135,6 +137,8 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 ### Settings and data
 
 - **Language:** English or Vietnamese, or follow the system.
+- **Theme color:** the phone's own colors, or one of 75 colors.
+- **Dark mode:** an on/off switch. A new install follows the phone until you flip it.
 - **Currency:** 20 common symbols, or type your own. Choose the **number format** (for example `1,234.56` or `1.234,56`) and **0, 1 or 2 decimal places**.
 - **Backup and restore to one `.sqlite` file.** It holds everything: accounts, categories, transactions, budgets, settings and imported icons. A restore first keeps a safety copy of your current data on the device.
 
