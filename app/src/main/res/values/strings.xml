@@ -336,9 +336,6 @@
     <string name="setting_theme_color">Theme color</string>
     <string name="setting_theme_color_default">Phone default</string>
     <string name="setting_theme_mode">Dark mode</string>
-    <string name="setting_theme_mode_system">Phone default</string>
-    <string name="setting_theme_mode_light">Off</string>
-    <string name="setting_theme_mode_dark">On</string>
     <string name="common_choose_icon">Select icon</string>
     <string name="common_ok">OK</string>
 

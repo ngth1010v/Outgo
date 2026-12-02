@@ -65,7 +65,8 @@ val CardColor: Color
     get() = androidx.compose.ui.graphics.lerp(
         androidx.compose.material3.MaterialTheme.colorScheme.background,
         androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
-        0.035f,
+        // Dark needs a bigger step for the card to stand out from the near-black page.
+        if (darkPalette) 0.08f else 0.035f,
     )
 
 /** Behind a [CardColor] row with a warning (overspent budget, negative balance): a pale amber tint of it. */

@@ -47,10 +47,6 @@ class SettingViewModel(
         viewModelScope.launch { settingRepository.setThemeColor(color) }
     }
 
-    /** Light, dark, or follow the phone (see [ThemePrefs.mode]). */
-    val themeMode: StateFlow<String> = settingRepository.observeThemeMode()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePrefs.mode)
-
     fun setThemeMode(mode: String) {
         viewModelScope.launch { settingRepository.setThemeMode(mode) }
     }

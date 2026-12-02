@@ -325,9 +325,6 @@
     <string name="setting_theme_color">Màu giao diện</string>
     <string name="setting_theme_color_default">Mặc định của điện thoại</string>
     <string name="setting_theme_mode">Chế độ tối</string>
-    <string name="setting_theme_mode_system">Mặc định của điện thoại</string>
-    <string name="setting_theme_mode_light">Tắt</string>
-    <string name="setting_theme_mode_dark">Bật</string>
     <string name="common_choose_icon">Chọn icon</string>
     <string name="common_ok">Đồng ý</string>
 

@@ -46,6 +46,7 @@ import app.outgo.R
 import app.outgo.data.backup.RestoreError
 import app.outgo.data.backup.RestoreException
 import app.outgo.ui.LocalAppContainer
+import app.outgo.ui.theme.isAppInDarkTheme
 import app.outgo.ui.component.ColorField
 import app.outgo.ui.component.ConfirmDialog
 import app.outgo.util.LocalePrefs
@@ -82,13 +83,11 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     var showNumberStylePicker by remember { mutableStateOf(false) }
     var showDecimalsPicker by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
-    var showThemeModePicker by remember { mutableStateOf(false) }
     val locale by viewModel.locale.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val numberStyle by viewModel.numberStyle.collectAsStateWithLifecycle()
     val decimals by viewModel.decimals.collectAsStateWithLifecycle()
     val themeColor by viewModel.themeColor.collectAsStateWithLifecycle()
-    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val predictEnabled by viewModel.predictEnabled.collectAsStateWithLifecycle()
     val predictMinConfidence by viewModel.predictMinConfidence.collectAsStateWithLifecycle()
 
@@ -144,11 +143,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 defaultLabel = stringResource(R.string.setting_theme_color_default),
                 modifier = Modifier.padding(bottom = 10.dp),
             )
-            SettingRow(
-                title = stringResource(R.string.setting_theme_mode),
-                subtitle = themeModeLabel(themeMode),
-                onClick = { showThemeModePicker = true },
-            )
+            DarkModeRow(dark = isAppInDarkTheme(), onDarkChange = { viewModel.setThemeMode(if (it) ThemePrefs.MODE_DARK else ThemePrefs.MODE_LIGHT) })
             SettingRow(
                 title = stringResource(R.string.setting_currency),
                 subtitle = currency,
@@ -263,20 +258,6 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
         )
     }
 
-    if (showThemeModePicker) {
-        OptionSheet(
-            title = stringResource(R.string.setting_theme_mode),
-            options = ThemeModeOptions,
-            selected = themeMode,
-            label = { themeModeLabel(it) },
-            onSelect = { mode ->
-                showThemeModePicker = false
-                viewModel.setThemeMode(mode)
-            },
-            onDismiss = { showThemeModePicker = false },
-        )
-    }
-
     if (showLicenses) LicensesSheet(onDismiss = { showLicenses = false })
 
     if (showLanguagePicker) {
@@ -307,13 +288,22 @@ private fun languageLabel(tag: String): String = when (tag) {
     else -> stringResource(R.string.setting_language_system)
 }
 
-private val ThemeModeOptions = listOf(ThemePrefs.MODE_SYSTEM, ThemePrefs.MODE_LIGHT, ThemePrefs.MODE_DARK)
-
+/**
+ * Dark mode on/off. Until the first flip it shows the phone's mode (the setting follows the phone);
+ * a flip then fixes the app to light or dark.
+ */
 @Composable
-private fun themeModeLabel(mode: String): String = when (mode) {
-    ThemePrefs.MODE_LIGHT -> stringResource(R.string.setting_theme_mode_light)
-    ThemePrefs.MODE_DARK -> stringResource(R.string.setting_theme_mode_dark)
-    else -> stringResource(R.string.setting_theme_mode_system)
+private fun DarkModeRow(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onDarkChange(!dark) }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.setting_theme_mode), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 16.dp))
+        Switch(checked = dark, onCheckedChange = onDarkChange)
+    }
 }
 
 /** "2 (1,234.00)": [n] decimals, with a sample written in [style]. */
