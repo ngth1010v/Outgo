@@ -259,8 +259,8 @@ class DraftListViewModel(
     }
 }
 
-/** What keeps [draft] from being saved now, or null. Also read by the Add screen's "Save all drafts". */
-internal fun draftProblem(
+/** What keeps [draft] from being saved now, or null. */
+private fun draftProblem(
     draft: DraftTrade,
     accounts: Map<Long, AccountEntity>,
     categories: Map<Long, CategoryEntity>,
