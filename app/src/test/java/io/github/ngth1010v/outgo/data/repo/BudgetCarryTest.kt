@@ -2,31 +2,44 @@ package io.github.ngth1010v.outgo.data.repo
 
 import io.github.ngth1010v.outgo.data.db.dao.BudgetMonthSpend
 import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
+import io.github.ngth1010v.outgo.data.db.entity.BudgetMonthEntity
 import io.github.ngth1010v.outgo.domain.BudgetOffset
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BudgetCarryTest {
 
+    /** A budget and its one settings row, which starts in [from] (no budget before it). */
     private fun budget(
         categoryId: Long,
         limit: Long,
         over: Long? = null,
         under: Long? = null,
-        from: Int? = 202607,
+        from: Int = 202607,
         fromAccount: Long? = null,
         toAccount: Long? = null,
         enabled: Boolean = true,
-    ) =
-        BudgetWithProgress(
-            id = categoryId, kind = 0, name = null, iconId = null, categoryId = categoryId, limitAmount = limit,
-            sortOrder = 0, spent = 0, prevSpent = 0, categoryName = null, categoryIconId = null, categoryColor = null,
-            overTarget = over, underTarget = under, carryFrom = from,
-            underFromAccount = fromAccount, underToAccount = toAccount, settledMonth = null,
-            enabled = enabled, active = enabled, carry = 0,
-        )
+    ) = BudgetWithProgress(
+        id = categoryId, kind = 0, name = null, iconId = null, categoryId = categoryId, parentCategoryId = null,
+        limitAmount = limit, sumChildren = false, sortOrder = 0, spent = 0, prevSpent = 0, funded = 0,
+        categoryName = null, categoryIconId = null, categoryColor = null,
+        overTarget = over, underTarget = under, underFromAccount = fromAccount, underToAccount = toAccount,
+        settledMonth = null, enabled = enabled, carry = 0,
+    ) to BudgetMonthEntity(
+        budgetId = categoryId, monthKey = from, enabled = enabled, limitAmount = limit,
+        overTarget = over, underTarget = under, underFromAccount = fromAccount, underToAccount = toAccount,
+    )
 
     private fun spend(categoryId: Long, month: Int, spent: Long) = BudgetMonthSpend(categoryId, month, spent)
+
+    private fun budgetCarry(
+        budgets: List<Pair<BudgetWithProgress, BudgetMonthEntity>>,
+        spend: List<BudgetMonthSpend>,
+        monthKey: Int,
+        onAccountOffset: (BudgetWithProgress, Int, Long) -> Unit = { _, _, _ -> },
+    ) = budgetCarry(
+        budgets.map { it.first }, budgets.map { it.second }.sortedBy { it.monthKey }, spend, monthKey,
+    ) { b, _, month, left -> onAccountOffset(b, month, left) }
 
     @Test
     fun overspendShrinksThisBudget() {

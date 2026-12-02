@@ -203,8 +203,8 @@ enum class ChartType(
 data class ChartGroup(@StringRes val title: Int, val charts: List<ChartType>, val sub: List<ChartGroup> = emptyList())
 
 /**
- * One saved list. [charts] is the first-run layout; [groups] is what the "+" sheet offers, and
- * holds the same charts. [legacy] are the rows of the older per-tab lists (Categories, then
+ * One saved list. [charts] is the first-run layout; [groups] is what the "+" sheet offers: every
+ * chart in [charts], and more. [legacy] are the rows of the older per-tab lists (Categories, then
  * Accounts) with their own first-run layouts, which a list never saved in this form is built from.
  * The year list is saved under a key of its own: the older year rows held charts it no longer has.
  */

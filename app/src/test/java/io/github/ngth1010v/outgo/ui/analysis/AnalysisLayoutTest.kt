@@ -6,6 +6,7 @@ import io.github.ngth1010v.outgo.data.db.dao.AccountMove
 import io.github.ngth1010v.outgo.data.db.dao.FLOW_TRANSFER_IN
 import io.github.ngth1010v.outgo.domain.TradeType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -40,7 +41,8 @@ class AnalysisLayoutTest {
             val offered = slot.groups.flatMap { it.allCharts() }
             assertEquals(slot.name, offered.size, offered.toSet().size)
             assertEquals(slot.name, offered.size, offered.map { it.icon }.toSet().size)
-            assertEquals(slot.name, slot.charts.toSet(), offered.toSet())
+            // The "+" sheet also offers charts that no first-run layout has.
+            assertTrue(slot.name, offered.containsAll(slot.charts))
             assertEquals(slot.name, slot.offered, offered.toSet())
         }
     }
@@ -60,9 +62,9 @@ class AnalysisLayoutTest {
     }
 
     @Test
-    fun `round trip keeps order, mode, parent, zero and hidden, skips unknown and removed charts`() {
+    fun `round trip keeps order, mode, parent and hidden, skips unknown and removed charts`() {
         val cards = listOf(
-            ChartCard(0, ChartType.SUBACCOUNT_DAILY, accountId = 7, zero = true, hidden = listOf(3, 4)),
+            ChartCard(0, ChartType.SUBACCOUNT_DAILY, accountId = 7, hidden = listOf(3, 4)),
             ChartCard(0, ChartType.SUMMARY, AnalysisMode.INCOME),
             ChartCard(0, ChartType.EXPENSE_CATEGORY_SHARE, hidden = listOf(9)),
             ChartCard(0, ChartType.INCOME_SUBCATEGORY_MONTHS, accountId = 2),
@@ -141,7 +143,7 @@ class AnalysisLayoutTest {
         assertEquals(listOf(500L, 400L, 450L, 450L), ui.lines[0].values)
         assertEquals(listOf(1_000L, 1_000L, 950L, 950L), ui.lines[1].values)
 
-        val past = buildDailyBalance(emptyList(), emptyList(), moves, 202608, accounts, ZoneOffset.UTC, nowMillis = at(31) + 86_400_000L * 40)
+        val past = buildDailyBalance(listOf(AccountBalance(1, 500)), emptyList(), moves, 202608, accounts, ZoneOffset.UTC, nowMillis = at(31) + 86_400_000L * 40)
         assertEquals(31, past.lines[0].values.size)
     }
 }

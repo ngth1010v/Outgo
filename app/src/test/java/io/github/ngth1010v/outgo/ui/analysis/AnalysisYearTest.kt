@@ -20,14 +20,15 @@ class AnalysisYearTest {
     }
 
     @Test
-    fun `year summary compares the same months of last year and averages per month`() {
+    fun `year summary compares the same months of last year and averages per month with money`() {
         fun stat(month: Int, total: Long, type: Int = CategoryKind.EXPENSE) = MonthCategoryTotal(month, 1, type, "", 0, null, total)
         val totals = listOf(stat(202501, 100), stat(202512, 900), stat(202601, 300), stat(202603, 300), stat(202602, 50, CategoryKind.INCOME))
         val summary = buildYearSummary(totals, 2026, 202603)!!
         assertEquals(600L, summary.expense.total)
         // December of last year is outside Jan..Mar, so it does not count.
         assertEquals(100L, summary.expense.prevTotal)
-        assertEquals(200L, summary.expense.perPeriod)
+        // Expenses only in Jan and Mar: February has none, so it does not pull the average down.
+        assertEquals(300L, summary.expense.perPeriod)
         assertEquals(-550L, summary.net)
         assertNull(buildYearSummary(totals, 2024, 202412))
     }
@@ -74,7 +75,8 @@ class AnalysisYearTest {
             group.sub.forEach { assert(it.charts.size >= 4) }
         }
         assert(LayoutSlot.YEAR.offered.size >= 20)
-        assertEquals(LayoutSlot.YEAR.offered, YearCharts.toSet())
+        // The "+" sheet also offers charts that the first-run layout leaves out.
+        assert(LayoutSlot.YEAR.offered.containsAll(YearCharts))
         assertEquals(YearCharts.size, YearCharts.map { it.icon }.toSet().size)
         assert(YearCharts.all { it.base != null && it.base.base == null })
         assertEquals(YearCharts, decodeSlot(LayoutSlot.YEAR) { null }.map { it.type })

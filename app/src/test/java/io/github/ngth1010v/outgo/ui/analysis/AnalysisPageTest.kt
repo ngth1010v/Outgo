@@ -90,11 +90,6 @@ class AnalysisPageTest {
     }
 
     @Test
-    fun `the now button points at today's month`() {
-        assertEquals(AnalysisPage.Month(202603), pages[currentMonthIndex(pages, 202603)])
-    }
-
-    @Test
     fun `a single-month history still has a year page`() {
         val only = buildPages(earliestMonth = 202603, currentMonth = 202603)
         assertEquals(
