@@ -94,27 +94,25 @@ fun EditorTitle(title: String, onBack: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** The Add trade screen's button height (editors keep the default 40dp, as "Select color"), and the gap between buttons. */
-val EditorButtonHeight = 48.dp
-val EditorButtonGap = 8.dp
 
-/** Every editor's buttons, in one order and evenly spaced: Save (the main one), Cancel, then Delete. */
+/**
+ * Every editor's buttons, in one order: Save (the main one), Cancel, then Delete. No spacer between
+ * them: each button's 48dp touch target around its 40dp shape already leaves an 8dp gap.
+ */
 @Composable
 fun EditorButtons(onSave: () -> Unit, saveEnabled: Boolean, onCancel: () -> Unit, onDelete: (() -> Unit)?) {
     Button(onClick = onSave, enabled = saveEnabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.common_save))
     }
-    Spacer(Modifier.height(EditorButtonGap))
     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.common_cancel))
     }
     if (onDelete != null) DeleteButton(onDelete)
 }
 
-/** The red Delete below an editor's other buttons (the same gap as between them). */
+/** The red Delete below an editor's other buttons (no spacer, as in [EditorButtons]). */
 @Composable
 fun DeleteButton(onClick: () -> Unit, label: String = stringResource(R.string.common_delete)) {
-    Spacer(Modifier.height(EditorButtonGap))
     OutlinedButton(
         onClick = onClick,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
