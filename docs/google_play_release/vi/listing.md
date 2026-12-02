@@ -150,22 +150,22 @@ Biết tiền của bạn đi đâu. Màn hình Tổng quan với các số dư 
 Ghi khoản chi trong vài giây. Ly cà phê 45.000₫, tài khoản và ghi chú được gợi ý sẵn.
 ```
 
-## Alt text: 03-budgets.png (max 140 characters)
+## Alt text: 03-analysis.png (max 140 characters)
+
+```
+Hiểu rõ chi tiêu với 94 biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
+```
+
+## Alt text: 04-budgets.png (max 140 characters)
 
 ```
 Chủ động với ngân sách. Biểu đồ ngân sách ăn uống so sánh số đã chi với kế hoạch.
 ```
 
-## Alt text: 04-savings.png (max 140 characters)
+## Alt text: 05-savings.png (max 140 characters)
 
 ```
 Đạt mục tiêu tiết kiệm. Quỹ dự phòng đã vượt mục tiêu của tháng.
-```
-
-## Alt text: 05-analysis.png (max 140 characters)
-
-```
-Hiểu rõ chi tiêu với 94 biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
 ```
 
 ## Alt text: 06-draft.png (max 140 characters)

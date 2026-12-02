@@ -150,22 +150,22 @@ Know where your money goes. Outgo's Home screen with balances and monthly budget
 Add an expense in seconds. A 4.5$ coffee, with the account and note suggested.
 ```
 
-## Alt text: 03-budgets.png (max 140 characters)
+## Alt text: 03-analysis.png (max 140 characters)
+
+```
+Understand your spending: 94 charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
+```
+
+## Alt text: 04-budgets.png (max 140 characters)
 
 ```
 Stay on top of your budgets. The food budget's chart compares spending with the plan.
 ```
 
-## Alt text: 04-savings.png (max 140 characters)
+## Alt text: 05-savings.png (max 140 characters)
 
 ```
 Reach your savings goals. An emergency fund is ahead of its monthly target.
-```
-
-## Alt text: 05-analysis.png (max 140 characters)
-
-```
-Understand your spending: 94 charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
 ```
 
 ## Alt text: 06-draft.png (max 140 characters)
