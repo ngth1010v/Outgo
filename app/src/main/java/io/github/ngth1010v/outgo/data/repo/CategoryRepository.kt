@@ -5,6 +5,8 @@ import io.github.ngth1010v.outgo.data.db.OutgoDatabase
 import io.github.ngth1010v.outgo.data.db.dao.CategoryDao
 import io.github.ngth1010v.outgo.data.db.dao.CategoryUse
 import io.github.ngth1010v.outgo.data.db.entity.CategoryEntity
+import io.github.ngth1010v.outgo.data.db.entity.SettingEntity
+import io.github.ngth1010v.outgo.data.db.entity.SettingKeys
 import io.github.ngth1010v.outgo.domain.CategoryPicker
 import io.github.ngth1010v.outgo.domain.TradeDraft
 import kotlinx.coroutines.Dispatchers
@@ -134,6 +136,30 @@ class CategoryRepository(
     }
 
     /**
+     * The color picker's "My custom colors", newest first. Kept as a setting once one is added or
+     * deleted; until then (older installs and backups), the opaque non-[CategoryColorPalette] colors
+     * categories and accounts already use.
+     */
+    suspend fun customColors(): List<Int> = withContext(Dispatchers.IO) {
+        val saved = db.settingDao().get(SettingKeys.CUSTOM_COLORS)
+        saved?.split(',')?.mapNotNull { it.toIntOrNull() }
+            ?: categoryDao.usedColors().filter { it ushr 24 == 0xFF && it !in CategoryColorPalette }.take(CUSTOM_COLORS_MAX)
+    }
+
+    /** Puts [color] (unless it is a swatch) first in [customColors]. */
+    suspend fun addCustomColor(color: Int) {
+        if (color in CategoryColorPalette) return
+        saveCustomColors(listOf(color) + customColors().filter { it != color })
+    }
+
+    /** Takes [color] out of [customColors]; categories and accounts using it keep it. */
+    suspend fun removeCustomColor(color: Int) = saveCustomColors(customColors() - color)
+
+    private suspend fun saveCustomColors(colors: List<Int>) = withContext(Dispatchers.IO) {
+        db.settingDao().set(SettingEntity(SettingKeys.CUSTOM_COLORS, colors.take(CUSTOM_COLORS_MAX).joinToString(",")))
+    }
+
+    /**
      * Leaves a sub-category's spending out of its parent's budget (or counts it again), in every
      * month, so the parent's past months change too and their account offsets are redone.
      */
@@ -193,6 +219,9 @@ class CategoryRepository(
     companion object {
         /** The "Most used" row ranks by the trades of this many last days first. */
         const val HABIT_DAYS = 90
+
+        /** One row of the color picker. */
+        const val CUSTOM_COLORS_MAX = 15
     }
 }
 

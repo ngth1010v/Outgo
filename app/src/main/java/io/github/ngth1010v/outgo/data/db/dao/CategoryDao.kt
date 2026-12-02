@@ -71,4 +71,8 @@ interface CategoryDao {
 
     @Query("UPDATE category SET parent_id = :parentId, sort_order = :order WHERE id = :id")
     suspend fun setPosition(id: Long, parentId: Long?, order: Int)
+
+    /** Every color a category or account uses, each once (for the color picker's "Your colors" row). */
+    @Query("SELECT color FROM category UNION SELECT color FROM account")
+    suspend fun usedColors(): List<Int>
 }

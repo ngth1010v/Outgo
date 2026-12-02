@@ -322,6 +322,12 @@
     <string name="common_confirm">Xác nhận</string>
     <string name="common_search">Tìm kiếm</string>
     <string name="common_choose_color">Chọn màu</string>
+    <string name="color_palette">Bảng màu</string>
+    <string name="color_custom">Tùy chỉnh</string>
+    <string name="color_recent">Màu tùy chỉnh của tôi</string>
+    <string name="color_edit_done">Xong</string>
+    <string name="color_hue">Sắc độ</string>
+    <string name="color_saturation_value">Độ bão hòa và độ sáng</string>
     <string name="setting_theme_color">Màu giao diện</string>
     <string name="setting_theme_color_default">Mặc định của điện thoại</string>
     <string name="setting_theme_mode">Chế độ tối</string>

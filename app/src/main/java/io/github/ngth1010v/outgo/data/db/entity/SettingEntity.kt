@@ -83,4 +83,7 @@ object SettingKeys {
 
     /** "light", "dark", or absent/empty to follow the phone (see [io.github.ngth1010v.outgo.util.ThemePrefs]). */
     const val THEME_MODE = "theme_mode"
+
+    /** Colors picked in the color picker's Custom tab, newest first, as comma-separated signed ARGB ints. */
+    const val CUSTOM_COLORS = "custom_colors"
 }

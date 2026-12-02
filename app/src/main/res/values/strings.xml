@@ -333,6 +333,12 @@
     <string name="common_confirm">Confirm</string>
     <string name="common_search">Search</string>
     <string name="common_choose_color">Select color</string>
+    <string name="color_palette">Palette</string>
+    <string name="color_custom">Custom</string>
+    <string name="color_recent">My custom colors</string>
+    <string name="color_edit_done">Done</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation_value">Saturation and brightness</string>
     <string name="setting_theme_color">Theme color</string>
     <string name="setting_theme_color_default">Phone default</string>
     <string name="setting_theme_mode">Dark mode</string>
