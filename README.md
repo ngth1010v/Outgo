@@ -160,6 +160,7 @@ Requirements: JDK 17+ and the Android SDK (`ANDROID_HOME` or `local.properties`)
 ```bash
 build.bat            # debug APK   -> app\build\outputs\apk\debug\app-debug.apk
 build.bat release    # release APK (R8 minified; needs a signing config, see below)
+build.bat bundle     # release AAB for Google Play -> app\build\outputs\bundle\release\app-release.aab
 build.bat clean      # clean, then debug APK
 ```
 

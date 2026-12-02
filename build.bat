@@ -13,6 +13,8 @@ rem                             Both it and the keystore are gitignored, so a
 rem                             fresh clone has to create them - see the README.
 rem                             Without them the APK comes out unsigned and
 rem                             Android refuses to install it.)
+rem    build.bat bundle      -> release AAB for Google Play, signed like release
+rem                             (upload key from keystore.properties)
 rem    build.bat clean       -> clean + debug APK
 rem ============================================================
 
@@ -23,6 +25,10 @@ set GRADLE_TASK=assembleDebug
 if /I "%~1"=="release" (
     set VARIANT=release
     set GRADLE_TASK=assembleRelease
+)
+if /I "%~1"=="bundle" (
+    set VARIANT=bundle
+    set GRADLE_TASK=bundleRelease
 )
 if /I "%~1"=="clean" (
     set GRADLE_TASK=clean assembleDebug
@@ -61,6 +67,18 @@ if not "%BUILD_RESULT%"=="0" (
 
 echo.
 echo === Build succeeded ===
+
+if /I "%VARIANT%"=="bundle" (
+    for %%F in ("app\build\outputs\bundle\release\*.aab") do echo AAB: %%~fF
+    if not exist "keystore.properties" (
+        echo.
+        echo [WARN] No keystore.properties found, so this AAB is UNSIGNED and
+        echo        Google Play will reject it. See "Release signing" in README.md.
+    )
+    echo.
+    endlocal
+    exit /b 0
+)
 
 set APK_DIR=app\build\outputs\apk\%VARIANT%
 set FOUND_APK=
