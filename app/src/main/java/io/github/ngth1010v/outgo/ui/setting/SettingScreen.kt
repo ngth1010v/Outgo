@@ -83,6 +83,8 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     var showNumberStylePicker by remember { mutableStateOf(false) }
     var showDecimalsPicker by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
+    // A theme color close to the warning/delete colors, waiting for the user to confirm it.
+    var pendingThemeColor by remember { mutableStateOf<Int?>(null) }
     val locale by viewModel.locale.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val numberStyle by viewModel.numberStyle.collectAsStateWithLifecycle()
@@ -139,7 +141,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
             Text(stringResource(R.string.setting_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
             ColorField(
                 color = themeColor,
-                onColorChange = viewModel::setThemeColor,
+                onColorChange = { if (it != null && isWarningLikeColor(it)) pendingThemeColor = it else viewModel.setThemeColor(it) },
                 defaultLabel = stringResource(R.string.setting_theme_color_default),
                 modifier = Modifier.padding(bottom = 10.dp),
             )
@@ -202,6 +204,20 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
             )
         }
+    }
+
+    pendingThemeColor?.let { color ->
+        ConfirmDialog(
+            title = stringResource(R.string.theme_color_warning_title),
+            message = stringResource(R.string.theme_color_warning_message),
+            onConfirm = {
+                pendingThemeColor = null
+                viewModel.setThemeColor(color)
+            },
+            onDismiss = { pendingThemeColor = null },
+            confirmLabel = stringResource(R.string.theme_color_warning_use),
+            dismissLabel = stringResource(R.string.theme_color_warning_pick_other),
+        )
     }
 
     pendingRestore?.let { file ->
@@ -397,4 +413,13 @@ internal fun SettingRow(title: String, subtitle: String?, onClick: (() -> Unit)?
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/**
+ * Red through orange to yellow (hue 345-65 degrees), saturated and bright enough to read as that
+ * hue: a theme in it blends with the red delete and yellow warning colors.
+ */
+private fun isWarningLikeColor(color: Int): Boolean {
+    val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(color, it) }
+    return (hsv[0] >= 345f || hsv[0] <= 65f) && hsv[1] >= 0.35f && hsv[2] >= 0.35f
 }

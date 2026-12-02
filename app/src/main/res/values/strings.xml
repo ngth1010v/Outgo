@@ -341,6 +341,10 @@
     <string name="color_saturation_value">Saturation and brightness</string>
     <string name="setting_theme_color">Theme color</string>
     <string name="setting_theme_color_default">Phone default</string>
+    <string name="theme_color_warning_title">Hard-to-read color</string>
+    <string name="theme_color_warning_message">This color is close to the red and yellow the app uses for deleting and for warnings, so those may be hard to notice. Use it anyway?</string>
+    <string name="theme_color_warning_use">Use anyway</string>
+    <string name="theme_color_warning_pick_other">Pick another</string>
     <string name="setting_theme_mode">Dark mode</string>
     <string name="common_choose_icon">Select icon</string>
     <string name="common_ok">OK</string>

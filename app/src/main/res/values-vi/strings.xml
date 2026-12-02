@@ -330,6 +330,10 @@
     <string name="color_saturation_value">Độ bão hòa và độ sáng</string>
     <string name="setting_theme_color">Màu giao diện</string>
     <string name="setting_theme_color_default">Mặc định của điện thoại</string>
+    <string name="theme_color_warning_title">Màu dễ gây nhầm lẫn</string>
+    <string name="theme_color_warning_message">Màu này gần với màu đỏ và vàng mà ứng dụng dùng cho thao tác xóa và cảnh báo, nên chúng có thể khó nhận ra. Vẫn dùng màu này?</string>
+    <string name="theme_color_warning_use">Vẫn dùng</string>
+    <string name="theme_color_warning_pick_other">Chọn màu khác</string>
     <string name="setting_theme_mode">Chế độ tối</string>
     <string name="common_choose_icon">Chọn icon</string>
     <string name="common_ok">Đồng ý</string>
