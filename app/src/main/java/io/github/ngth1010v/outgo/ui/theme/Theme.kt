@@ -61,9 +61,9 @@ fun OutgoTheme(content: @Composable () -> Unit) {
     darkPalette = dark
     val colorScheme = remember(context, seed, dark) {
         when {
-            dark && seed != null -> seededDarkColorScheme(Color(seed))
-            dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicDarkColorScheme(context)
-            dark -> DarkColors
+            dark && seed != null -> seededDarkColorScheme(Color(seed)).withDarkSurfaces()
+            dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicDarkColorScheme(context).withDarkSurfaces()
+            dark -> DarkColors.withDarkSurfaces()
             seed != null -> seededColorScheme(Color(seed))
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
             else -> LightColors
@@ -149,22 +149,33 @@ private fun seededDarkColorScheme(seed: Color): ColorScheme {
         onTertiary = lerp(secondary, Color.Black, 0.8f),
         tertiaryContainer = lerp(secondary, base, 0.7f),
         onTertiaryContainer = lerp(secondary, Color.White, 0.7f),
-        background = tint(0.03f),
         onBackground = Color(0xFFE4E2E6),
-        surface = tint(0.03f),
         onSurface = Color(0xFFE4E2E6),
-        surfaceVariant = tint(0.16f),
         onSurfaceVariant = lerp(Color(0xFFC6C5D0), primary, 0.15f),
         surfaceTint = primary,
         outline = lerp(Color(0xFF90909A), primary, 0.15f),
         outlineVariant = lerp(Color(0xFF46464F), primary, 0.1f),
-        surfaceBright = tint(0.14f),
-        surfaceDim = tint(0.03f),
-        surfaceContainerLowest = lerp(base, Color.Black, 0.5f),
-        surfaceContainerLow = tint(0.05f),
-        surfaceContainer = tint(0.07f),
-        surfaceContainerHigh = tint(0.1f),
-        surfaceContainerHighest = tint(0.13f),
         error = md_dark_error,
+    )
+}
+
+/**
+ * Every dark scheme (seeded, dynamic, static) gets the same backgrounds: a dark gray with a
+ * trace of the theme color, lighter than Material's near-black, so the app reads softer.
+ */
+private fun ColorScheme.withDarkSurfaces(): ColorScheme {
+    val base = Color(0xFF1E2024)
+    fun tint(f: Float) = lerp(base, primary, f)
+    return copy(
+        background = tint(0.06f),
+        surface = tint(0.06f),
+        surfaceVariant = tint(0.2f),
+        surfaceBright = tint(0.18f),
+        surfaceDim = tint(0.06f),
+        surfaceContainerLowest = lerp(base, Color.Black, 0.3f),
+        surfaceContainerLow = tint(0.08f),
+        surfaceContainer = tint(0.1f),
+        surfaceContainerHigh = tint(0.13f),
+        surfaceContainerHighest = tint(0.16f),
     )
 }
