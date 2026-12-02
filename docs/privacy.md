@@ -10,7 +10,7 @@ description: How Outgo, an offline expense tracker for Android, handles your dat
 
 **Effective date:** December 1, 2026
 
-This privacy policy applies to **Outgo**, an expense tracker app for Android (package name `app.outgo`), published by **Ngth**.
+This privacy policy applies to **Outgo**, an expense tracker app for Android (package name `io.github.ngth1010v.outgo`), published by **Ngth**.
 
 ## Summary
 
@@ -76,7 +76,7 @@ If this policy changes, we will update this page and its effective date. If a fu
 
 **Ngày hiệu lực:** 01/12/2026
 
-Chính sách quyền riêng tư này áp dụng cho **Outgo**, ứng dụng theo dõi chi tiêu trên Android (tên gói `app.outgo`), do **Ngth** phát hành.
+Chính sách quyền riêng tư này áp dụng cho **Outgo**, ứng dụng theo dõi chi tiêu trên Android (tên gói `io.github.ngth1010v.outgo`), do **Ngth** phát hành.
 
 ## Tóm tắt
 

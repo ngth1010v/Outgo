@@ -41,7 +41,7 @@ on the first launches and the first screen switches, sheets and scrolls stutter.
 screens or transitions, with an API 33+ emulator (English UI) connected:
 
 ```bash
-gradlew.bat :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=app.outgo.baselineprofile.BaselineProfileGenerator
+gradlew.bat :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=io.github.ngth1010v.outgo.baselineprofile.BaselineProfileGenerator
 ```
 
 The user journey lives in `baselineprofile/.../BaselineProfileGenerator.kt` (`animationJourney`), and

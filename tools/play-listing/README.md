@@ -18,7 +18,7 @@ Note the emulator's settings first, and restore them afterwards.
 2. Set the emulator to the UTC+7 time zone. Turn off automatic time, and set the clock to
    24/11/2026, 19:30. Set it again before each language.
 3. For each language, clear the app's data. Run
-   `adb shell cmd locale set-app-locales app.outgo.debug --locales en-US` (or `vi-VN`), open the app
+   `adb shell cmd locale set-app-locales io.github.ngth1010v.outgo.debug --locales en-US` (or `vi-VN`), open the app
    once, then force-stop it.
 4. Use `run-as` to copy `databases/outgo.sqlite` and its `-wal` file to the computer, into the same
    folder. Run `python sample_data.py outgo.sqlite en` (or `vi`). Opening the database merges the

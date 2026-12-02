@@ -119,7 +119,7 @@ flowchart TB
 ### 3.2 Cấu trúc package
 
 ```text
-app/src/main/java/app/outgo/
+app/src/main/java/io/github/ngth1010v/outgo/
 ├── OutgoApp.kt                 # Application: tạo AppContainer, mở DB trước ở background
 ├── MainActivity.kt             # single activity, setContent { OutgoRoot() }
 ├── di/AppContainer.kt          # DI thủ công, mọi thứ đều lazy
@@ -225,7 +225,7 @@ gantt
 
 ### 5.1 File và tên
 
-- Đường dẫn: `/data/data/app.outgo/databases/outgo.sqlite`
+- Đường dẫn: `/data/data/io.github.ngth1010v.outgo/databases/outgo.sqlite`
 - `PRAGMA application_id = 0x4F55544F` (chữ "OUTO") dùng để nhận diện file khi restore.
 - `PRAGMA user_version` do Room quản lý, là **phiên bản schema**.
 - `journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`.

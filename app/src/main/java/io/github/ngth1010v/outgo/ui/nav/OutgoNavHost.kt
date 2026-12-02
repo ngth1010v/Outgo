@@ -1,0 +1,300 @@
+package io.github.ngth1010v.outgo.ui.nav
+
+import io.github.ngth1010v.outgo.ui.balance.AccountEditScreen
+import io.github.ngth1010v.outgo.ui.category.CategoryEditScreen
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import io.github.ngth1010v.outgo.ui.LocalAppContainer
+import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import io.github.ngth1010v.outgo.ui.analysis.AnalysisScreen
+import io.github.ngth1010v.outgo.ui.balance.BalanceScreen
+import io.github.ngth1010v.outgo.ui.category.CategoryScreen
+import io.github.ngth1010v.outgo.ui.component.LeaveGuard
+import io.github.ngth1010v.outgo.ui.draft.DraftListScreen
+import io.github.ngth1010v.outgo.ui.component.LocalLeaveGuard
+import io.github.ngth1010v.outgo.ui.component.LocalSwipeParent
+import io.github.ngth1010v.outgo.ui.component.rememberSwipeLevel
+import io.github.ngth1010v.outgo.ui.component.swipeShift
+import io.github.ngth1010v.outgo.ui.component.swipeStep
+import io.github.ngth1010v.outgo.ui.guide.Guide
+import io.github.ngth1010v.outgo.ui.guide.GuideDialog
+import io.github.ngth1010v.outgo.ui.guide.GuideScreen
+import io.github.ngth1010v.outgo.ui.history.HistoryScreen
+import io.github.ngth1010v.outgo.ui.history.HistoryTabScreen
+import io.github.ngth1010v.outgo.ui.home.HomeScreen
+import io.github.ngth1010v.outgo.ui.setting.SettingScreen
+import io.github.ngth1010v.outgo.ui.component.LocalOverlayHost
+import io.github.ngth1010v.outgo.ui.component.OverlayHost
+import io.github.ngth1010v.outgo.ui.component.OverlayHostContent
+import io.github.ngth1010v.outgo.ui.trade.TradeScreen
+import kotlinx.coroutines.delay
+
+/** Wait after launch before composing the not-yet-visited tabs, so cold start stays untouched. */
+private const val PREWARM_DELAY_MS = 800L
+
+@Composable
+fun OutgoRoot(openSetting: Boolean = false) {
+    val navController = rememberNavController()
+    // Relaunched after a backup restore: land back on Setting (Back still returns to Trade).
+    var tab by rememberSaveable { mutableStateOf(if (openSetting) Routes.SETTING else Routes.TRADE) }
+    // Tabs stay composed once visited, so a tap only changes which one is placed: no screen is
+    // rebuilt on switch. The cost is memory and the hidden tabs' Flows staying live.
+    val composedTabs = remember { mutableStateListOf(tab) }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val onTabs = backStackEntry?.destination?.route.let { it == null || it == Routes.TABS }
+    val focusManager = LocalFocusManager.current
+    // An editor pushed on top with unsaved changes asks before a tab takes the user away from it.
+    val leaveGuard = remember { LeaveGuard() }
+    fun selectTab(route: String) {
+        // Read now, not as composed: the bottom bar can hold on to an older copy of this function,
+        // and a stale "on the tabs" would change the tab under a pushed screen without closing it.
+        val pushed = navController.currentBackStackEntry?.destination?.route.let { it != null && it != Routes.TABS }
+        fun go() {
+            focusManager.clearFocus() // a focused field in a hidden tab would keep the keyboard up
+            if (route !in composedTabs) composedTabs += route
+            tab = route
+            if (pushed) navController.popBackStack(Routes.TABS, inclusive = false)
+        }
+        if (pushed) leaveGuard.leave(::go) else go()
+    }
+
+    BackHandler(enabled = onTabs && tab != Routes.TRADE) { selectTab(Routes.TRADE) }
+
+    val tabIndex = bottomItems.indexOfFirst { it.route == tab }
+    // Wraps around: Home's left neighbor is Setting and the reverse.
+    fun tabAt(page: Int) = bottomItems[(tabIndex + page).mod(bottomItems.size)].route
+    // Shared by all tabs and relative to the current one, whichever tab's box gets the touch.
+    val tabSwipe = rememberSwipeLevel { next, _ -> tabAt(if (next) 1 else -1).let { route -> { selectTab(route) } } }
+    val moving = tabSwipe.moving
+    // A swipe before the prewarm below reached a neighbor composes it now.
+    LaunchedEffect(moving) {
+        if (moving) listOf(tabAt(-1), tabAt(1)).forEach { if (it !in composedTabs) composedTabs += it }
+    }
+
+    LaunchedEffect(Unit) {
+        delay(PREWARM_DELAY_MS)
+        // One tab at a time so no single frame composes several screens.
+        for (item in bottomItems) {
+            if (item.route !in composedTabs) {
+                composedTabs += item.route
+                delay(100)
+            }
+        }
+    }
+
+    val accounts = LocalAppContainer.current.accountRepository
+    // A negative subaccount marks the Accounts tab.
+    val negativeBalance by remember { accounts.observeActive().map { all -> all.any { !it.isParent && it.balance < 0 } } }
+        .collectAsState(initial = false)
+
+    // The guide popup on screen, if any: the tour on a fresh install, or one picked on GuideScreen.
+    var guide by rememberSaveable { mutableStateOf<Guide?>(null) }
+    val settings = LocalAppContainer.current.settingRepository
+    LaunchedEffect(Unit) {
+        withFrameNanos { } // the first frame never waits for the database
+        if (settings.takeTourPending()) guide = Guide.TOUR
+    }
+
+    // A page over the whole app, bottom bar included (a chart shown full screen).
+    val overlay = remember { OverlayHost() }
+    CompositionLocalProvider(LocalOverlayHost provides overlay) {
+    // Blurred behind a guide. Does nothing below Android 12, where the popup only dims the app.
+    Box(if (guide != null) Modifier.blur(12.dp) else Modifier) {
+    Scaffold(
+        bottomBar = {
+            OutgoBottomBar(
+                selectedRoute = if (onTabs) tab else null,
+                onSelect = ::selectTab,
+                warnedRoutes = if (negativeBalance) setOf(Routes.BALANCE) else emptySet(),
+            )
+        },
+    ) { padding ->
+        CompositionLocalProvider(LocalLeaveGuard provides leaveGuard) {
+        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+            composedTabs.forEach { route ->
+                key(route) {
+                    val shown = onTabs && route == tab
+                    // Neighbors are placed beside the current tab while it is dragged or settling.
+                    val page = when (route) {
+                        tab -> 0
+                        tabAt(-1) -> -1
+                        tabAt(1) -> 1
+                        else -> null
+                    }?.takeIf { it == 0 || moving }
+                    Box(
+                        Modifier.fillMaxSize().placedIf(onTabs && page != null).swipeStep(tabSwipe)
+                            .swipeShift(tabSwipe, page ?: 0),
+                    ) {
+                        CompositionLocalProvider(LocalSwipeParent provides tabSwipe) { TabContent(route, shown, navController) }
+                    }
+                }
+            }
+
+            // Only the screens pushed on top of the tabs; the empty start destination lets the
+            // tabs underneath show through.
+            NavHost(
+                navController = navController,
+                startDestination = Routes.TABS,
+                enterTransition = { EnterTransition.None },
+                exitTransition = { ExitTransition.None },
+                popEnterTransition = { EnterTransition.None },
+                popExitTransition = { ExitTransition.None },
+            ) {
+                composable(Routes.TABS) {}
+
+                composable(
+                    route = Routes.HISTORY_PATTERN,
+                    arguments = listOf(
+                        navArgument("type") { type = NavType.StringType },
+                        navArgument("day") { type = NavType.LongType; defaultValue = 0L },
+                    ),
+                ) { entry ->
+                    val type = HistoryType.fromArg(entry.arguments?.getString("type"))
+                    HistoryScreen(
+                        type = type,
+                        dayStartMillis = entry.arguments?.getLong("day")?.takeIf { it > 0L },
+                        onBack = { navController.popBackStack() },
+                        onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
+                    )
+                }
+
+                composable(
+                    route = Routes.TRADE_EDIT_PATTERN,
+                    arguments = listOf(navArgument("tradeId") { type = NavType.LongType }),
+                ) { entry ->
+                    val tradeId = entry.arguments?.getLong("tradeId") ?: return@composable
+                    TradeScreen(editingTradeId = tradeId, onClose = { navController.popBackStack() })
+                }
+
+                composable(Routes.GUIDE) {
+                    GuideScreen(
+                        onBack = { navController.popBackStack(Routes.GUIDE, inclusive = true) },
+                        onOpen = { guide = it },
+                    )
+                }
+
+                composable(Routes.DRAFTS) {
+                    DraftListScreen(
+                        // Only while it is on the stack: it can close itself and be closed by Back at once.
+                        onBack = { navController.popBackStack(Routes.DRAFTS, inclusive = true) },
+                        onOpenDraft = { draftId -> navController.navigate(Routes.draftEdit(draftId)) },
+                    )
+                }
+
+                composable(
+                    route = Routes.DRAFT_EDIT_PATTERN,
+                    arguments = listOf(navArgument("draftId") { type = NavType.LongType }),
+                ) { entry ->
+                    val draftId = entry.arguments?.getLong("draftId") ?: return@composable
+                    TradeScreen(editingTradeId = null, editingDraftId = draftId, onClose = { navController.popBackStack() })
+                }
+
+                composable(
+                    route = Routes.ACCOUNT_EDIT_PATTERN,
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.LongType; defaultValue = 0L },
+                        navArgument("parent") { type = NavType.LongType; defaultValue = 0L },
+                        navArgument("savings") { type = NavType.BoolType; defaultValue = false },
+                    ),
+                ) { entry ->
+                    AccountEditScreen(
+                        accountId = entry.arguments?.getLong("id")?.takeIf { it > 0L },
+                        parentId = entry.arguments?.getLong("parent")?.takeIf { it > 0L },
+                        openSavings = entry.arguments?.getBoolean("savings") ?: false,
+                        onClose = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    route = Routes.CATEGORY_EDIT_PATTERN,
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.LongType; defaultValue = 0L },
+                        navArgument("parent") { type = NavType.LongType; defaultValue = 0L },
+                        navArgument("budget") { type = NavType.BoolType; defaultValue = false },
+                    ),
+                ) { entry ->
+                    CategoryEditScreen(
+                        categoryId = entry.arguments?.getLong("id")?.takeIf { it > 0L },
+                        parentId = entry.arguments?.getLong("parent")?.takeIf { it > 0L },
+                        openBudget = entry.arguments?.getBoolean("budget") ?: false,
+                        onClose = { navController.popBackStack() },
+                    )
+                }
+            }
+        }
+        }
+    }
+    OverlayHostContent(overlay)
+    }
+    }
+    guide?.let { GuideDialog(it, onDismiss = { guide = null }) }
+}
+
+@Composable
+private fun TabContent(route: String, shown: Boolean, navController: NavHostController) {
+    when (route) {
+        Routes.TRADE -> TradeScreen(
+            editingTradeId = null,
+            onClose = {},
+            visible = shown,
+            onOpenDrafts = { navController.navigate(Routes.DRAFTS) { launchSingleTop = true } },
+        )
+        Routes.HOME -> HomeScreen(
+            onAddBudget = { id -> navController.navigate(Routes.categoryEdit(id, budget = true)) },
+            onAddSaving = { id -> navController.navigate(Routes.accountEdit(id, savings = true)) },
+        )
+        Routes.BALANCE -> BalanceScreen(onOpenEditor = { id, parentId -> navController.navigate(Routes.accountEdit(id, parentId)) })
+        Routes.CATEGORY -> CategoryScreen(
+            onOpenEditor = { id, parentId -> navController.navigate(Routes.categoryEdit(id, parentId)) },
+        )
+        Routes.ANALYSIS -> AnalysisScreen(
+            visible = shown,
+            onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
+            onOpenDay = { type, day -> navController.navigate(Routes.history(type, day)) },
+        )
+        Routes.HISTORY -> HistoryTabScreen(
+            visible = shown,
+            onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
+        )
+        Routes.SETTING -> SettingScreen(onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } })
+    }
+}
+
+/**
+ * Measures the content either way (so showing it needs no new layout pass) but places it only
+ * when [shown]. Unplaced content is not drawn, gets no touches, and is not in the accessibility tree.
+ */
+internal fun Modifier.placedIf(shown: Boolean) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) { if (shown) placeable.place(0, 0) }
+}

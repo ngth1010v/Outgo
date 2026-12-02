@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "app.outgo.baselineprofile"
+    namespace = "io.github.ngth1010v.outgo.baselineprofile"
     compileSdk = 36
 
     defaultConfig {

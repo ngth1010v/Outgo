@@ -19,11 +19,11 @@ val keystoreProps = Properties().apply {
 val hasSigningConfig = keystorePropsFile.exists()
 
 android {
-    namespace = "app.outgo"
+    namespace = "io.github.ngth1010v.outgo"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.outgo"
+        applicationId = "io.github.ngth1010v.outgo"
         minSdk = 30
         targetSdk = 36
         versionCode = 69
