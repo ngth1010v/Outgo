@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -999,8 +1000,10 @@ private fun <T> PickerSection(
             Text(title, style = MaterialTheme.typography.labelLarge)
             if (onSeeAll != null) {
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                    // Shifted by its own padding so its text lines up with the icons' right edge gap.
-                    TextButton(onClick = onSeeAll, modifier = Modifier.offset(x = 8.dp).heightIn(min = 26.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    // Shifted right by half its own padding: its text then ends a little inside the title's edge gap.
+                    // widthIn(min = 1.dp) drops the button's 58dp minimum width, which centred the short text
+                    // in a wider button (as heightIn drops its 40dp minimum height).
+                    TextButton(onClick = onSeeAll, modifier = Modifier.offset(x = 4.dp).widthIn(min = 1.dp).heightIn(min = 26.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
                         Text(stringResource(R.string.trade_all_categories) + " ›")
                     }
                 }
