@@ -35,7 +35,8 @@ SHOTS = {
         ("02-add", "add", "Add an expense<br>in seconds", "Smart suggestions fill in the rest"),
         ("03-budgets", "budget", "Stay on top of<br>your budgets", "See what you can still spend each day"),
         ("04-savings", "savings", "Reach your<br>savings goals", "Track your pace toward each monthly target"),
-        ("05-analysis", ("analysis", "flow"), "Understand<br>your spending", "94 charts by month or year, laid out your way"),
+        ("05-analysis", ("analysis", "flow"), "Understand<br>your spending", "94 charts by month or year, laid out your way",
+         False, ("Breakdown", "Trends", "Calendar", "Cash flow", "Forecast")),
         ("06-draft", "draft", "Enter now,<br>save together", "Collect transactions in a draft and check them first"),
         ("07-private", "private", "Private<br>and offline", "Your data stays on your phone. Hide balances with a tap."),
         ("08-dark", "dark", "Easy on the eyes,<br>day and night", "Pick a theme color and turn on dark mode", True),
@@ -44,7 +45,8 @@ SHOTS = {
         ("02-add", "add", "Ghi khoản chi<br>trong vài giây", "Gợi ý thông minh điền giúp phần còn lại"),
         ("03-budgets", "budget", "Chủ động<br>với ngân sách", "Biết mỗi ngày còn được chi bao nhiêu"),
         ("04-savings", "savings", "Đạt mục tiêu<br>tiết kiệm", "Theo dõi tiến độ mục tiêu mỗi tháng"),
-        ("05-analysis", ("analysis", "flow"), "Hiểu rõ<br>chi tiêu của bạn", "94 biểu đồ theo tháng, năm, sắp xếp tùy bạn"),
+        ("05-analysis", ("analysis", "flow"), "Hiểu rõ<br>chi tiêu của bạn", "94 biểu đồ theo tháng, năm, sắp xếp tùy bạn",
+         False, ("Cơ cấu", "Xu hướng", "Lịch", "Dòng tiền", "Dự báo")),
         ("06-draft", "draft", "Nhập trước,<br>lưu một lần", "Gom giao dịch vào bản nháp và kiểm tra trước khi lưu"),
         ("07-private", "private", "Riêng tư<br>và ngoại tuyến", "Dữ liệu nằm trên máy bạn. Ẩn số dư chỉ với một chạm."),
         ("08-dark", "dark", "Dịu mắt<br>cả ngày lẫn đêm", "Chọn màu chủ đạo và bật chế độ tối", True),
@@ -70,27 +72,36 @@ body.dark { background: radial-gradient(circle at 70% 35%, #183A2E 0, #0F241C 45
 DARK = '<script>document.body.classList.add("dark")</script>'
 
 
-def portrait(lang, raw, title, subtitle, dark=False):
-    """[raw] is one screen, or a pair drawn side by side (the second set a little higher)."""
+def portrait(lang, raw, title, subtitle, dark=False, chips=()):
+    """[raw] is one screen, or a pair tilted toward each other in 3D, the second laid over the first."""
     raws = raw if isinstance(raw, tuple) else (raw,)
     imgs = [(HERE / "raw" / lang / f"{r}.png").as_uri() for r in raws]
     if len(imgs) == 1:
         phones = f'<div class="phone" style="--pw: 660px; left: 210px; top: 394px"><img src="{imgs[0]}"></div>'
     else:
         phones = "".join(
-            f'<div class="phone" style="--pw: 500px; left: {left}px; top: {top}px"><img src="{img}"></div>'
-            for img, left, top in zip(imgs, (30, 550), (470, 394))
+            f'<div class="phone pair" style="--pw: 480px; left: {left}px; top: {top}px; transform: {tilt}"><img src="{img}"></div>'
+            for img, left, top, tilt in zip(imgs, (150, 450), (540, 640), (
+                "perspective(2400px) rotateY(16deg) rotateX(4deg) rotateZ(-4deg)",
+                "perspective(2400px) rotateY(-16deg) rotateX(4deg) rotateZ(4deg)",
+            ))
         )
-    # The text block ends above 384 px, so the taglines stay under Play's 20% of the image.
+    # A row of short tags under the subtitle fills the gap above the phones.
+    chip_row = f'<div class="chips">{"".join(f"<span>{c}</span>" for c in chips)}</div>' if chips else ""
+    # The title and subtitle end above 384 px, so the taglines stay under Play's 20% of the image; the tags are extra.
     return f"""{DARK if dark else ""}<style>
     .ring {{ width: 1240px; height: 1240px; left: -80px; top: 520px; }}
     .text {{ position: absolute; top: 74px; left: 50px; right: 50px; text-align: center; }}
     h1 {{ font-size: 94px; }}
     p {{ margin-top: 22px; font-size: 37px; line-height: 1.3; white-space: nowrap; }}
     .phone {{ position: absolute; }}
+    .chips {{ display: flex; justify-content: center; gap: 14px; margin-top: 34px; }}
+    .chips span {{ padding: 8px 22px; border-radius: 99px; border: 2px solid rgba(255, 201, 60, .55);
+      background: rgba(255, 201, 60, .1); color: #FFC93C; font-size: 28px; font-weight: 600; }}
+    .pair {{ box-shadow: 0 0 0 2px #D79A1E, -40px 50px 80px rgba(3, 30, 20, .6), -10px 16px 28px rgba(3, 30, 20, .45); }}
     </style>
     <div class="ring"></div>
-    <div class="text"><h1>{title}</h1><p>{subtitle}</p></div>
+    <div class="text"><h1>{title}</h1><p>{subtitle}</p>{chip_row}</div>
     {phones}"""
 
 
@@ -118,25 +129,64 @@ def hero(lang, icon):
     <div class="scene"><div class="tilt">{edge}<div class="phone"><img src="{img}"></div></div></div>"""
 
 
+# The feature graphic's title, with the highlighted words in <em>, and its floating transactions:
+# (asset icon, category colour, name, amount, x, y, card's tilt in degrees).
+FEATURE = {
+    "en": ("Know where<br>your money <em>goes</em>", [
+        ("coffee", "#C8323C", "Coffee", "-4.50$"),
+        ("rent", "#F6B132", "Rent", "-950.00$"),
+        ("bus", "#1586C8", "Bus", "-1.25$"),
+        ("shopping", "#7A2EA4", "Shopping", "-94.50$"),
+    ]),
+    "vi": ("Biết tiền<br>của bạn <em>đi đâu</em>", [
+        ("coffee", "#C8323C", "Cà phê", "-45.000₫"),
+        ("rent", "#F6B132", "Tiền nhà", "-5.500.000₫"),
+        ("bus", "#1586C8", "Xe buýt", "-7.000₫"),
+        ("shopping", "#7A2EA4", "Mua sắm", "-950.000₫"),
+    ]),
+}
+# Where each card floats, and how it is tilted: (left, top, rotateY, rotateZ).
+CARDS = [(640, 92, -5), (676, 166, 3), (630, 240, -2), (668, 314, 4)]
+
+
 def feature(lang, _icon):
     """No phone and no app icon here: Play advises against both in a feature graphic."""
-    title, _ = HERO[lang]
-    coins = ""
-    for col, count in enumerate((2, 4, 6, 8)):
-        x = 640 + col * 88
-        for n in range(count):
-            y = 400 - n * 30
-            coins += (
-                f'<path d="M{x - 38} {y}v20a38 13 0 0 0 76 0v-20z" fill="#D79A1E"/>'
-                f'<ellipse cx="{x}" cy="{y}" rx="38" ry="13" fill="#FFC93C" stroke="#BC8417" stroke-width="2"/>'
-            )
+    title, items = FEATURE[lang]
+    icons = HERE.parent.parent / "app" / "src" / "main" / "assets" / "icons"
+    cards = "".join(
+        f'<div class="card" style="left: {x}px; top: {y}px; transform: perspective(900px) rotateY(-14deg) rotateZ({rz}deg)">'
+        f'<i style="background: {color}; -webkit-mask-image: url({(icons / f"{key}.png").as_uri()})"></i>'
+        f'<span>{name}</span><strong>{amount}</strong></div>'
+        for (key, color, name, amount), (x, y, rz) in zip(items, CARDS)
+    )
+    # Guilloche: ellipses turned around one centre, like the pattern on a banknote.
+    guilloche = "".join(
+        f'<ellipse cx="790" cy="250" rx="250" ry="90" transform="rotate({a} 790 250)"/>' for a in range(0, 180, 6)
+    )
     return f"""<style>
-    .ring {{ width: 560px; height: 560px; left: 492px; top: -30px; }}
     svg {{ position: absolute; inset: 0; }}
-    h1 {{ position: absolute; left: 76px; top: 0; height: 500px; display: flex; align-items: center; font-size: 62px; }}
+    h1 {{ position: absolute; left: 64px; top: 0; height: 500px; display: flex; align-items: center; font-size: 60px; }}
+    h1 em {{ font-style: normal; background: linear-gradient(100deg, #FFE7A0, #FFC93C 45%, #F29A1D);
+      -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 3px 10px rgba(255, 201, 60, .35)); }}
+    .card {{ position: absolute; width: 250px; display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+      border-radius: 16px; background: #F7F8F2; color: #1B2420; font-size: 18px; white-space: nowrap;
+      box-shadow: -14px 20px 32px rgba(3, 30, 20, .5), -3px 6px 10px rgba(3, 30, 20, .3); }}
+    .card i {{ width: 24px; height: 24px; -webkit-mask-size: contain; }}
+    .card span {{ font-weight: 600; }}
+    .card strong {{ margin-left: auto; color: #B3261E; font-weight: 600; }}
     </style>
-    <div class="ring"></div>
-    <svg width="1024" height="500">{coins}</svg>
+    <svg width="1024" height="500">
+      <defs><linearGradient id="gold" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#FFE7A0"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#D79A1E"/>
+      </linearGradient></defs>
+      <g fill="none" stroke="#FFC93C" stroke-width="1" opacity=".09">{guilloche}</g>
+      <g fill="none" stroke="url(#gold)">
+        <circle cx="790" cy="250" r="190" stroke-width="2" opacity=".4"/>
+        <circle cx="790" cy="250" r="235" stroke-width="1.5" opacity=".22"/>
+        <circle cx="790" cy="250" r="285" stroke-width="1.2" opacity=".12"/>
+      </g>
+    </svg>
+    {cards}
     <h1><span>{title}</span></h1>"""
 
 
