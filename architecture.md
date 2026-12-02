@@ -225,7 +225,7 @@ gantt
 
 ### 5.1 File và tên
 
-- Đường dẫn: `/data/data/io.github.ngth1010v.outgo/databases/outgo.sqlite`
+- Đường dẫn: `/data/data/<app id>/databases/outgo.sqlite`, với app id là `io.github.ngth1010v.outgo` (bản Google Play) hoặc `io.github.ngth1010v.outgo.beta` (bản beta APK trên GitHub).
 - `PRAGMA application_id = 0x4F55544F` (chữ "OUTO") dùng để nhận diện file khi restore.
 - `PRAGMA user_version` do Room quản lý, là **phiên bản schema**.
 - `journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`.

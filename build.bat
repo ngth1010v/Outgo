@@ -4,6 +4,11 @@ setlocal enabledelayedexpansion
 rem ============================================================
 rem  Outgo build script
 rem
+rem  App ids (picked by app\build.gradle.kts from the Gradle task):
+rem    APKs (debug, release)  -> io.github.ngth1010v.outgo.beta  (debug adds .debug)
+rem                              the beta app, released on GitHub
+rem    AAB  (bundle)          -> io.github.ngth1010v.outgo       the Google Play app
+rem
 rem  Usage:
 rem    build.bat            -> debug APK  (fast, unsigned, installable as-is)
 rem    build.bat release     -> release APK (minified, signed with the keystore
@@ -13,7 +18,8 @@ rem                             Both it and the keystore are gitignored, so a
 rem                             fresh clone has to create them - see the README.
 rem                             Without them the APK comes out unsigned and
 rem                             Android refuses to install it.)
-rem    build.bat bundle      -> release AAB for Google Play, signed like release
+rem    build.bat bundle      -> release AAB for Google Play (app id io.github.ngth1010v.outgo),
+rem                             signed like release
 rem                             (upload key from keystore.properties)
 rem    build.bat clean       -> clean + debug APK
 rem ============================================================
@@ -70,6 +76,7 @@ echo === Build succeeded ===
 
 if /I "%VARIANT%"=="bundle" (
     for %%F in ("app\build\outputs\bundle\release\*.aab") do echo AAB: %%~fF
+    echo App id: io.github.ngth1010v.outgo ^(Google Play^)
     if not exist "keystore.properties" (
         echo.
         echo [WARN] No keystore.properties found, so this AAB is UNSIGNED and
@@ -85,6 +92,11 @@ set FOUND_APK=
 for %%F in ("%APK_DIR%\*.apk") do (
     echo APK: %%~fF
     set FOUND_APK=%%~fF
+)
+if /I "%VARIANT%"=="release" (
+    echo App id: io.github.ngth1010v.outgo.beta ^(GitHub beta^)
+) else (
+    echo App id: io.github.ngth1010v.outgo.beta.debug
 )
 
 if defined FOUND_APK (

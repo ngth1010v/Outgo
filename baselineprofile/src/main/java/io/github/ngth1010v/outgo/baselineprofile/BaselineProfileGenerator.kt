@@ -178,5 +178,6 @@ private fun MacrobenchmarkScope.tap(selector: BySelector) {
     Thread.sleep(700)
 }
 
-internal const val PACKAGE = "io.github.ngth1010v.outgo"
+// The connected tests run against an APK build, which is the beta app (see app/build.gradle.kts).
+internal const val PACKAGE = "io.github.ngth1010v.outgo.beta"
 internal const val TIMEOUT = 5_000L

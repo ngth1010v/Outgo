@@ -18,12 +18,19 @@ val keystoreProps = Properties().apply {
 }
 val hasSigningConfig = keystorePropsFile.exists()
 
+// Two app ids, so the Google Play app and the GitHub APK install side by side:
+// any bundle task (the AAB for Google Play) builds io.github.ngth1010v.outgo, everything else (the
+// APKs released on GitHub, debug, benchmarks) builds the beta app, io.github.ngth1010v.outgo.beta.
+// Picked from the requested tasks, so raw `gradlew bundleRelease` is right as well as build.bat.
+// Never change either id: Android treats a new id as a different app, and Google Play locks it.
+val playBundle = gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("bundle") }
+
 android {
     namespace = "io.github.ngth1010v.outgo"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.ngth1010v.outgo"
+        applicationId = if (playBundle) "io.github.ngth1010v.outgo" else "io.github.ngth1010v.outgo.beta"
         minSdk = 30
         targetSdk = 36
         versionCode = 71

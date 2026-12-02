@@ -17,7 +17,7 @@ Type the amount, tap a category, save. That's it.
 <img src="docs/analysis-categories.png" width="24%" alt="Analysis screen" />&nbsp;
 <img src="docs/history.png" width="24%" alt="History screen" />
 
-**[⬇ Download the latest APK](https://github.com/ngth1010v/Outgo/releases/latest)**
+**Google Play: coming soon** &nbsp;·&nbsp; **[⬇ Download the beta APK](https://github.com/ngth1010v/Outgo/releases/latest)**
 
 </div>
 
@@ -144,12 +144,24 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 ## Download
 
+Outgo comes in two editions. They are separate apps, so you can install both side by side:
+
+| Edition | Where | App id |
+| --- | --- | --- |
+| Outgo | Google Play: coming soon | `io.github.ngth1010v.outgo` |
+| Outgo beta | APK on [GitHub Releases](https://github.com/ngth1010v/Outgo/releases/latest) | `io.github.ngth1010v.outgo.beta` |
+
+To install the beta APK:
+
 1. Go to the [Releases page](https://github.com/ngth1010v/Outgo/releases/latest).
 2. Download `Outgo.apk` from the latest release.
 3. Open the file on your phone to install it. The first time, Android asks for permission to install apps from this source. Allow it, then tap **Install**.
 4. Open **Outgo** from your app drawer.
 
-Requires Android 11 (API 30) or newer. New versions install over the old one and keep your data.
+Requires Android 11 (API 30) or newer. New beta versions install over the old one and keep your data.
+To move your data between the two editions, use **Settings → Export backup** in one and **Settings → Restore from backup** in the other.
+
+> **Installed v5.1.1 from GitHub?** That release used the Google Play app id, and has been withdrawn. The beta is a different app, so it installs next to it instead of updating it. Export a backup in the old app, restore it in the beta, then uninstall the old app.
 
 > **Updating from v1.5.1 or older?** Starting with v1.6.0, releases are signed with a new key, so Android will not install them over an older version. First export a backup in **Settings → Export backup**. Then uninstall the old app, install the new one, and use **Settings → Restore from backup**.
 
@@ -164,7 +176,11 @@ build.bat bundle     # release AAB for Google Play -> app\build\outputs\bundle\r
 build.bat clean      # clean, then debug APK
 ```
 
-Or run Gradle directly: `gradlew.bat assembleDebug`, `gradlew.bat assembleRelease`.
+Or run Gradle directly: `gradlew.bat assembleDebug`, `gradlew.bat assembleRelease`, `gradlew.bat bundleRelease`.
+
+The app id follows the Gradle task (see `app/build.gradle.kts`): a bundle task (the AAB for Google Play)
+builds `io.github.ngth1010v.outgo`, everything else builds the beta app, `io.github.ngth1010v.outgo.beta`
+(`io.github.ngth1010v.outgo.beta.debug` for debug builds). GitHub releases ship the beta APK.
 
 ### Release signing
 

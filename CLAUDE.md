@@ -20,7 +20,20 @@ Requires JDK 17+ and the Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT` or `loca
 build.bat            # debug APK -> app\build\outputs\apk\debug\app-debug.apk
 build.bat release     # release APK, minified (R8 full mode), unsigned unless a signing config is added
 build.bat clean       # clean, then debug APK
+build.bat bundle      # release AAB for Google Play -> app\build\outputs\bundle\release\app-release.aab
 ```
+
+Two app ids, picked in `app/build.gradle.kts` from the requested Gradle tasks (`playBundle`), so raw
+Gradle gets them right too:
+
+- any **bundle** task (the AAB uploaded to Google Play) -> `io.github.ngth1010v.outgo`
+- everything else (APKs) -> the beta app `io.github.ngth1010v.outgo.beta`; debug adds `.debug`
+  (`io.github.ngth1010v.outgo.beta.debug`). GitHub releases ship the beta release APK as `Outgo.apk`.
+
+They are separate apps that install side by side. Never change either id: Android treats a new id as
+a new app (users lose their update path), and Google Play locks the id after the first upload. The
+baseline-profile module targets the beta id (`PACKAGE` in `BaselineProfileGenerator.kt`), since its
+connected tests build an APK.
 
 Equivalent raw Gradle (useful for targeted tasks the wrapper script doesn't expose):
 
