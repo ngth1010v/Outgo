@@ -175,7 +175,6 @@
     <string name="category_create_parent_title">New category</string>
     <string name="category_create_child_title">New subcategory</string>
     <string name="category_name_hint">Category name</string>
-    <string name="category_color_label">Color</string>
     <string name="category_budget_hint">Monthly budget (optional)</string>
     <string name="budget_over_action">If over the limit, take it from</string>
     <string name="budget_under_action">If under the limit, add the rest to</string>
@@ -333,7 +332,10 @@
     <string name="common_edit">Edit</string>
     <string name="common_confirm">Confirm</string>
     <string name="common_search">Search</string>
-    <string name="common_choose_icon">Choose icon</string>
+    <string name="common_choose_color">Select color</string>
+    <string name="setting_theme_color">Theme color</string>
+    <string name="setting_theme_color_default">Phone default</string>
+    <string name="common_choose_icon">Select icon</string>
     <string name="common_ok">OK</string>
 
     <!-- History -->

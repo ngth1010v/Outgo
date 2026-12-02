@@ -7,6 +7,7 @@ import app.outgo.data.backup.BackupManager
 import app.outgo.data.repo.SettingRepository
 import app.outgo.util.Money
 import app.outgo.util.NumberStyle
+import app.outgo.util.ThemePrefs
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -37,6 +38,14 @@ class SettingViewModel(
 
     val predictMinConfidence: StateFlow<Int> = settingRepository.observePredictMinConfidence()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingRepository.DEFAULT_PREDICT_MIN_CONFIDENCE)
+
+    /** The theme color, or null for the phone's colors. */
+    val themeColor: StateFlow<Int?> = settingRepository.observeThemeColor()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePrefs.color)
+
+    fun setThemeColor(color: Int?) {
+        viewModelScope.launch { settingRepository.setThemeColor(color) }
+    }
 
     fun setPredictEnabled(on: Boolean) {
         viewModelScope.launch { settingRepository.setPredictEnabled(on) }

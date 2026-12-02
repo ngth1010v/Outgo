@@ -6,6 +6,7 @@ import app.outgo.di.AppContainer
 import app.outgo.util.LocalePrefs
 import app.outgo.util.CurrencyPrefs
 import app.outgo.util.Money
+import app.outgo.util.ThemePrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +32,7 @@ class OutgoApp : Application() {
         Money.symbol = CurrencyPrefs.get(this)
         Money.style = CurrencyPrefs.getNumberStyle(this)
         Money.decimals = CurrencyPrefs.getDecimals(this)
+        ThemePrefs.load(this)
 
         // Kick off opening the database on a background thread right away so it's
         // usually already open by the time the Trade screen asks for data — but
@@ -45,6 +47,8 @@ class OutgoApp : Application() {
             // row. Money.symbol is snapshot state, so this also covers changing it at runtime.
             launch { container.settingRepository.observeNumberStyle().collect { Money.style = it } }
             launch { container.settingRepository.observeDecimals().collect { Money.decimals = it } }
+            // Also refreshes the mirror after a restore brings another theme color.
+            launch { container.settingRepository.observeThemeColor().collect { ThemePrefs.save(this@OutgoApp, it) } }
             container.settingRepository.observeCurrency().collect { Money.symbol = it }
         }
     }

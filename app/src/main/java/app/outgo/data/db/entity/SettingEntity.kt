@@ -77,4 +77,7 @@ object SettingKeys {
      * (every older install and backup) means no tour.
      */
     const val TOUR_PENDING = "tour_pending"
+
+    /** The app's theme color as a signed ARGB int. Absent or empty means the phone's own colors. */
+    const val THEME_COLOR = "theme_color"
 }

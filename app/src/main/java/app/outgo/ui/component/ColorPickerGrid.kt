@@ -41,9 +41,9 @@ private val SwatchShape = RoundedCornerShape(4.dp)
  * swatches sized to divide it evenly, rather than a fixed dot size.
  */
 @Composable
-fun ColorPickerGrid(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun ColorPickerGrid(selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     // A colour from before this palette (older starter data) marks the swatch nearest to it.
-    val marked = remember(selected) { if (selected in CategoryColorPalette) selected else nearestSwatch(selected) }
+    val marked = remember(selected) { if (selected == null || selected in CategoryColorPalette) selected else nearestSwatch(selected) }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CategoryColorPalette.toList().chunked(COLUMNS).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

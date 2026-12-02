@@ -70,7 +70,7 @@ import app.outgo.ui.category.SectionHeader
 import app.outgo.ui.component.SectionSwitch
 import app.outgo.ui.component.BudgetProgressBlock
 import app.outgo.ui.component.OutgoSegmentedButton
-import app.outgo.ui.component.ColorPickerGrid
+import app.outgo.ui.component.IconColorField
 import app.outgo.ui.component.ConfirmDialog
 import app.outgo.ui.component.EditorScaffold
 import app.outgo.ui.component.IconPickerSheet
@@ -411,10 +411,7 @@ private fun EditAccountScreen(
         onDelete = if (account != null) { { showDeleteConfirm = true } } else null,
     ) {
         SectionHeader(stringResource(R.string.category_section_general), stringResource(R.string.balance_general_info))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconView(iconId = iconId, size = 48.dp, color = color, modifier = Modifier.padding(end = 12.dp))
-            OutlinedButton(onClick = { showIconPicker = true }) { Text(stringResource(R.string.common_choose_icon)) }
-        }
+        IconColorField(iconId, color, onColorChange = { color = it }, onPickIcon = { showIconPicker = true })
         Spacer(Modifier.height(12.dp))
 
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -476,10 +473,6 @@ private fun EditAccountScreen(
             Spacer(Modifier.height(4.dp))
             OpeningDateField(openingAt) { openingAt = it }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.category_color_label), style = MaterialTheme.typography.labelLarge)
-        Spacer(Modifier.height(8.dp))
-        ColorPickerGrid(selected = color, onSelect = { color = it })
 
         Spacer(Modifier.height(24.dp))
         PrivacySection(privacy, parent, accountType == AccountType.SAVINGS) { privacy = it }

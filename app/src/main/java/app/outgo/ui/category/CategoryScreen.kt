@@ -87,7 +87,7 @@ import app.outgo.ui.component.AccountSheet
 import app.outgo.ui.component.BudgetProgressBlock
 import app.outgo.ui.component.BudgetSheet
 import app.outgo.ui.component.OutgoSegmentedButton
-import app.outgo.ui.component.ColorPickerGrid
+import app.outgo.ui.component.IconColorField
 import app.outgo.ui.component.ConfirmDialog
 import app.outgo.ui.component.EditorScaffold
 import app.outgo.ui.component.IconPickerSheet
@@ -416,10 +416,7 @@ private fun EditCategoryScreen(
         onDelete = if (existing != null) { { showDeleteConfirm = true } } else null,
     ) {
         SectionHeader(stringResource(R.string.category_section_general), stringResource(R.string.category_general_info))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconView(iconId = iconId, size = 48.dp, color = color, modifier = Modifier.padding(end = 12.dp))
-            OutlinedButton(onClick = { showIconPicker = true }) { Text(stringResource(R.string.common_choose_icon)) }
-        }
+        IconColorField(iconId, color, onColorChange = { color = it }, onPickIcon = { showIconPicker = true })
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = name,
@@ -438,10 +435,6 @@ private fun EditCategoryScreen(
             maxLines = 4,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.category_color_label), style = MaterialTheme.typography.labelLarge)
-        Spacer(Modifier.height(8.dp))
-        ColorPickerGrid(selected = color, onSelect = { color = it })
 
         // A spending sub-category can stay out of its parent's budget.
         val isChild = existing?.let { !it.isParent } ?: (target is EditTarget.NewChild)

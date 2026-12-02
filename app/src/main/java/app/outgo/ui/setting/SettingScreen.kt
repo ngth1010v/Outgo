@@ -46,6 +46,7 @@ import app.outgo.R
 import app.outgo.data.backup.RestoreError
 import app.outgo.data.backup.RestoreException
 import app.outgo.ui.LocalAppContainer
+import app.outgo.ui.component.ColorField
 import app.outgo.ui.component.ConfirmDialog
 import app.outgo.util.LocalePrefs
 import app.outgo.util.Money
@@ -84,6 +85,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val numberStyle by viewModel.numberStyle.collectAsStateWithLifecycle()
     val decimals by viewModel.decimals.collectAsStateWithLifecycle()
+    val themeColor by viewModel.themeColor.collectAsStateWithLifecycle()
     val predictEnabled by viewModel.predictEnabled.collectAsStateWithLifecycle()
     val predictMinConfidence by viewModel.predictMinConfidence.collectAsStateWithLifecycle()
 
@@ -131,6 +133,13 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 title = stringResource(R.string.setting_language),
                 subtitle = languageLabel(locale),
                 onClick = { showLanguagePicker = true },
+            )
+            Text(stringResource(R.string.setting_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+            ColorField(
+                color = themeColor,
+                onColorChange = viewModel::setThemeColor,
+                defaultLabel = stringResource(R.string.setting_theme_color_default),
+                modifier = Modifier.padding(bottom = 10.dp),
             )
             SettingRow(
                 title = stringResource(R.string.setting_currency),

@@ -8,6 +8,7 @@ import app.outgo.util.CurrencyPrefs
 import app.outgo.util.LocalePrefs
 import app.outgo.util.Money
 import app.outgo.util.NumberStyle
+import app.outgo.util.ThemePrefs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -45,6 +46,15 @@ class SettingRepository(private val context: Context, private val settingDao: Se
     suspend fun setDecimals(decimals: Int) {
         settingDao.set(SettingEntity(SettingKeys.DECIMALS, decimals.toString()))
         CurrencyPrefs.setDecimals(context, decimals)
+    }
+
+    /** The chosen theme color (ARGB), or null to follow the phone's colors. */
+    fun observeThemeColor(): Flow<Int?> = settingDao.observe(SettingKeys.THEME_COLOR).map { it?.toIntOrNull() }
+
+    suspend fun setThemeColor(color: Int?) {
+        // Applied now; the DB row (and its mirror, kept by OutgoApp) follows.
+        ThemePrefs.color = color
+        settingDao.set(SettingEntity(SettingKeys.THEME_COLOR, color?.toString().orEmpty()))
     }
 
     suspend fun setLocale(languageTag: String) {
