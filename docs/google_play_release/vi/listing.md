@@ -130,12 +130,20 @@ https://ngth1010v.github.io/Outgo/privacy
 | Feature graphic (hình ảnh nổi bật) | `feature-graphic/feature-graphic-1024x500.png` |
 | Phone screenshots (ảnh chụp màn hình điện thoại) | `screenshots/01-intro.png` đến `08-private.png`, theo đúng thứ tự |
 
+Bản chế độ tối: `feature-graphic/feature-graphic-dark-1024x500.png` và `screenshots/09-dark.png`. Play chỉ nhận một hình ảnh nổi bật và tối đa 8 ảnh chụp màn hình điện thoại, nên mỗi ảnh này thay cho một ảnh ở trên (ví dụ `07-draft.png`), không thêm vào.
+
 Thêm từng văn bản thay thế (alt text) dưới đây cho ảnh tương ứng trong Main store listing.
 
 ## Alt text: feature-graphic-1024x500.png (max 140 characters)
 
 ```
 Biết tiền của bạn đi đâu. Bốn chồng xu vàng cao dần trên nền xanh lá.
+```
+
+## Alt text: feature-graphic-dark-1024x500.png (max 140 characters)
+
+```
+Biết tiền của bạn đi đâu. Bốn chồng xu vàng cao dần trên nền xanh lá đậm.
 ```
 
 ## Alt text: 01-intro.png (max 140 characters)
@@ -184,4 +192,10 @@ Nhập trước, lưu một lần. Bản nháp có sáu khoản chi, sẵn sàng
 
 ```
 Riêng tư và ngoại tuyến. Màn hình Tổng quan với mọi số dư ở đầu màn hình đã được ẩn.
+```
+
+## Alt text: 09-dark.png (max 140 characters)
+
+```
+Dịu mắt cả ngày lẫn đêm. Màn hình Phân tích ở chế độ tối, với biểu đồ tròn, biểu đồ cột và lịch theo ngày.
 ```

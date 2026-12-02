@@ -130,12 +130,20 @@ https://ngth1010v.github.io/Outgo/privacy
 | Feature graphic | `feature-graphic/feature-graphic-1024x500.png` |
 | Phone screenshots | `screenshots/01-intro.png` to `08-private.png`, in this order |
 
+Dark mode versions: `feature-graphic/feature-graphic-dark-1024x500.png` and `screenshots/09-dark.png`. Play takes one feature graphic and at most 8 phone screenshots, so each one replaces an image above (for example `07-draft.png`) instead of being added.
+
 Add each alt text below to its image in the main store listing.
 
 ## Alt text: feature-graphic-1024x500.png (max 140 characters)
 
 ```
 Know where your money goes. Four stacks of gold coins, each taller than the last, on a green background.
+```
+
+## Alt text: feature-graphic-dark-1024x500.png (max 140 characters)
+
+```
+Know where your money goes. Four stacks of gold coins, each taller than the last, on a dark green background.
 ```
 
 ## Alt text: 01-intro.png (max 140 characters)
@@ -184,4 +192,10 @@ Enter now, save together. A draft with six expenses, ready to save to history.
 
 ```
 Private and offline. The Home screen with every balance at the top hidden.
+```
+
+## Alt text: 09-dark.png (max 140 characters)
+
+```
+Easy on the eyes, day and night. The Analysis screen in dark mode, with a pie chart, a bar chart and a day calendar.
 ```

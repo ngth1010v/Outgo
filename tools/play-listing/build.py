@@ -39,6 +39,7 @@ SHOTS = {
         ("06-charts", "flow", "94 charts,<br>your layout", "Build month and year dashboards your way"),
         ("07-draft", "draft", "Enter now,<br>save together", "Collect transactions in a draft and check them first"),
         ("08-private", "private", "Private<br>and offline", "Your data stays on your phone. Hide balances with a tap."),
+        ("09-dark", "dark", "Easy on the eyes,<br>day and night", "Pick a theme color and turn on dark mode", True),
     ],
     "vi": [
         ("02-add", "add", "Ghi khoản chi<br>trong vài giây", "Gợi ý thông minh điền giúp phần còn lại"),
@@ -48,6 +49,7 @@ SHOTS = {
         ("06-charts", "flow", "94 biểu đồ,<br>tùy bạn sắp xếp", "Tạo trang thống kê tháng và năm theo ý bạn"),
         ("07-draft", "draft", "Nhập trước,<br>lưu một lần", "Gom giao dịch vào bản nháp và kiểm tra trước khi lưu"),
         ("08-private", "private", "Riêng tư<br>và ngoại tuyến", "Dữ liệu nằm trên máy bạn. Ẩn số dư chỉ với một chạm."),
+        ("09-dark", "dark", "Dịu mắt<br>cả ngày lẫn đêm", "Chọn màu chủ đạo và bật chế độ tối", True),
     ],
 }
 
@@ -62,14 +64,18 @@ body { width: var(--w); height: var(--h); position: relative; color: #FFF1C2;
 h1 { color: #FFC93C; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
 .phone { --r: calc(var(--pw) * .115); width: var(--pw); padding: calc(var(--pw) * .021); border-radius: var(--r);
   background: #0A3626; box-shadow: 0 0 0 2px #D79A1E, 0 40px 70px rgba(3, 30, 20, .55), 0 12px 24px rgba(3, 30, 20, .4); }
+body.dark { background: radial-gradient(circle at 70% 35%, #183A2E 0, #0F241C 45%, #08140F 100%); }
 .phone img { display: block; width: 100%; border-radius: calc(var(--r) - var(--pw) * .021); }
 """
 
+# The dark variants (09-dark and feature-graphic-dark) swap the green page for a near-black one.
+DARK = '<script>document.body.classList.add("dark")</script>'
 
-def portrait(lang, raw, title, subtitle):
+
+def portrait(lang, raw, title, subtitle, dark=False):
     img = (HERE / "raw" / lang / f"{raw}.png").as_uri()
     # The text block ends above 384 px, so the taglines stay under Play's 20% of the image.
-    return f"""<style>
+    return f"""{DARK if dark else ""}<style>
     .ring {{ width: 1240px; height: 1240px; left: -80px; top: 520px; }}
     .text {{ position: absolute; top: 74px; left: 50px; right: 50px; text-align: center; }}
     h1 {{ font-size: 94px; }}
@@ -105,7 +111,7 @@ def hero(lang, icon):
     <div class="scene"><div class="tilt">{edge}<div class="phone"><img src="{img}"></div></div></div>"""
 
 
-def feature(lang, _icon):
+def feature(lang, _icon, dark=False):
     """No phone and no app icon here: Play advises against both in a feature graphic."""
     title, _ = HERO[lang]
     coins = ""
@@ -117,7 +123,7 @@ def feature(lang, _icon):
                 f'<path d="M{x - 38} {y}v20a38 13 0 0 0 76 0v-20z" fill="#D79A1E"/>'
                 f'<ellipse cx="{x}" cy="{y}" rx="38" ry="13" fill="#FFC93C" stroke="#BC8417" stroke-width="2"/>'
             )
-    return f"""<style>
+    return f"""{DARK if dark else ""}<style>
     .ring {{ width: 560px; height: 560px; left: 492px; top: -30px; }}
     svg {{ position: absolute; inset: 0; }}
     h1 {{ position: absolute; left: 76px; top: 0; height: 500px; display: flex; align-items: center; font-size: 62px; }}
@@ -169,6 +175,7 @@ def main():
         out = OUT / lang
         render(browser, icon, (512, 512), out / "icon" / "icon-512x512.png", mode="RGBA")
         render(browser, feature(lang, icon), (1024, 500), out / "feature-graphic" / "feature-graphic-1024x500.png")
+        render(browser, feature(lang, icon, dark=True), (1024, 500), out / "feature-graphic" / "feature-graphic-dark-1024x500.png")
         render(browser, hero(lang, icon), (1920, 1080), out / "screenshots" / "01-intro.png", scale=1.5)
         for name, *shot in SHOTS[lang]:
             render(browser, portrait(lang, *shot), (1080, 1920), out / "screenshots" / f"{name}.png", scale=1.5)

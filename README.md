@@ -99,7 +99,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 ### Analysis
 
 <p>
-  <img src="docs/analysis.png" width="240" alt="Account charts" />&nbsp;
+  <img src="docs/analysis.png" width="240" alt="Cash flow chart" />&nbsp;
   <img src="docs/analysis-categories.png" width="240" alt="Category charts" />
 </p>
 

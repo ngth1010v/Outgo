@@ -37,3 +37,4 @@ Note the emulator's settings first, and restore them afterwards.
 | `flow` | Analysis, scrolled to Cash flow |
 | `draft` | Draft with six expenses |
 | `private` | Home, with the five balances hidden |
+| `dark` | Analysis, at the top, with **Settings → Dark mode** on |
