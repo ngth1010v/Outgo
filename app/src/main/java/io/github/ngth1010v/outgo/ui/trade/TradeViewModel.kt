@@ -74,6 +74,9 @@ data class TradeUiState(
     val noteSuffix: String = "",
     /** The whole note once [noteSuffix] is taken. */
     val noteAccepted: String = "",
+    /** Accounts transfers came from / went to, most recent first: the transfer form's quick picks. */
+    val transferFromIds: List<Long> = emptyList(),
+    val transferToIds: List<Long> = emptyList(),
 ) {
     val isEditing: Boolean get() = editingTradeId != null || editingDraftId != null
     val isDraftEdit: Boolean get() = editingDraftId != null
@@ -127,6 +130,15 @@ data class TradeUiState(
     /** [errors] as the form marks them: none until a save was tapped with some. */
     val shownErrors: Set<TradeError> get() = if (showErrors) errors else emptySet()
     val selectedAccount: AccountEntity? get() = accounts.find { it.id == selectedAccountId }
+
+    /** The transfer form's "From account" quick picks: the last used ones, then the rest, 5 in all. */
+    val fromPicks: List<AccountEntity> get() = accountPicks(transferFromIds)
+    val toPicks: List<AccountEntity> get() = accountPicks(transferToIds)
+    private fun accountPicks(recent: List<Long>): List<AccountEntity> {
+        val pickable = accounts.filter { !it.isParent }
+        val byId = pickable.associateBy { it.id }
+        return (recent.mapNotNull(byId::get) + pickable).distinctBy { it.id }.take(5)
+    }
     val selectedToAccount: AccountEntity? get() = accounts.find { it.id == selectedToAccountId }
 
     /** A transfer into its own "From" account: no balance moves, only budget (see [isValid]). */
@@ -357,6 +369,12 @@ class TradeViewModel(
         val drafts = draftStore.drafts.value
         history = if (drafts.isEmpty()) savedHistory else (savedHistory + drafts.map { it.asTradeEntity() })
             .sortedWith(compareByDescending<TradeEntity> { it.occurredAt }.thenByDescending { it.id })
+        // Published by the edit that follows every call.
+        val transfers = history.filter { it.type == TradeType.TRANSFER }
+        raw = raw.copy(
+            transferFromIds = transfers.map { it.accountId }.distinct(),
+            transferToIds = transfers.mapNotNull { it.toAccountId }.distinct(),
+        )
     }
 
     /** A draft as the trade it will be once pushed; a negative id, as it has none yet. */

@@ -67,8 +67,8 @@
     <string name="trade_account_label">Account</string>
     <string name="trade_from_account_label">From account</string>
     <string name="trade_to_account_label">To account</string>
-    <string name="trade_from_budget_label">Take from budget (optional)</string>
-    <string name="trade_to_budget_label">Add to budget (optional)</string>
+    <string name="trade_from_budget_label">From budget</string>
+    <string name="trade_to_budget_label">To budget</string>
     <string name="trade_no_budget">None</string>
     <string name="trade_note_hint">Note</string>
     <string name="trade_saved">Saved</string>
@@ -82,8 +82,6 @@
     <string name="trade_error_to_account">Choose the account to transfer to</string>
     <string name="trade_error_self_transfer_budget">Into the same account, pick a budget to take from or to add to</string>
     <string name="trade_warning_negative_balance">%1$s will go below 0 after this</string>
-    <string name="trade_from_budget_label_self">Take from budget (this or Add to budget)</string>
-    <string name="trade_to_budget_label_self">Add to budget (this or Take from budget)</string>
     <string name="trade_self_transfer_note">Same account on both sides: no money moves, only budget. Pick a budget to take from, to add to, or both.</string>
     <string name="trade_discard_input_title">Discard this transaction?</string>
     <string name="trade_discard_input_message">The amount and note you typed won\'t be saved.</string>
@@ -94,6 +92,7 @@
     <string name="trade_search_account_hint">Search accounts</string>
     <string name="trade_select_budget_title">Select a budget</string>
     <string name="trade_search_budget_hint">Search budgets</string>
+    <string name="trade_no_accounts">No accounts yet. Create one from the Accounts tab.</string>
     <string name="trade_no_categories">No categories yet. Create one from the Categories tab.</string>
 
     <!-- Home screen -->
