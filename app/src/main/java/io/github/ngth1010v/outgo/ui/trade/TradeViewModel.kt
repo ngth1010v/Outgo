@@ -18,6 +18,7 @@ import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.domain.CategoryPicker
 import io.github.ngth1010v.outgo.domain.TradeDraft
 import io.github.ngth1010v.outgo.domain.TradeType
+import io.github.ngth1010v.outgo.ui.draft.draftProblem
 import io.github.ngth1010v.outgo.util.MonthKey
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -202,6 +203,10 @@ sealed interface TradeEvent {
     data class Saved(val tradeId: Long) : TradeEvent
     data class Drafted(val draftId: Long) : TradeEvent
     data class Pushed(val count: Int) : TradeEvent
+    /** The form was cleaned: the snackbar offers its undo. */
+    data object Cleaned : TradeEvent
+    /** "Save all drafts" found drafts that can't be saved: the screen asks before saving the rest. */
+    data class AskPush(val invalidCount: Int, val validCount: Int) : TradeEvent
     data object SavedAndClose : TradeEvent
     data object DeletedAndClose : TradeEvent
     data class Error(val message: String) : TradeEvent
@@ -655,6 +660,81 @@ class TradeViewModel(
         viewModelScope.launch {
             tradeRepository.delete(id)
             _events.emit(TradeEvent.DeletedAndClose)
+        }
+    }
+
+    /** The form as it was before [clean], for [undoClean]. */
+    private var lastCleaned: TradeUiState? = null
+
+    /** The Add screen's "Clean": the whole form goes back to blank (the type stays). */
+    fun clean() {
+        if (raw.isEditing) return
+        lastCleaned = raw
+        edit {
+            it.copy(
+                amount = 0,
+                selectedCategory = null,
+                selectedParentCategory = null,
+                selectedAccountId = null,
+                selectedToAccountId = null,
+                occurredAt = System.currentTimeMillis(),
+                occurredAtPicked = false,
+                note = "",
+                budgetExempt = false,
+                savingExempt = false,
+                toBudget = null,
+                showErrors = false,
+                touched = emptySet(),
+            )
+        }
+        _events.tryEmit(TradeEvent.Cleaned)
+    }
+
+    fun undoClean() {
+        lastCleaned?.let(::restoreForm)
+        lastCleaned = null
+    }
+
+    /**
+     * The Add screen's "Save all drafts": a trade typed in the form joins the drafts first (one with
+     * errors marks them and nothing is saved), then every draft goes to history. Drafts that can't be
+     * saved (an account or category archived since) are asked about first, see [TradeEvent.AskPush].
+     */
+    fun saveAllDrafts() {
+        val s = _state.value
+        if (s.isEditing || s.isSaving) return
+        if (s.hasInput) {
+            val draft = validDraft(s) ?: return
+            draftStore.add(draft)
+            resetForm(reloadPickers = false)
+        }
+        val drafts = draftStore.drafts.value
+        val accountsById = s.accounts.associateBy { it.id }
+        val invalid = drafts.count { draftProblem(it, accountsById, categories) != null }
+        if (invalid > 0) {
+            _events.tryEmit(TradeEvent.AskPush(invalid, drafts.size - invalid))
+        } else {
+            pushDrafts()
+        }
+    }
+
+    /** Saves the drafts that can be saved, in one transaction; the others stay in the list. */
+    fun pushDrafts() {
+        val accountsById = raw.accounts.associateBy { it.id }
+        val valid = draftStore.drafts.value.filter { draftProblem(it, accountsById, categories) == null }
+        if (valid.isEmpty() || raw.isSaving) return
+        viewModelScope.launch {
+            edit { it.copy(isSaving = true) }
+            try {
+                tradeRepository.insertAll(valid.map { it.trade })
+                draftStore.removeAll(valid.map { it.id }.toSet())
+                // Its collector above reloads the picks and says how many were saved.
+                draftStore.notifyPushed(valid.size)
+            } catch (t: Throwable) {
+                _events.emit(TradeEvent.Error(t.message ?: "Error"))
+            } finally {
+                edit { it.copy(isSaving = false) }
+            }
         }
     }
 

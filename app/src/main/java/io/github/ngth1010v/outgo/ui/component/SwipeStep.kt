@@ -66,7 +66,8 @@ fun Modifier.swipeShift(level: SwipeLevel, page: Int = 0) =
  * reports none, so it never grows a scrolling parent. Combine with [swipeShift].
  */
 fun Modifier.swipeNeighbor() = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Int.MAX_VALUE))
+    // Its minimum height kept: a form given one (the Add screen fills it) is laid out the same as the shown one.
+    val placeable = measurable.measure(constraints.copy(maxHeight = Int.MAX_VALUE))
     layout(placeable.width, 0) { placeable.place(0, 0) }
 }
 

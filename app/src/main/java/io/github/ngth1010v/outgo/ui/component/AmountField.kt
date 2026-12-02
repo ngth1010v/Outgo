@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import io.github.ngth1010v.outgo.ui.theme.IncomeGreen
@@ -52,6 +53,7 @@ fun AmountField(
     isTransfer: Boolean = false,
     /** Shown faded in place of the "0" while [amount] is 0; 0 for none. */
     predicted: Long = 0,
+    minHeight: Dp = 64.dp,
 ) {
     val color = if (isTransfer) TransferBlue else if (isIncome) IncomeGreen else ExpenseRed
     // As typed, so "4." keeps its separator while the decimals are on their way. It follows an
@@ -71,7 +73,7 @@ fun AmountField(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
+            .heightIn(min = minHeight)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 focusRequester.requestFocus()
                 keyboard?.show()

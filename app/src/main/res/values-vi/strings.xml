@@ -701,6 +701,10 @@
     <!-- Draft list: transactions added on the Add screen to save later, all at once -->
     <string name="draft_add">Thêm vào nháp</string>
     <string name="draft_view">Nháp (%1$d) ›</string>
+    <string name="trade_clean">Xoá</string>
+    <string name="trade_clean_this">Xoá giao dịch này</string>
+    <string name="trade_cleaned">Đã xoá biểu mẫu</string>
+    <string name="draft_save_all">Lưu tất cả nháp</string>
     <string name="draft_added">Đã thêm vào nháp</string>
     <string name="draft_edit_title">Sửa giao dịch nháp</string>
     <string name="draft_remove">Xoá khỏi nháp</string>

@@ -125,7 +125,7 @@ class DraftListViewModel(
             ) { drafts, accounts, expense, income ->
                 val accountsById = accounts.associateBy { it.id }
                 val categoriesById = (expense + income).associateBy { it.id }
-                val problems = drafts.mapNotNull { d -> problemOf(d, accountsById, categoriesById)?.let { d.id to it } }.toMap()
+                val problems = drafts.mapNotNull { d -> draftProblem(d, accountsById, categoriesById)?.let { d.id to it } }.toMap()
                 val overdrawn = overdrawnBy(drafts.filter { it.id !in problems }, accountsById)
                 val trades = drafts.map { it.asEntity() }.sortedWith(compareByDescending<TradeEntity> { it.occurredAt }.thenByDescending { it.id })
                 DraftListUiState(
@@ -257,23 +257,24 @@ class DraftListViewModel(
             if (saved == 0L) null else SavingImpact(row, row.monthlyIncome + saved, runningByDay(saving))
         }
     }
+}
 
-    private fun problemOf(
-        draft: DraftTrade,
-        accounts: Map<Long, AccountEntity>,
-        categories: Map<Long, CategoryEntity>,
-    ): DraftProblem? {
-        val t = draft.trade
-        // What the Add screen offers: an active subaccount, an active category.
-        fun usable(id: Long?) = accounts[id]?.let { !it.archived && !it.isParent } == true
-        fun usableCategory(id: Long?) = categories[id]?.let { !it.archived } == true
-        return when {
-            !usable(t.accountId) -> DraftProblem.ACCOUNT
-            t.type == TradeType.TRANSFER && !usable(t.toAccountId) -> DraftProblem.TO_ACCOUNT
-            t.type != TradeType.TRANSFER && !usableCategory(t.categoryId) -> DraftProblem.CATEGORY
-            t.type == TradeType.TRANSFER && listOfNotNull(t.categoryId, t.toCategoryId).any { !usableCategory(it) } -> DraftProblem.BUDGET
-            else -> null
-        }
+/** What keeps [draft] from being saved now, or null. Also read by the Add screen's "Save all drafts". */
+internal fun draftProblem(
+    draft: DraftTrade,
+    accounts: Map<Long, AccountEntity>,
+    categories: Map<Long, CategoryEntity>,
+): DraftProblem? {
+    val t = draft.trade
+    // What the Add screen offers: an active subaccount, an active category.
+    fun usable(id: Long?) = accounts[id]?.let { !it.archived && !it.isParent } == true
+    fun usableCategory(id: Long?) = categories[id]?.let { !it.archived } == true
+    return when {
+        !usable(t.accountId) -> DraftProblem.ACCOUNT
+        t.type == TradeType.TRANSFER && !usable(t.toAccountId) -> DraftProblem.TO_ACCOUNT
+        t.type != TradeType.TRANSFER && !usableCategory(t.categoryId) -> DraftProblem.CATEGORY
+        t.type == TradeType.TRANSFER && listOfNotNull(t.categoryId, t.toCategoryId).any { !usableCategory(it) } -> DraftProblem.BUDGET
+        else -> null
     }
 }
 

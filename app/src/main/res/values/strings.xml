@@ -715,6 +715,10 @@
     <!-- Draft list: transactions added on the Add screen to save later, all at once -->
     <string name="draft_add">Add to draft</string>
     <string name="draft_view">Draft (%1$d) ›</string>
+    <string name="trade_clean">Clean</string>
+    <string name="trade_clean_this">Clean this trade</string>
+    <string name="trade_cleaned">Form cleaned</string>
+    <string name="draft_save_all">Save all drafts</string>
     <string name="draft_added">Added to draft</string>
     <string name="draft_edit_title">Edit draft</string>
     <string name="draft_remove">Remove from draft</string>

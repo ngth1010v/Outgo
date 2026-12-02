@@ -24,7 +24,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -84,8 +87,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -244,6 +249,9 @@ fun TradeScreen(
     val savedLabel = stringResource(R.string.trade_saved)
     val undoLabel = stringResource(R.string.trade_undo)
     val draftedLabel = stringResource(R.string.draft_added)
+    val cleanedLabel = stringResource(R.string.trade_cleaned)
+    // "Save all drafts" with drafts that can't be saved: (invalid, valid) counts, asked about first.
+    var askPush by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val resources = LocalContext.current.resources
     // The save button's sideways shake, in dp, played once per save tapped with errors.
     val saveShake = remember { Animatable(0f) }
@@ -277,6 +285,12 @@ fun TradeScreen(
                         viewModel.undoDraft(event.draftId)
                     }
                 }
+                TradeEvent.Cleaned -> {
+                    val result = snackbarHostState.showSnackbar(cleanedLabel, actionLabel = undoLabel, duration = SnackbarDuration.Short)
+                    if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) viewModel.undoClean()
+                }
+                // None can be saved: the draft list shows why.
+                is TradeEvent.AskPush -> if (event.validCount == 0) onOpenDrafts() else askPush = event.invalidCount to event.validCount
                 is TradeEvent.Pushed -> scope.launch {
                     snackbarHostState.showSnackbar(resources.getQuantityString(R.plurals.draft_pushed, event.count, event.count))
                 }
@@ -287,24 +301,31 @@ fun TradeScreen(
     }
 
     Scaffold(snackbarHost = { SwipeableSnackbarHost(snackbarHostState) }) { padding ->
-        Column(
+        // The Add form fills the screen (without the keyboard, so it doesn't jump when that shows):
+        // what is left over widens the gaps around the amount, see TradeForm.
+        BoxWithConstraints(Modifier.fillMaxSize().swipeStep(typeSwipe).padding(padding)) {
+        val topPadding = if (state.isEditing) 16.dp else 0.dp
+        val bottomPadding = 16.dp
+        val fillHeight = if (state.isEditing) 0.dp else maxHeight - topPadding - bottomPadding
+        Layout(
             modifier = Modifier
-                .fillMaxSize()
-                .swipeStep(typeSwipe)
-                .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = if (state.isEditing) 16.dp else 36.dp, end = 16.dp, bottom = 16.dp),
-        ) {
-            if (state.isEditing) {
-                EditorTitle(
-                    stringResource(if (state.isDraftEdit) R.string.draft_edit_title else R.string.trade_edit_title),
-                    onBack = cancel,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
+                .padding(start = 16.dp, top = topPadding, end = 16.dp, bottom = bottomPadding)
+                .heightIn(min = fillHeight),
+            content = {
+            Column {
+                if (state.isEditing) {
+                    EditorTitle(
+                        stringResource(if (state.isDraftEdit) R.string.draft_edit_title else R.string.trade_edit_title),
+                        onBack = cancel,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                }
+                ExpenseIncomeToggle(type = state.type, onTypeChange = viewModel::onTypeChange, enabled = !state.isEditing)
             }
-            ExpenseIncomeToggle(type = state.type, onTypeChange = viewModel::onTypeChange, enabled = !state.isEditing)
-            Box {
+            // Passes on the height left under the toggle as each form's minimum.
+            Box(propagateMinConstraints = true) {
                 @Composable
                 fun form(shown: TradeUiState, modifier: Modifier, shake: () -> Float = { 0f }, focus: FocusRequester? = null) = TradeForm(
                     state = shown,
@@ -330,7 +351,30 @@ fun TradeScreen(
                     }
                 }
             }
+            },
+        ) { (header, body), constraints ->
+            // A Column, except the body's minimum height is what the header leaves of the minimum.
+            val top = header.measure(constraints.copy(minHeight = 0))
+            val rest = body.measure(constraints.copy(minHeight = (constraints.minHeight - top.height).coerceAtLeast(0)))
+            layout(constraints.maxWidth, top.height + rest.height) {
+                top.place(0, 0)
+                rest.place(0, top.height)
+            }
         }
+        }
+    }
+
+    askPush?.let { (invalid, valid) ->
+        ConfirmDialog(
+            title = stringResource(R.string.draft_push_confirm_title),
+            message = pluralStringResource(R.plurals.draft_push_confirm_message, invalid, invalid, valid),
+            confirmLabel = stringResource(R.string.draft_push_confirm),
+            onConfirm = {
+                askPush = null
+                viewModel.pushDrafts()
+            },
+            onDismiss = { askPush = null },
+        )
     }
 
     if (showAllCategories) {
@@ -372,6 +416,33 @@ fun TradeScreen(
 /** How often the shown time of a new trade catches up with the clock. */
 private const val TIME_REFRESH_MS = 30_000L
 
+/** Between the form's sections: type toggle, amount, quick picks, fields, buttons. */
+private val SECTION_GAP = 16.dp
+
+/** Around the amount section, at least. */
+private val WIDE_GAP = SECTION_GAP * 2
+
+/** Above the buttons. */
+private val BUTTONS_GAP = WIDE_GAP * 0.6f
+
+/** The type toggle's 48dp touch target reaches this far below its 40dp outline. */
+private val TOGGLE_SLACK = 4.dp
+
+/** About how far a line of text's glyphs sit below its top: taken off a gap above text to make it look even. */
+private val TEXT_INSET = 4.dp
+
+/** How far the amount's digits sit above the bottom of their line. */
+private val AMOUNT_BOTTOM_INSET = 6.dp
+
+/**
+ * What the exception row adds above the account: its 38dp (6dp + 28dp + 4dp, see SectionHeader)
+ * less the 4dp taken off the gap over it.
+ */
+private val EXEMPT_ROW_RESERVE = 34.dp
+
+/** Between the fields of the fields section (account, budgets, date/time, note). */
+private val FIELD_GAP = 8.dp
+
 private val TRADE_TYPES = listOf(CategoryKind.EXPENSE, CategoryKind.INCOME, TradeType.TRANSFER)
 
 /** Everything below the type toggle; drawn once per type while a type swipe moves. */
@@ -393,139 +464,162 @@ private fun TradeForm(
     fun errorFor(error: TradeError, message: Int): String? = if (error in errors) stringResource(message) else null
     val selfTransferBudgetError = errorFor(TradeError.SELF_TRANSFER_BUDGET, R.string.trade_error_self_transfer_budget)
     val pickedCategoryId = state.selectedCategory?.id.takeIf { PredictField.CATEGORY !in state.predicted }
+    // The "Don't count toward budgets / savings" row above the account (an expense or an income).
+    val exemptShown = !state.isTransfer &&
+        if (state.type == CategoryKind.EXPENSE) state.showBudgetExempt else state.showSavingExempt
     Column(modifier) {
-        Spacer(Modifier.height(16.dp))
+        // Sections (type toggle, amount, quick picks, fields, buttons) look SECTION_GAP apart; the
+        // amount WIDE_GAP (and more, see the weights), the buttons BUTTONS_GAP.
+        Spacer(Modifier.height(WIDE_GAP - TOGGLE_SLACK - TEXT_INSET))
+        // The free height of a form given a minimum (the Add screen's), split above and below the amount.
+        Spacer(Modifier.weight(1f))
 
-        // An automatic transfer shows its fields but takes no input: a layer on top eats the taps.
-        Box {
-            Column {
-                AmountField(
-                    // A predicted amount shows faded where the "0" goes; typing replaces it.
-                    amount = if (PredictField.AMOUNT in state.predicted) 0 else state.amount,
-                    predicted = if (PredictField.AMOUNT in state.predicted) state.amount else 0,
-                    onAmountChange = viewModel::onAmountChange,
-                    isIncome = state.type == CategoryKind.INCOME,
-                    isTransfer = state.isTransfer,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    focusRequester = amountFocus ?: remember { FocusRequester() },
-                )
-                ErrorText(errorFor(TradeError.AMOUNT, R.string.trade_error_amount), centered = true)
+        val fields: @Composable ColumnScope.() -> Unit = {
+            AmountField(
+                // A predicted amount shows faded where the "0" goes; typing replaces it.
+                amount = if (PredictField.AMOUNT in state.predicted) 0 else state.amount,
+                predicted = if (PredictField.AMOUNT in state.predicted) state.amount else 0,
+                onAmountChange = viewModel::onAmountChange,
+                isIncome = state.type == CategoryKind.INCOME,
+                isTransfer = state.isTransfer,
+                // Its own height only: the amount and its category chip read as one section.
+                minHeight = 0.dp,
+                focusRequester = amountFocus ?: remember { FocusRequester() },
+            )
+            ErrorText(errorFor(TradeError.AMOUNT, R.string.trade_error_amount), centered = true)
 
-                if (!state.isTransfer) {
+            if (!state.isTransfer) {
+                // Its row's height is kept with no category picked, so the amount section stays the
+                // same size and the quick picks don't move when one is picked.
+                Box(Modifier.fillMaxWidth().heightIn(min = 22.dp)) {
                     SelectedCategoryChip(
                         state.selectedParentCategory,
                         state.selectedCategory,
                         predicted = PredictField.CATEGORY in state.predicted,
                         onDismiss = { viewModel.dismissPrediction(PredictField.CATEGORY) },
                     )
-                    ErrorText(errorFor(TradeError.CATEGORY, R.string.trade_error_category), centered = true)
-                    Spacer(Modifier.height(8.dp))
-
-                    // Both quick-pick rows share one card, like the rows on the Accounts and Categories screens.
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(CardColor, RoundedCornerShape(12.dp))
-                            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
-                    ) {
-                        CategoryPickerSection(
-                            title = stringResource(R.string.trade_recent),
-                            categories = state.picker.recent,
-                            selectedId = pickedCategoryId,
-                            onSelect = viewModel::onCategorySelected,
-                            onSeeAll = onSeeAll,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        CategoryPickerSection(
-                            title = stringResource(R.string.trade_top_used),
-                            categories = state.picker.top,
-                            selectedId = pickedCategoryId,
-                            onSelect = viewModel::onCategorySelected,
-                        )
-                    }
-                    Spacer(Modifier.height(16.dp))
                 }
+                ErrorText(errorFor(TradeError.CATEGORY, R.string.trade_error_category), centered = true)
+                Spacer(Modifier.height(WIDE_GAP))
+                Spacer(Modifier.weight(1f))
+
+                // Both quick-pick rows share one card, like the rows on the Accounts and Categories screens.
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(CardColor, RoundedCornerShape(12.dp))
+                        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
+                ) {
+                    CategoryPickerSection(
+                        title = stringResource(R.string.trade_recent),
+                        categories = state.picker.recent,
+                        selectedId = pickedCategoryId,
+                        onSelect = viewModel::onCategorySelected,
+                        onSeeAll = onSeeAll,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    CategoryPickerSection(
+                        title = stringResource(R.string.trade_top_used),
+                        categories = state.picker.top,
+                        selectedId = pickedCategoryId,
+                        onSelect = viewModel::onCategorySelected,
+                    )
+                }
+                // The exception row's title sits lower in its row than a field's label: 4dp less over it.
+                Spacer(Modifier.height(SECTION_GAP - TEXT_INSET - if (exemptShown) 4.dp else 0.dp))
+                // Above the account, as part of its section: its own bottom padding is the gap.
+                if (state.type == CategoryKind.EXPENSE) BudgetExemptRow(state, viewModel::onBudgetExemptChange, gapBelow = 0.dp)
+                else SavingExemptRow(state, viewModel::onSavingExemptChange, gapBelow = 0.dp)
+            } else {
+                // Under the amount itself: its big digits leave room below them too.
+                Spacer(Modifier.height(WIDE_GAP - TEXT_INSET - AMOUNT_BOTTOM_INSET))
+                Spacer(Modifier.weight(1f))
+            }
+
+            AccountDropdown(
+                label = if (state.isTransfer) stringResource(R.string.trade_from_account_label) else stringResource(R.string.trade_account_label),
+                accounts = state.accounts,
+                selectedAccount = state.selectedAccount,
+                onSelect = { viewModel.onAccountSelected(it.id) },
+                predicted = PredictField.ACCOUNT in state.predicted,
+                onOpen = { viewModel.dismissPrediction(PredictField.ACCOUNT) },
+                error = errorFor(TradeError.ACCOUNT, R.string.trade_error_account),
+                // Live, and only a warning: any account the trade takes below 0, the "To" one included.
+                warning = state.overdrawnBySave?.let { stringResource(R.string.trade_warning_negative_balance, it.name) },
+            )
+            Spacer(Modifier.height(FIELD_GAP))
+
+            if (state.isTransfer) {
+                // A self-transfer missing both budgets marks both; the message goes under "To budget"
+                // when it shows (it always does on a self-transfer), else here.
+                BudgetDropdown(
+                    // Into the same account only budget moves, so one of the two budgets is required.
+                    label = stringResource(if (state.isSelfTransfer) R.string.trade_from_budget_label_self else R.string.trade_from_budget_label),
+                    budgets = state.budgetOptions,
+                    selected = state.selectedCategory,
+                    onSelect = viewModel::onBudgetSelected,
+                    predicted = PredictField.CATEGORY in state.predicted,
+                    onOpen = { viewModel.dismissPrediction(PredictField.CATEGORY) },
+                    isError = selfTransferBudgetError != null,
+                    error = selfTransferBudgetError.takeUnless { state.showToBudget },
+                )
+                Spacer(Modifier.height(FIELD_GAP))
 
                 AccountDropdown(
-                    label = if (state.isTransfer) stringResource(R.string.trade_from_account_label) else stringResource(R.string.trade_account_label),
+                    label = stringResource(R.string.trade_to_account_label),
                     accounts = state.accounts,
-                    selectedAccount = state.selectedAccount,
-                    onSelect = { viewModel.onAccountSelected(it.id) },
-                    predicted = PredictField.ACCOUNT in state.predicted,
-                    onOpen = { viewModel.dismissPrediction(PredictField.ACCOUNT) },
-                    error = errorFor(TradeError.ACCOUNT, R.string.trade_error_account),
-                    // Live, and only a warning: any account the trade takes below 0, the "To" one included.
-                    warning = state.overdrawnBySave?.let { stringResource(R.string.trade_warning_negative_balance, it.name) },
+                    selectedAccount = state.selectedToAccount,
+                    onSelect = { viewModel.onToAccountSelected(it.id) },
+                    predicted = PredictField.TO_ACCOUNT in state.predicted,
+                    onOpen = { viewModel.dismissPrediction(PredictField.TO_ACCOUNT) },
+                    error = errorFor(TradeError.TO_ACCOUNT, R.string.trade_error_to_account),
                 )
-                Spacer(Modifier.height(16.dp))
-
-                if (state.isTransfer) {
-                    // A self-transfer missing both budgets marks both; the message goes under "To budget"
-                    // when it shows (it always does on a self-transfer), else here.
-                    BudgetDropdown(
-                        // Into the same account only budget moves, so one of the two budgets is required.
-                        label = stringResource(if (state.isSelfTransfer) R.string.trade_from_budget_label_self else R.string.trade_from_budget_label),
-                        budgets = state.budgetOptions,
-                        selected = state.selectedCategory,
-                        onSelect = viewModel::onBudgetSelected,
-                        predicted = PredictField.CATEGORY in state.predicted,
-                        onOpen = { viewModel.dismissPrediction(PredictField.CATEGORY) },
-                        isError = selfTransferBudgetError != null,
-                        error = selfTransferBudgetError.takeUnless { state.showToBudget },
+                Spacer(Modifier.height(FIELD_GAP))
+                if (state.isSelfTransfer) {
+                    Text(
+                        stringResource(R.string.trade_self_transfer_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = FIELD_GAP),
                     )
-                    Spacer(Modifier.height(16.dp))
-
-                    AccountDropdown(
-                        label = stringResource(R.string.trade_to_account_label),
-                        accounts = state.accounts,
-                        selectedAccount = state.selectedToAccount,
-                        onSelect = { viewModel.onToAccountSelected(it.id) },
-                        predicted = PredictField.TO_ACCOUNT in state.predicted,
-                        onOpen = { viewModel.dismissPrediction(PredictField.TO_ACCOUNT) },
-                        error = errorFor(TradeError.TO_ACCOUNT, R.string.trade_error_to_account),
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    if (state.isSelfTransfer) {
-                        Text(
-                            stringResource(R.string.trade_self_transfer_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 12.dp),
-                        )
-                    }
-                    SavingExemptRow(state, viewModel::onSavingExemptChange)
-
-                    if (state.showToBudget) {
-                        BudgetDropdown(
-                            label = stringResource(if (state.isSelfTransfer) R.string.trade_to_budget_label_self else R.string.trade_to_budget_label),
-                            budgets = state.toBudgetOptions,
-                            selected = state.effectiveToBudget,
-                            onSelect = viewModel::onToBudgetSelected,
-                            predicted = PredictField.TO_BUDGET in state.predicted,
-                            onOpen = { viewModel.dismissPrediction(PredictField.TO_BUDGET) },
-                            isError = selfTransferBudgetError != null,
-                            error = selfTransferBudgetError,
-                        )
-                        Spacer(Modifier.height(16.dp))
-                    }
-                } else if (state.type == CategoryKind.EXPENSE) {
-                    BudgetExemptRow(state, viewModel::onBudgetExemptChange)
-                } else {
-                    SavingExemptRow(state, viewModel::onSavingExemptChange)
                 }
+                SavingExemptRow(state, viewModel::onSavingExemptChange)
 
-                DateTimeRow(
-                    occurredAt = state.occurredAt,
-                    onDateChange = viewModel::onDateChange,
-                    onTimeChange = viewModel::onTimeChange,
-                )
-                Spacer(Modifier.height(16.dp))
-
-                NoteField(state, viewModel)
+                if (state.showToBudget) {
+                    BudgetDropdown(
+                        label = stringResource(if (state.isSelfTransfer) R.string.trade_to_budget_label_self else R.string.trade_to_budget_label),
+                        budgets = state.toBudgetOptions,
+                        selected = state.effectiveToBudget,
+                        onSelect = viewModel::onToBudgetSelected,
+                        predicted = PredictField.TO_BUDGET in state.predicted,
+                        onOpen = { viewModel.dismissPrediction(PredictField.TO_BUDGET) },
+                        isError = selfTransferBudgetError != null,
+                        error = selfTransferBudgetError,
+                    )
+                    Spacer(Modifier.height(FIELD_GAP))
+                }
             }
-            if (state.locked) Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { } })
+
+            DateTimeRow(
+                occurredAt = state.occurredAt,
+                onDateChange = viewModel::onDateChange,
+                onTimeChange = viewModel::onTimeChange,
+            )
+            Spacer(Modifier.height(FIELD_GAP))
+
+            NoteField(state, viewModel)
         }
-        Spacer(Modifier.height(16.dp))
+        // An automatic transfer shows its fields but takes no input: a layer on top eats the taps.
+        // (Only when editing, so the Add form's gaps, weights of this Column, never sit in the Box.)
+        if (state.locked) {
+            Box {
+                Column(content = fields)
+                Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { } })
+            }
+        } else {
+            fields()
+        }
+        Spacer(Modifier.height(BUTTONS_GAP))
 
         if (state.locked) {
             Text(
@@ -537,7 +631,7 @@ private fun TradeForm(
                     .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp))
                     .padding(12.dp),
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(SECTION_GAP))
             TextButton(
                 onClick = onClose,
                 modifier = Modifier
@@ -549,23 +643,15 @@ private fun TradeForm(
             return@Column
         }
 
-        // Always tappable: a save with errors marks them and shakes the buttons instead.
-        @Composable
-        fun saveButton(modifier: Modifier) = androidx.compose.material3.Button(
-            onClick = viewModel::save,
-            enabled = !state.isSaving,
-            modifier = modifier.heightIn(min = 52.dp),
-        ) {
-            // With a draft list started, Save adds to it too (see TradeViewModel.save).
-            Text(
-                stringResource(if (state.drafting) R.string.draft_add else R.string.common_save),
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
-        }
-
         if (state.isEditing) {
-            saveButton(Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) }.fillMaxWidth())
+            // Always tappable: a save with errors marks them and shakes the button instead.
+            androidx.compose.material3.Button(
+                onClick = viewModel::save,
+                enabled = !state.isSaving,
+                modifier = Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) }.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Text(stringResource(R.string.common_save), fontWeight = FontWeight.Bold, maxLines = 1)
+            }
             // The editors' shared order (see EditorScaffold): Save, Cancel, then Delete.
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
@@ -573,25 +659,61 @@ private fun TradeForm(
             }
             if (state.isDraftEdit) DeleteButton(onClick = onDelete, label = stringResource(R.string.draft_remove)) else DeleteButton(onClick = onDelete)
         } else {
-            // [Add to draft] [Save], or, with a draft list started, [Add to draft] [Draft (n)]
-            // (the filled one being Save, which then adds to the list).
-            Row(
-                modifier = Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) }.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (state.drafting) saveButton(Modifier.weight(1f))
-                OutlinedButton(
-                    onClick = if (state.drafting) onOpenDrafts else viewModel::addToDraft,
-                    enabled = !state.isSaving,
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                ) {
-                    Text(
-                        if (state.drafting) stringResource(R.string.draft_view, state.draftCount) else stringResource(R.string.draft_add),
-                        maxLines = 1,
-                    )
+            AddButtons(state, viewModel, onOpenDrafts, Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) })
+            // The exception row's room is kept at the bottom while it is hidden, so the gaps around the
+            // amount (which share out the free height) stay put: the row pushes the fields and buttons
+            // down into it instead of pulling the quick picks up.
+            if (!state.isTransfer && !exemptShown) Spacer(Modifier.height(EXEMPT_ROW_RESERVE))
+        }
+    }
+}
+
+/**
+ * The Add screen's buttons, in two rows: [Clean] [Add to draft] / [Save], or, with a draft list
+ * started, [Clean this trade] [Add to draft] / [Draft (n)] [Save all drafts].
+ */
+@Composable
+private fun AddButtons(state: TradeUiState, viewModel: TradeViewModel, onOpenDrafts: () -> Unit, modifier: Modifier) {
+    val drafting = state.drafting
+    val enabled = !state.isSaving
+    // As tall and as far apart as the fields above (24dp icon + 2 x 12dp padding), still pill-shaped.
+    val buttonModifier = Modifier.heightIn(min = 48.dp)
+    @Composable
+    fun label(text: String, bold: Boolean = false, color: Color = Color.Unspecified) =
+        Text(text, fontWeight = if (bold) FontWeight.Bold else null, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FIELD_GAP)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(FIELD_GAP)) {
+            val error = MaterialTheme.colorScheme.error
+            OutlinedButton(
+                onClick = viewModel::clean,
+                enabled = enabled,
+                border = androidx.compose.foundation.BorderStroke(1.dp, error),
+                modifier = buttonModifier.weight(1f),
+            ) { label(stringResource(if (drafting) R.string.trade_clean_this else R.string.trade_clean), color = error) }
+            // Filled once a draft list is started: adding to it is then the usual next step.
+            if (drafting) {
+                androidx.compose.material3.Button(onClick = viewModel::addToDraft, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+                    label(stringResource(R.string.draft_add), bold = true)
                 }
-                if (!state.drafting) saveButton(Modifier.weight(1f))
+            } else {
+                OutlinedButton(onClick = viewModel::addToDraft, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+                    label(stringResource(R.string.draft_add))
+                }
             }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(FIELD_GAP)) {
+            if (drafting) {
+                OutlinedButton(onClick = onOpenDrafts, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+                    label(stringResource(R.string.draft_view, state.draftCount))
+                }
+            }
+            // Always tappable: a save with errors marks them and shakes the buttons instead.
+            androidx.compose.material3.Button(
+                onClick = if (drafting) viewModel::saveAllDrafts else viewModel::save,
+                enabled = enabled,
+                modifier = buttonModifier.weight(1f),
+            ) { label(stringResource(if (drafting) R.string.draft_save_all else R.string.common_save), bold = true) }
         }
     }
 }
@@ -638,7 +760,7 @@ private fun ExpenseIncomeToggle(type: Int, onTypeChange: (Int) -> Unit, enabled:
  * parent exception (see [TradeUiState.budgetExemptLocked]).
  */
 @Composable
-private fun BudgetExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit) {
+private fun BudgetExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit, gapBelow: Dp = FIELD_GAP) {
     // Hidden, not shown disabled, where it can't apply: no budget counts this category.
     if (!state.showBudgetExempt) return
     SectionHeader(stringResource(R.string.trade_budget_exception), stringResource(R.string.trade_budget_exception_info)) {
@@ -649,11 +771,11 @@ private fun BudgetExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit) {
             modifier = Modifier.predictedAlpha(PredictField.EXEMPT in state.predicted),
         )
     }
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(gapBelow))
 }
 
 @Composable
-private fun SavingExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit) {
+private fun SavingExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit, gapBelow: Dp = FIELD_GAP) {
     // Hidden where it can't apply: the money doesn't go into a savings account.
     if (!state.showSavingExempt) return
     SectionHeader(stringResource(R.string.trade_saving_exception), stringResource(R.string.trade_saving_exception_info)) {
@@ -664,7 +786,7 @@ private fun SavingExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit) {
             modifier = Modifier.predictedAlpha(PredictField.EXEMPT in state.predicted),
         )
     }
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(gapBelow))
 }
 
 /** How opaque a predicted field's value is drawn. */
@@ -683,7 +805,7 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
             .fillMaxWidth()
             .let { if (predicted) it.clickable(onClick = onDismiss) else it }
             .predictedAlpha(predicted)
-            .padding(vertical = 2.dp),
+            .padding(top = 2.dp),
     ) {
         if (parent != null) {
             IconView(iconId = parent.iconId, size = 20.dp, color = parent.color)
@@ -915,7 +1037,8 @@ private fun NoteField(state: TradeUiState, viewModel: TradeViewModel) {
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(1f)) {
+                // At least icon-tall, as the date and time boxes are (their 24dp icon).
+                Box(Modifier.weight(1f).heightIn(min = 24.dp), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
                         Text(
                             if (predicted) state.note else stringResource(R.string.trade_note_hint),
