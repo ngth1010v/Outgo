@@ -94,30 +94,32 @@ fun EditorTitle(title: String, onBack: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
+/** The Add trade screen's button height (editors keep the default 40dp, as "Select color"), and the gap between buttons. */
+val EditorButtonHeight = 48.dp
+val EditorButtonGap = 8.dp
+
 /** Every editor's buttons, in one order and evenly spaced: Save (the main one), Cancel, then Delete. */
 @Composable
 fun EditorButtons(onSave: () -> Unit, saveEnabled: Boolean, onCancel: () -> Unit, onDelete: (() -> Unit)?) {
     Button(onClick = onSave, enabled = saveEnabled, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.common_save))
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(EditorButtonGap))
     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.common_cancel))
     }
     if (onDelete != null) DeleteButton(onDelete)
 }
 
-/** The red Delete, with its bin icon, below an editor's other buttons (the same 8dp gap as between them). */
+/** The red Delete below an editor's other buttons (the same gap as between them). */
 @Composable
 fun DeleteButton(onClick: () -> Unit, label: String = stringResource(R.string.common_delete)) {
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(EditorButtonGap))
     OutlinedButton(
         onClick = onClick,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Icon(painterResource(R.drawable.ph_trash), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
         Text(label, color = MaterialTheme.colorScheme.error)
     }
 }
