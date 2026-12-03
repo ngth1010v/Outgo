@@ -68,7 +68,8 @@ fun Modifier.swipeShift(level: SwipeLevel, page: Int = 0) =
 fun Modifier.swipeNeighbor() = layout { measurable, constraints ->
     // Its minimum height kept: a form given one (the Add screen fills it) is laid out the same as the shown one.
     val placeable = measurable.measure(constraints.copy(maxHeight = Int.MAX_VALUE))
-    layout(placeable.width, 0) { placeable.place(0, 0) }
+    // The minimum, not 0: a size under the constraints gets centered in them, which pushed it down.
+    layout(placeable.width, constraints.minHeight) { placeable.place(0, 0) }
 }
 
 /**

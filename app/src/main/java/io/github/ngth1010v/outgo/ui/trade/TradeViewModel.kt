@@ -501,12 +501,18 @@ class TradeViewModel(
 
     fun onTypeChange(type: Int) {
         if (type == raw.type) return
-        // Another type is a fresh form: its errors wait for its own save, its fields can be predicted again.
-        edit { it.copy(type = type, selectedCategory = null, selectedParentCategory = null, toBudget = null, showErrors = false, touched = emptySet()) }
+        edit { it.asType(type) }
         if (type != TradeType.TRANSFER) {
             viewModelScope.launch { loadPicker(type) }
         }
     }
+
+    /** The form as switching to [type] would show it, predictions included: a type swipe's neighbor. */
+    fun preview(type: Int): TradeUiState = withPrediction(raw.asType(type))
+
+    /** Another type is a fresh form: its errors wait for its own save, its fields can be predicted again. */
+    private fun TradeUiState.asType(type: Int) =
+        copy(type = type, selectedCategory = null, selectedParentCategory = null, toBudget = null, showErrors = false, touched = emptySet())
 
     /** The form was left (its tab hidden): the errors marked by a save tapped earlier go. */
     fun clearErrors() {

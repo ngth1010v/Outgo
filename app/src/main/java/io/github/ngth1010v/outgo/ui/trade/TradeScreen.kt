@@ -315,7 +315,9 @@ fun TradeScreen(
                 .padding(start = 16.dp, top = topPadding, end = 16.dp, bottom = bottomPadding)
                 .heightIn(min = fillHeight),
             content = {
-            Column {
+            // Add screen: the toggle sits half its 40dp outline lower. The body's minimum shrinks by as
+            // much, so the quick-pick panel (placed from the bottom, see TradeForm) stays put.
+            Column(Modifier.padding(top = if (state.isEditing) 0.dp else TOGGLE_DROP)) {
                 if (state.isEditing) {
                     EditorTitle(
                         stringResource(if (state.isDraftEdit) R.string.draft_edit_title else R.string.trade_edit_title),
@@ -344,10 +346,9 @@ fun TradeScreen(
                 if (typeSwipe.moving) {
                     listOf(-1, 1).forEach { page ->
                         TRADE_TYPES.getOrNull(TRADE_TYPES.indexOf(state.type) + page)?.let { type ->
-                            form(
-                                state.copy(type = type, selectedCategory = null, selectedParentCategory = null, showErrors = false),
-                                Modifier.swipeNeighbor().swipeShift(typeSwipe, page),
-                            )
+                            // Its own predictions (account, ...), so it doesn't change when the swipe lands.
+                            val shown = remember(state, type) { viewModel.preview(type) }
+                            form(shown, Modifier.swipeNeighbor().swipeShift(typeSwipe, page))
                         }
                     }
                 }
@@ -412,6 +413,9 @@ private val WIDE_GAP = SECTION_GAP * 2
 
 /** Above the buttons. */
 private val BUTTONS_GAP = WIDE_GAP * 0.6f
+
+/** How far the Add screen's type toggle sits below the top: half its 40dp outline. */
+private val TOGGLE_DROP = 20.dp
 
 /** The type toggle's 48dp touch target reaches this far below its 40dp outline. */
 private val TOGGLE_SLACK = 4.dp
@@ -623,7 +627,9 @@ private fun TradeForm(
                             NoteField(state, viewModel)
                     }
                 }
-                Spacer(Modifier.height(BUTTONS_GAP))
+                // The Add screen's button row: as close as the fields are to each other. restReference
+                // keeps BUTTONS_GAP, so the panel stays put and the row moves up by the difference.
+                Spacer(Modifier.height(if (state.isEditing || state.locked) BUTTONS_GAP else FIELD_GAP))
                 if (state.locked) {
                     Text(
                         stringResource(R.string.trade_auto_transfer_locked),
