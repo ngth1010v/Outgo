@@ -33,8 +33,8 @@ android {
         applicationId = if (playBundle) "io.github.ngth1010v.outgo" else "io.github.ngth1010v.outgo.beta"
         minSdk = 30
         targetSdk = 36
-        versionCode = 72
-        versionName = "5.3.0"
+        versionCode = 73
+        versionName = "5.3.1"
 
         vectorDrawables.useSupportLibrary = true
         // Only ship the languages the app actually has strings for.
