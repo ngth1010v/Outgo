@@ -61,6 +61,7 @@ import java.util.Locale
 
 /** GitHub Pages serves this from docs/privacy.md. Play Console links to it too, so keep it working. */
 private const val PRIVACY_POLICY_URL = "https://ngth1010v.github.io/Outgo/privacy"
+private const val GITHUB_URL = "https://github.com/ngth1010v/Outgo"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -202,6 +203,11 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 subtitle = PRIVACY_POLICY_URL.removePrefix("https://"),
                 // Throws when no app can open links; the address stays readable in the row.
                 onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },
+            )
+            SettingRow(
+                title = "GitHub", // brand name, same in every language
+                subtitle = GITHUB_URL.removePrefix("https://"),
+                onClick = { runCatching { uriHandler.openUri(GITHUB_URL) } },
             )
         }
     }
