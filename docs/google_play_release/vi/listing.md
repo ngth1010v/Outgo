@@ -27,7 +27,7 @@ Outgo là ứng dụng quản lý chi tiêu nhỏ gọn, nhanh và dùng đượ
 
 GHI CHÉP NHANH
 • Ghi khoản chi, khoản thu và chuyển khoản trên cùng một màn hình đơn giản.
-• Danh mục dùng gần đây và dùng nhiều nhất luôn ở ngay trước mắt, chỉ cần một chạm.
+• Danh mục dùng gần đây và dùng nhiều nhất luôn ở ngay trước mắt, chỉ cần một chạm. Tài khoản của chuyển khoản cũng vậy.
 • Outgo đoán các ô còn trống từ giao dịch cũ của bạn. Giá trị đoán được hiển thị mờ. Bạn có thể chạm vào để xóa hoặc tắt tính năng này.
 • Lưu xong mới đổi ý? Bạn có thể hoàn tác ngay.
 
@@ -61,7 +61,7 @@ TÙY CHỈNH THEO Ý BẠN
 • Tự tạo danh mục và danh mục con với màu sắc riêng và 253 icon có sẵn, hoặc dùng ảnh PNG của bạn làm icon.
 • Kéo để sắp xếp lại tài khoản và danh mục.
 • Chọn một trong 20 ký hiệu tiền tệ phổ biến, đồng Việt Nam, hoặc tự nhập ký hiệu riêng, rồi chọn cách viết số và số chữ số thập phân. Outgo dùng một ký hiệu tiền tệ và không quy đổi tiền tệ.
-• Chọn màu chủ đạo, bật hoặc tắt chế độ tối.
+• Chọn màu chủ đạo trong bảng màu hoặc tự pha màu riêng, bật hoặc tắt chế độ tối.
 • Dùng ứng dụng bằng tiếng Việt hoặc tiếng Anh.
 • Có sẵn hướng dẫn từng bước bằng hình ảnh.
 

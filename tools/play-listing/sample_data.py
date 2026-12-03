@@ -158,6 +158,9 @@ for key, value in {
     "locale": lang,
     "tour_pending": "0",
     "analysis_layout_month": ";".join(f"{c}.ALL.........." for c in cards),
+    # Without these, the app puts its Accounts and Categories charts on top of the layout above.
+    "analysis_layout_month_balance_added": "1",
+    "analysis_layout_month_category_added": "1",
 }.items():
     db.execute("INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)", (key, value))
 
