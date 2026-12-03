@@ -37,3 +37,6 @@ __pycache__/
 .claude/
 /PROCESS.md
 /UX_REVIEW.md
+
+# Guide image tool: frame sheets and databases
+/tools/guide-images/work/
