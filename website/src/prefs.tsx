@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { strings, type Lang, type Strings } from './i18n'
+import { LANGS, strings, type Lang, type Strings } from './i18n'
 
 export type Theme = 'light' | 'dark'
 
@@ -18,7 +18,7 @@ const root = document.documentElement
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(root.dataset.theme === 'dark' ? 'dark' : 'light')
-  const [lang, setLangState] = useState<Lang>(root.lang === 'vi' ? 'vi' : 'en')
+  const [lang, setLangState] = useState<Lang>(LANGS.find((l) => l.code === root.lang)?.code ?? 'en')
 
   useEffect(() => {
     root.dataset.theme = theme

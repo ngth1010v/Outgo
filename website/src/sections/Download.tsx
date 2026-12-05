@@ -1,7 +1,7 @@
 import { version } from 'virtual:outgo'
 import { usePrefs } from '../prefs'
 import { DownloadButtons } from '../components/DownloadButtons'
-import { GoldRosette } from '../components/GoldPattern'
+import { GoldRosette, goldTile, usePointerShift } from '../components/GoldPattern'
 import { Check, Play, Star } from '../components/Icons'
 import { Phone } from '../components/Phone'
 import { Footer } from '../components/Footer'
@@ -14,7 +14,7 @@ function ReviewsScreen() {
       <div className="rs-app">
         <img src="/icon.svg" width={56} height={56} alt="" />
         <div>
-          <strong>Outgo: Expense Tracker</strong>
+          <strong>{t.download.appName}</strong>
           <span>ngth1010v · v{version}</span>
         </div>
       </div>
@@ -45,8 +45,10 @@ function ReviewsScreen() {
 export function Download() {
   const { t } = usePrefs()
   const d = t.download
+  const ref = usePointerShift<HTMLElement>()
   return (
-    <section id="download" className="section download">
+    <section id="download" className="section download" ref={ref}>
+      <div className="bg-pattern" aria-hidden="true" style={{ backgroundImage: goldTile }} />
       <div className="container download-grid">
         <div className="download-text">
           <span className="kicker">{d.kicker}</span>

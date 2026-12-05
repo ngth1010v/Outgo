@@ -1,22 +1,25 @@
 import { version } from 'virtual:outgo'
 import { usePrefs } from '../prefs'
-import { Controls } from '../components/Controls'
 import { DownloadButtons } from '../components/DownloadButtons'
-import { GoldRosette, goldTile } from '../components/GoldPattern'
+import { GoldRosette, goldTile, usePointerShift } from '../components/GoldPattern'
 import { ArrowDown } from '../components/Icons'
 import { Phone } from '../components/Phone'
 
 export function Hero() {
-  const { t } = usePrefs()
+  const { t, lang } = usePrefs()
+  // Screens taken in the page's language (screens/vi/ holds the Vietnamese ones).
+  const screen = (name: string) => `/screens/${lang === 'vi' ? 'vi/' : ''}${name}.webp`
+  const ref = usePointerShift<HTMLElement>()
   return (
-    <section id="home" className="section hero">
-      <div className="hero-pattern" aria-hidden="true" style={{ backgroundImage: goldTile }} />
-      <Controls className="hero-controls" />
+    <section id="home" className="section hero" ref={ref}>
+      <div className="bg-pattern" aria-hidden="true" style={{ backgroundImage: goldTile }} />
 
       <div className="container hero-grid">
         <div className="hero-text">
           <div className="app-id">
-            <img src="/icon.svg" width={64} height={64} alt="" />
+            <span className="app-icon">
+              <img src="/icon.svg" width={84} height={84} alt="" />
+            </span>
             <div>
               <h1>Outgo</h1>
               <span className="version-chip">
@@ -31,9 +34,9 @@ export function Hero() {
 
         <div className="hero-phones">
           <GoldRosette className="rosette" />
-          <Phone className="p1" src="/screens/add.webp" alt={t.phones.add} />
-          <Phone className="p2" src="/screens/analysis.webp" alt={t.phones.analysis} />
-          <Phone className="p3" src="/screens/home.webp" alt={t.phones.home} />
+          <Phone className="p1" src={screen('add')} alt={t.phones.add} />
+          <Phone className="p2" src={screen('analysis')} alt={t.phones.analysis} />
+          <Phone className="p3" src={screen('home')} alt={t.phones.home} />
         </div>
       </div>
 

@@ -8,24 +8,21 @@ import { About } from './sections/About'
 import { Download } from './sections/Download'
 
 const SECTIONS: NavKey[] = ['home', 'about', 'download']
-const NAV_HEIGHT = 64
 
-/** Nav shows once the Home section has scrolled (almost) out; the active link follows the section in view. */
-function useScrollState() {
-  const [state, setState] = useState<{ navVisible: boolean; active: NavKey }>({ navVisible: false, active: 'home' })
+/** The active nav link follows the section in view. */
+function useActiveSection() {
+  const [active, setActive] = useState<NavKey>('home')
   useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
-      const home = document.getElementById('home')
-      const navVisible = !!home && home.getBoundingClientRect().bottom <= NAV_HEIGHT + 1
       const probe = window.innerHeight * 0.4
       let active: NavKey = 'home'
       for (const id of SECTIONS) {
         const el = document.getElementById(id)
         if (el && el.getBoundingClientRect().top <= probe) active = id
       }
-      setState((s) => (s.navVisible === navVisible && s.active === active ? s : { navVisible, active }))
+      setActive(active)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -41,14 +38,14 @@ function useScrollState() {
       cancelAnimationFrame(frame)
     }
   }, [])
-  return state
+  return active
 }
 
 function HomePage() {
-  const { navVisible, active } = useScrollState()
+  const active = useActiveSection()
   return (
     <>
-      <TopNav visible={navVisible} active={active} onHomePage />
+      <TopNav active={active} onHomePage />
       <main>
         <Hero />
         <About />

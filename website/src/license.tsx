@@ -16,7 +16,7 @@ function LicensePage() {
 
   return (
     <>
-      <TopNav visible active="license" onHomePage={false} />
+      <TopNav active="license" onHomePage={false} />
       <main className="legal">
         <div className="container legal-inner">
           <header className="legal-head">

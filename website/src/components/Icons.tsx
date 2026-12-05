@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react'
+import { useId, type SVGProps } from 'react'
 
 type P = SVGProps<SVGSVGElement>
 const base = (p: P): P => ({
@@ -46,6 +46,17 @@ export const Download = (p: P) => (
 export const ArrowDown = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+)
+export const Globe = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+  </svg>
+)
+export const Caret = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m6 9 6 6 6-6" />
   </svg>
 )
 export const Check = (p: P) => (
@@ -106,4 +117,32 @@ const features: Record<string, (p: P) => React.ReactElement> = {
 export function FeatureIcon({ name, ...p }: P & { name: string }) {
   const I = features[name] ?? features.bolt
   return <I width={24} height={24} {...p} />
+}
+
+/** Round language flags for the language menu: a square crop of the flag, rounded by CSS (.flag). */
+export function Flag({ code }: { code: string }) {
+  const id = useId()
+  if (code === 'vi')
+    return (
+      <svg className="flag" viewBox="0 0 30 30" aria-hidden="true">
+        <rect width="30" height="30" fill="#DA251D" />
+        <polygon
+          fill="#FFDD00"
+          points="15,6.6 17.02,12.82 23.56,12.82 18.27,16.66 20.29,22.88 15,19.04 9.71,22.88 11.73,16.66 6.44,12.82 12.98,12.82"
+        />
+      </svg>
+    )
+  // Union Jack, the centre 30x30 of the 60x30 flag.
+  return (
+    <svg className="flag" viewBox="15 0 30 30" aria-hidden="true">
+      <clipPath id={id}>
+        <path d="M30 15h30v15zv15H0zH0V0zV0h30z" />
+      </clipPath>
+      <rect width="60" height="30" fill="#012169" />
+      <path d="M0 0l60 30m0-30L0 30" stroke="#fff" strokeWidth="6" />
+      <path d="M0 0l60 30m0-30L0 30" clipPath={`url(#${id})`} stroke="#C8102E" strokeWidth="4" />
+      <path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10" />
+      <path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6" />
+    </svg>
+  )
 }

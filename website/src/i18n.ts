@@ -1,5 +1,14 @@
 export type Lang = 'en' | 'vi'
 
+/**
+ * Languages in the switcher, by their own name. To add one: add it to Lang, give it strings below,
+ * list it here, and allow its code in index.html's first-paint script.
+ */
+export const LANGS: { code: Lang; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'vi', name: 'Tiếng Việt' },
+]
+
 export const GITHUB_URL = 'https://github.com/ngth1010v/Outgo'
 export const RELEASES_URL = 'https://github.com/ngth1010v/Outgo/releases/latest'
 
@@ -28,35 +37,40 @@ const en = {
     features: [
       {
         icon: 'bolt',
-        title: 'Opens straight to “Add”',
-        text: 'No dashboard to tap through. Type the amount, pick a category, save. Outgo guesses the empty fields from your past entries, and Undo is one tap away.',
+        title: 'Fast to add',
+        short: 'Opens on the add screen: type, pick, save.',
+        points: [
+          'Opens on the add screen: type the amount, pick a category, save.',
+          'Empty fields are guessed from your past entries.',
+          'Undo is one tap away.',
+          'Collect several entries as drafts, preview how they hit this month’s budgets and savings, then save them together.',
+        ],
       },
       {
         icon: 'lock',
-        title: 'Private by design',
-        text: 'The app has no internet permission at all. No sign-up, no ads, no analytics, no bank login. Your records never leave your phone.',
+        title: 'Private and fully yours',
+        short: 'No internet, no account, no ads. One backup file.',
+        points: [
+          'No internet permission needed.',
+          'No fees, no ads, no analytics, no bank login.',
+          'Your whole history, icons included, backs up to a single file you keep wherever you like.',
+          'Open source under the MIT license.',
+        ],
       },
       {
         icon: 'chart',
-        title: '94 charts, all free',
-        text: 'Build your own pages from 45 monthly and 49 yearly charts: cash flow, day calendar, budget forecasts, savings pace. Nothing is locked behind a premium tier.',
-      },
-      {
-        icon: 'target',
-        title: 'Budgets that look ahead',
-        text: 'See what is left, what you can still spend per day, and whether you are ahead of or behind plan. Savings targets and your free balance sit right on Home.',
-      },
-      {
-        icon: 'layers',
-        title: 'Drafts before you commit',
-        text: 'Collect several transactions, preview how they hit this month’s budgets and savings, then save them together.',
-      },
-      {
-        icon: 'file',
-        title: 'One file, fully yours',
-        text: 'Your whole history, icons included, backs up to a single file you keep wherever you like. The app is open source under the MIT license.',
+        title: '94 charts, smart budgets',
+        short: 'Every chart free, and budgets that look ahead.',
+        points: [
+          'Build your own pages from 45 monthly and 49 yearly charts: cash flow, day calendar, budget forecasts, savings pace.',
+          'Budgets show what is left and what you can still spend per day.',
+          'See whether you are ahead of or behind plan.',
+          'Nothing to pay for.',
+        ],
       },
     ],
+    more: 'Show more',
+    less: 'Show less',
     compareTitle: 'Outgo vs. a typical expense app',
     compareCols: ['', 'Outgo', 'Typical app'],
     compareRows: [
@@ -77,6 +91,7 @@ const en = {
       'New beta versions install over the old one and keep your data.',
       'Free, with no in-app purchases.',
     ],
+    appName: 'Outgo: Expense Tracker',
     phoneTitle: 'Reviews',
     phoneSoon: 'Google Play reviews will appear here once Outgo is published.',
     phoneBadge: 'Coming soon to Google Play',
@@ -118,35 +133,40 @@ const vi: Strings = {
     features: [
       {
         icon: 'bolt',
-        title: 'Mở ra là ghi ngay',
-        text: 'Không phải bấm qua màn hình tổng quan. Nhập số tiền, chọn danh mục, lưu. Outgo đoán các ô còn trống từ giao dịch cũ, và hoàn tác chỉ cần một chạm.',
+        title: 'Ghi nhanh',
+        short: 'Mở ra là ghi ngay: nhập, chọn, lưu.',
+        points: [
+          'Mở ra là màn hình ghi: nhập số tiền, chọn danh mục, lưu.',
+          'Các ô còn trống được đoán từ giao dịch cũ.',
+          'Hoàn tác chỉ cần một chạm.',
+          'Gom nhiều khoản thành bản nháp, xem trước ảnh hưởng đến ngân sách và tiết kiệm của tháng, rồi lưu cùng lúc.',
+        ],
       },
       {
         icon: 'lock',
-        title: 'Riêng tư ngay từ đầu',
-        text: 'Ứng dụng không có quyền truy cập internet. Không đăng ký, không quảng cáo, không theo dõi, không đăng nhập ngân hàng. Dữ liệu không bao giờ rời điện thoại.',
+        title: 'Riêng tư, hoàn toàn của bạn',
+        short: 'Không internet, không tài khoản, không quảng cáo.',
+        points: [
+          'Không cần quyền truy cập internet.',
+          'Không trả phí, không quảng cáo, không theo dõi, không đăng nhập ngân hàng.',
+          'Toàn bộ lịch sử, kể cả icon, sao lưu vào một file duy nhất mà bạn tự chọn nơi giữ.',
+          'Mã nguồn mở theo giấy phép MIT.',
+        ],
       },
       {
         icon: 'chart',
-        title: '94 biểu đồ, miễn phí hết',
-        text: 'Tự tạo trang thống kê từ 45 biểu đồ tháng và 49 biểu đồ năm: dòng tiền, lịch theo ngày, dự báo ngân sách, tiến độ tiết kiệm. Không có gì bị khóa sau gói trả phí.',
-      },
-      {
-        icon: 'target',
-        title: 'Ngân sách nhìn trước',
-        text: 'Biết còn lại bao nhiêu, mỗi ngày còn được chi bao nhiêu, và bạn đang nhanh hay chậm hơn kế hoạch. Mục tiêu tiết kiệm và tiền tự do hiện ngay ở Tổng quan.',
-      },
-      {
-        icon: 'layers',
-        title: 'Bản nháp trước khi lưu',
-        text: 'Gom nhiều giao dịch, xem trước ảnh hưởng đến ngân sách và tiết kiệm của tháng, rồi lưu cùng lúc.',
-      },
-      {
-        icon: 'file',
-        title: 'Một file, hoàn toàn của bạn',
-        text: 'Toàn bộ lịch sử, kể cả icon, được sao lưu vào một file duy nhất mà bạn tự chọn nơi giữ. Mã nguồn mở theo giấy phép MIT.',
+        title: '94 biểu đồ, ngân sách thông minh',
+        short: 'Biểu đồ miễn phí hết, ngân sách nhìn trước.',
+        points: [
+          'Tự tạo trang thống kê từ 45 biểu đồ tháng và 49 biểu đồ năm: dòng tiền, lịch theo ngày, dự báo ngân sách, tiến độ tiết kiệm.',
+          'Ngân sách cho biết còn lại bao nhiêu, mỗi ngày còn được chi bao nhiêu.',
+          'Biết bạn đang nhanh hay chậm hơn kế hoạch.',
+          'Không có gì cần trả phí.',
+        ],
       },
     ],
+    more: 'Xem thêm',
+    less: 'Thu gọn',
     compareTitle: 'Outgo so với một app chi tiêu thông thường',
     compareCols: ['', 'Outgo', 'App thông thường'],
     compareRows: [
@@ -167,6 +187,7 @@ const vi: Strings = {
       'Bản beta mới cài đè lên bản cũ và giữ nguyên dữ liệu.',
       'Miễn phí, không có mua hàng trong ứng dụng.',
     ],
+    appName: 'Outgo: Quản lý chi tiêu',
     phoneTitle: 'Đánh giá',
     phoneSoon: 'Đánh giá trên Google Play sẽ hiện ở đây khi Outgo được phát hành.',
     phoneBadge: 'Sắp có trên Google Play',
