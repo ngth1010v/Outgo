@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Outgo</title>
+  <defs>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="148" y1="140" x2="364" y2="432">
+      <stop offset="0" stop-color="#FFD978"/>
+      <stop offset="1" stop-color="#D79A1E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <path fill="#17694C" d="M0 0H512V512H0Z"/>
+
+  <!-- Artwork centered and scaled to fit the adaptive icon safe zone (66/108 circle, r=156) -->
+  <g transform="translate(256 256) scale(.7) translate(-256 -266.5)">
+  <!-- Lid: three ridges, seated on the jar -->
+  <g stroke="#FFC93C" stroke-width="12" stroke-linejoin="round">
+    <path fill="#E3A72B" d="M184 148V106A6 6 0 0 1 190 100H232V148Z"/>
+    <path fill="#D0951F" d="M232 100H280V148H232Z"/>
+    <path fill="#BC8417" d="M280 100H322A6 6 0 0 1 328 106V148H280Z"/>
+  </g>
+
+  <!-- Jar -->
+  <path fill="url(#glass)" fill-opacity=".3" stroke="#FFC93C" stroke-width="14" stroke-linejoin="round"
+    d="M172 148H340A24 24 0 0 1 364 172V408A24 24 0 0 1 340 432H172A24 24 0 0 1 148 408V172A24 24 0 0 1 172 148Z"/>
+
+  <!-- Coin -->
+  <g transform="translate(256 290) scale(.76) translate(-256 -296)">
+    <circle cx="256" cy="296" r="88" fill="#D6A100"/>
+    <path fill="none" stroke="#FFF6B3" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"
+      d="M256 233.5V358.5M286 271A20 20 0 0 0 266 251H246A22.5 22.5 0 0 0 246 296H266A22.5 22.5 0 0 1 266 341H246A20 20 0 0 1 226 321"/>
+  </g>
+
+  <!-- Soft gloss on the glass -->
+  <g fill="none" stroke="#FFF1C2" stroke-linecap="round">
+    <path stroke-opacity=".42" stroke-width="10" d="M175 256V185A10 10 0 0 1 185 175"/>
+    <path stroke-opacity=".42" stroke-width="10" d="M175 282V288"/>
+    <path stroke-opacity=".16" stroke-width="7" d="M338 362V396A10 10 0 0 1 328 406"/>
+    <path stroke-opacity=".3" stroke-width="6" d="M202 129V121A3 3 0 0 1 205 118H210"/>
+  </g>
+  </g>
+</svg>

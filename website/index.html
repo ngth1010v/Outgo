@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Outgo — Expense Tracker</title>
+    <meta name="description" content="Outgo is a small, fast expense tracker for Android that works offline. No account, no ads, no internet access." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script>
+      // Theme and language before the first paint, so the page never flashes the wrong one.
+      (function () {
+        var t = localStorage.getItem('outgo-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        var l = localStorage.getItem('outgo-lang');
+        if (l !== 'en' && l !== 'vi') l = /^vi\b/i.test(navigator.language) ? 'vi' : 'en';
+        document.documentElement.lang = l;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
