@@ -17,7 +17,9 @@ Type the amount, tap a category, save. That's it.
 <img src="docs/analysis-categories.png" width="24%" alt="Analysis screen" />&nbsp;
 <img src="docs/history.png" width="24%" alt="History screen" />
 
-**Google Play: coming soon** &nbsp;·&nbsp; **[⬇ Download the beta APK](https://github.com/ngth1010v/Outgo/releases/latest)** &nbsp;·&nbsp; **[🌐 Website](https://outgo.ngth1010v.workers.dev/)**
+<img src="https://img.shields.io/badge/Google_Play-Coming_soon-414141?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play: coming soon" height="36" />&nbsp;
+<a href="https://github.com/ngth1010v/Outgo/releases/latest"><img src="https://img.shields.io/github/v/release/ngth1010v/Outgo?style=for-the-badge&logo=android&logoColor=white&label=Download%20beta&color=3DDC84" alt="Download the beta APK" height="36" /></a>&nbsp;
+<a href="https://outgo.ngth1010v.workers.dev/"><img src="https://img.shields.io/badge/Website-Visit-0A84FF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" height="36" /></a>
 
 </div>
 
