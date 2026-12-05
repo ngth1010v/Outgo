@@ -17,7 +17,7 @@ Type the amount, tap a category, save. That's it.
 <img src="docs/analysis-categories.png" width="24%" alt="Analysis screen" />&nbsp;
 <img src="docs/history.png" width="24%" alt="History screen" />
 
-**Google Play: coming soon** &nbsp;·&nbsp; **[⬇ Download the beta APK](https://github.com/ngth1010v/Outgo/releases/latest)**
+**Google Play: coming soon** &nbsp;·&nbsp; **[⬇ Download the beta APK](https://github.com/ngth1010v/Outgo/releases/latest)** &nbsp;·&nbsp; **[🌐 Website](https://outgo.ngth1010v.workers.dev/)**
 
 </div>
 
