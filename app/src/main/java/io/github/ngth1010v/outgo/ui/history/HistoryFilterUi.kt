@@ -35,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import io.github.ngth1010v.outgo.ui.theme.isAppInDarkTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -188,14 +190,21 @@ private fun Separator(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Icon + name on one background: the item's color lightened, as behind its icon. */
+/**
+ * Icon + name on one background: the item's color lightened, as behind its icon; darkened in the
+ * dark theme instead, where the text is light.
+ */
 @Composable
 private fun FilterChip(item: FilterItem) {
     val hasIcon = item.iconId != null || item.color != null
+    val dark = isAppInDarkTheme()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(item.color?.let { Color(it).lighten() } ?: MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(50))
+            .background(
+                item.color?.let { if (dark) lerp(Color(it), Color.Black, 0.6f) else Color(it).lighten() } ?: MaterialTheme.colorScheme.surfaceVariant,
+                RoundedCornerShape(50),
+            )
             .padding(start = if (hasIcon) 3.dp else 10.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
     ) {
         if (hasIcon) {

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
+import io.github.ngth1010v.outgo.ui.theme.isAppInDarkTheme
 
 /**
  * Renders an icon by id, whether it's a builtin PNG in assets or a
@@ -135,6 +136,9 @@ fun BuiltinIconImage(assetKey: String, modifier: Modifier = Modifier, size: Dp =
             .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        bitmap?.let { Image(bitmap = it, contentDescription = null, modifier = Modifier.padding(size * 0.16f)) }
+        // The built-in glyphs are a fixed dark slate (#455A64): in the dark theme they take the
+        // light on-surface color instead, or they vanish into the dark circle.
+        val tint = if (isAppInDarkTheme()) ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant) else null
+        bitmap?.let { Image(bitmap = it, contentDescription = null, colorFilter = tint, modifier = Modifier.padding(size * 0.16f)) }
     }
 }
