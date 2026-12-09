@@ -28,7 +28,7 @@ fun MoneyTextField(
     compact: Boolean = false,
 ) {
     val cursor = rememberMoneyInputCursor()
-    val keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done)
+    val keyboard = amountKeyboard()
     if (compact) {
         CompactOutlinedTextField(
             value = cursor.value(text),
@@ -57,3 +57,12 @@ fun MoneyTextField(
         modifier = modifier.then(cursor.modifier { text }),
     )
 }
+
+/**
+ * The keyboard of every amount field: a digit pad with no separator keys while amounts have no
+ * decimals ([Money.decimals] 0), since a "." there would be dropped and 1.5 typed as 15.
+ */
+internal fun amountKeyboard(): KeyboardOptions = KeyboardOptions(
+    keyboardType = if (Money.decimals > 0) KeyboardType.Decimal else KeyboardType.NumberPassword,
+    imeAction = ImeAction.Done,
+)
