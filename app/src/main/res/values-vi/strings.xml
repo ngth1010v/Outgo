@@ -825,13 +825,13 @@
     <string name="guide_exempt_title">Làm sao để một khoản chi không tính vào ngân sách?</string>
     <string name="guide_exempt_text">1. Bấm icon dấu + ở thanh dưới cùng.\n2. Nhập khoản chi.\n3. Bật Không tính vào ngân sách. Công tắc hiện khi danh mục đó hoặc danh mục cha có ngân sách.\n4. Bấm Lưu. Khoản chi vẫn có trong các biểu đồ danh mục ở Phân tích.</string>
     <string name="guide_accounts_title">Làm sao để thêm tài khoản và tài khoản con?</string>
-    <string name="guide_account_add_text">1. Bấm icon Tài khoản (chiếc ví) ở thanh dưới cùng.\n2. Bấm Thêm tài khoản.\n3. Nhập tên.\n4. Bấm Lưu.\nMuốn sửa tài khoản, chạm vào dòng đó.</string>
+    <string name="guide_account_add_text">1. Bấm icon Tài khoản (chiếc ví) ở thanh dưới cùng.\n2. Bấm Thêm tài khoản.\n3. Nhập tên.\n4. Bấm Chọn icon rồi chọn một icon.\n5. Bấm Lưu.\nMuốn sửa tài khoản, chạm vào dòng đó.</string>
     <string name="guide_account_sub_text">Để thêm tài khoản con:\n1. Ở màn Tài khoản, chạm mũi tên của tài khoản.\n2. Bấm Thêm tài khoản con.\n3. Nhập tên.\n4. Bấm Lưu.\nGiao dịch luôn gắn với tài khoản con, và số dư tài khoản cha là tổng các tài khoản con.</string>
     <string name="guide_privacy_title">Làm sao để ẩn số dư của một tài khoản?</string>
     <string name="guide_privacy_1_text">1. Bấm icon Tài khoản (chiếc ví) ở thanh dưới cùng.\n2. Chạm vào tài khoản muốn ẩn số dư.</string>
     <string name="guide_privacy_2_text">3. Kéo xuống Quyền riêng tư, bật Ẩn số dư.\n4. Bấm Lưu. Số dư hiện là •••••• và không tính vào các tổng ở Tổng quan và biểu đồ tài khoản ở Phân tích.\nNếu chỉ muốn ẩn một số ở Tổng quan, bấm biểu tượng mắt cạnh số đó.</string>
     <string name="guide_categories_title">Làm sao để thêm hoặc sửa danh mục?</string>
-    <string name="guide_category_add_text">1. Bấm icon Danh mục (bốn ô vuông) ở thanh dưới cùng. Chọn Chi hoặc Thu ở phía trên.\n2. Kéo xuống cuối rồi bấm Thêm danh mục.\n3. Nhập tên.\n4. Bấm Lưu.\nMuốn sửa danh mục, chạm vào dòng đó.</string>
+    <string name="guide_category_add_text">1. Bấm icon Danh mục (bốn ô vuông) ở thanh dưới cùng. Chọn Chi hoặc Thu ở phía trên.\n2. Kéo xuống cuối rồi bấm Thêm danh mục.\n3. Nhập tên.\n4. Bấm Chọn icon rồi chọn một icon.\n5. Bấm Lưu.\nMuốn sửa danh mục, chạm vào dòng đó.</string>
     <string name="guide_category_sub_text">Để thêm danh mục con:\n1. Ở màn Danh mục, chạm mũi tên của danh mục.\n2. Bấm Thêm danh mục con.\n3. Nhập tên.\n4. Bấm Lưu.</string>
     <string name="guide_reorder_title">Làm sao để sắp xếp lại tài khoản hoặc danh mục?</string>
     <string name="guide_reorder_text">1. Bấm icon Tài khoản hoặc Danh mục ở thanh dưới cùng.\n2. Ấn giữ một dòng.\n3. Kéo đến vị trí mới rồi thả.\nKéo danh mục con sang danh mục khác để chuyển nó cùng các giao dịch của nó.</string>

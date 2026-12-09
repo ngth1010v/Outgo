@@ -844,13 +844,13 @@
     <string name="guide_exempt_title">How do I keep an expense out of my budgets?</string>
     <string name="guide_exempt_text">1. Tap the + icon in the bottom bar.\n2. Fill in the expense.\n3. Turn on Don\'t count toward budgets. It appears when the category, or its parent category, has a budget.\n4. Tap Save. The expense still shows in Analysis\' category charts.</string>
     <string name="guide_accounts_title">How do I add accounts and subaccounts?</string>
-    <string name="guide_account_add_text">1. Tap the Accounts icon (the wallet) in the bottom bar.\n2. Tap Add account.\n3. Enter a name.\n4. Tap Save.\nTo edit an account, tap its row.</string>
+    <string name="guide_account_add_text">1. Tap the Accounts icon (the wallet) in the bottom bar.\n2. Tap Add account.\n3. Enter a name.\n4. Tap Select icon and pick one.\n5. Tap Save.\nTo edit an account, tap its row.</string>
     <string name="guide_account_sub_text">To add a subaccount:\n1. On Accounts, tap the account\'s arrow.\n2. Tap Add subaccount.\n3. Enter a name.\n4. Tap Save.\nTransactions always use a subaccount, and an account\'s balance is the total of its subaccounts.</string>
     <string name="guide_privacy_title">How do I hide an account\'s balance?</string>
     <string name="guide_privacy_1_text">1. Tap the Accounts icon (the wallet) in the bottom bar.\n2. Tap the account whose balance you want to hide.</string>
     <string name="guide_privacy_2_text">3. Scroll to Privacy and turn on Hide balance.\n4. Tap Save. The balance shows as •••••• and is left out of Home\'s totals and Analysis\' account charts.\nTo hide only a figure on Home, tap the eye next to it.</string>
     <string name="guide_categories_title">How do I add or edit categories?</string>
-    <string name="guide_category_add_text">1. Tap the Categories icon (the four squares) in the bottom bar. Pick Expense or Income at the top.\n2. Scroll to the end and tap Add category.\n3. Enter a name.\n4. Tap Save.\nTo edit a category, tap its row.</string>
+    <string name="guide_category_add_text">1. Tap the Categories icon (the four squares) in the bottom bar. Pick Expense or Income at the top.\n2. Scroll to the end and tap Add category.\n3. Enter a name.\n4. Tap Select icon and pick one.\n5. Tap Save.\nTo edit a category, tap its row.</string>
     <string name="guide_category_sub_text">To add a subcategory:\n1. On Categories, tap the category\'s arrow.\n2. Tap Add subcategory.\n3. Enter a name.\n4. Tap Save.</string>
     <string name="guide_reorder_title">How do I reorder accounts or categories?</string>
     <string name="guide_reorder_text">1. Tap the Accounts or Categories icon in the bottom bar.\n2. Press and hold a row.\n3. Drag it to its new place, then let go.\nDrag a subcategory into another category to move it there, along with its transactions.</string>

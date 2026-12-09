@@ -88,11 +88,35 @@ def name_field(d, label, text, n, g):
     g.frame(1300, [("box", n, (42, b[1] - 50, 1038, b[3] + 50))])
 
 
+def pick_icon(d, g, n, group, row=0, col=0):
+    """Select icon, then the icon at (row, col) of a group in the sheet: both taps marked n."""
+    g.tap(n, "Select icon", after=2.0)
+    # Drag the grid up once: the sheet opens fully, so the group's rows fit on screen.
+    sh("input swipe 540 2150 540 1750 600")
+    wait(1.5)
+    chips_y = d.find("Choose an icon")[3] + 200  # the group chips, under "Import from device"
+    t = d.L(group)
+    for _ in range(6):
+        chip = [b for tx, _, b in d.dump() if tx == t and b[1] < chips_y < b[3]]
+        if chip:
+            break
+        sh(f"input swipe 900 {chips_y} 300 {chips_y} 400")
+        wait(1)
+    d.tap(center(chip[0]), 1.5)  # scrolls the grid to the group
+    h = [b for tx, _, b in d.dump() if tx == t and b[1] > chips_y + 60][0]
+    xy = (125 + 166 * col, h[3] + 80 + 138 * row)
+    assert xy[1] < 2200, f"{group} row {row} is off screen"
+    g.tap(n, xy, after=1.5)
+
+
 def from_home(d):
     """Sample data, on Home."""
     seed(d)
     hide_keyboard(d)
     d.tab("home")
+    d.tab("home")  # the first tap after launch is sometimes lost
+    if not d.has("Free balance"):  # the first tap after launch is sometimes lost
+        d.tab("home")
 
 
 # ---------- welcome tour ----------
@@ -236,6 +260,7 @@ def accounts(d):
     seed(d)
     hide_keyboard(d)
     d.tab("accounts")
+    d.tab("accounts")  # the first tap after launch is sometimes lost
     d.tap(arrow(d, "Bank"))
     marks = [("box", 0, findp(d, "Add subaccount", "Thêm tài khoản con")), ("box", 0, findp(d, "Add account", "Thêm tài khoản"))]
     g.frame(0, marks)
@@ -251,7 +276,8 @@ def account_add(d):
     g.frame()
     g.tap(2, center(findp(d, "Add account", "Thêm tài khoản")), after=1.5)
     name_field(d, "Account name", "Momo", 3, g)
-    g.tap(4, "Save", after=1.5)
+    pick_icon(d, g, 4, "Money & income", 1, 0)
+    g.tap(5, "Save", after=1.5)
     g.frame()
     g.save()
 
@@ -308,6 +334,10 @@ def savings(d):
     d.scroll(1800, 700)
     g.frame(300)
     g.tap(4, switch(d, "Savings target"))
+    for _ in range(3):  # the field opens under the switch, maybe off screen
+        if any(d.L("Monthly savings target") in t for t, _, _ in d.dump()):
+            break
+        d.scroll(1600, 1100)
     b = d.find("Monthly savings target", exact=False)
     d.tap(center(b), 1.0)
     d.type(T(d, "100", "3000000"))
@@ -326,6 +356,7 @@ def savings_3(d):
     seed(d)
     hide_keyboard(d)
     d.tab("accounts")
+    d.tab("accounts")  # the first tap after launch is sometimes lost
     g.frame()
     g.tab(7, "home")
     d.scroll(1900, 900)
@@ -366,7 +397,8 @@ def category_add(d):
     wait(1)
     g.tap(2, center(findp(d, "Add category", "Thêm danh mục")), after=1.5)
     name_field(d, "Category name", "Gym", 3, g)
-    g.tap(4, "Save", after=1.5)
+    pick_icon(d, g, 4, "Fun & sports", 0, 0)
+    g.tap(5, "Save", after=1.5)
     g.frame()
     g.save()
 
@@ -459,6 +491,7 @@ def home(d):
     seed(d)
     hide_keyboard(d)
     d.tab("home")
+    d.tab("home")  # the first tap after launch is sometimes lost
     g.frame(0)
     g.save(0)
 
@@ -469,6 +502,7 @@ def analysis(d):
     seed(d)
     hide_keyboard(d)
     d.tab("analysis", 3)
+    d.tab("analysis", 3)  # the first tap after launch is sometimes lost
     g.frame(0)
     g.save(0)
 
@@ -504,8 +538,7 @@ def filter_guide(d):
     g.frame()
     g.tab(1, "history")
     g.frame()
-    b = d.find("History")
-    g.tap(2, (1000, 330), after=1.5)
+    g.tap(2, center(d.find("Filter")), after=1.5)
     g.frame(1100)
     g.save(1500)
 

@@ -130,8 +130,8 @@ class Device:
     def type_word(self, s):
         """Type a word into the focused field. Gboard's Vietnamese Telex turns "logo" into "lôg"
         and "Visa" into "Vía"; typing the mark's key twice undoes the mark, so retry that way."""
-        escaped = re.sub(r"([aeo])([^aeo]*)", r"", s)
-        escaped = re.sub(r"([sfrxj])", r"", escaped)
+        escaped = re.sub(r"([aeo])([^aeo]*)\1", r"\1\2\1\1", s)
+        escaped = re.sub(r"([sfrxj])", r"\1\1", escaped)
         for attempt in (s, escaped):
             self.type(attempt)
             if any(tx == s for tx, _, _ in self.dump()):
