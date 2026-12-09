@@ -219,6 +219,7 @@ private fun CategoryList(
         parents = state.parents,
         childrenByParent = state.childrenByParent,
         id = { it.id },
+        name = { it.name },
         listState = listState,
         expanded = expanded,
         onToggle = onToggle,
@@ -388,7 +389,11 @@ private fun EditCategoryScreen(
     val changed = changedForms()
     // Like the trade form, fields are marked only once a save was tapped with something missing.
     var showErrors by remember { mutableStateOf(false) }
-    val valid = name.isNotBlank() && (effectiveType != CategoryKind.EXPENSE || form.complete) && changed.values.all { it.complete }
+    // Set by a Save that found the name already used beside it; typing clears it.
+    var nameTaken by remember { mutableStateOf(false) }
+    var checkingName by remember { mutableStateOf(false) }
+    val valid = name.isNotBlank() && iconId != null &&
+        (effectiveType != CategoryKind.EXPENSE || form.complete) && changed.values.all { it.complete }
     val save: () -> Unit = if (existing != null) {
             {
                 viewModel.update(existing, name.trim(), iconId, color, description.trim().ifEmpty { null })
@@ -400,9 +405,9 @@ private fun EditCategoryScreen(
             {
                 val setting = form.toSetting().takeIf { form.enabled && effectiveType == CategoryKind.EXPENSE }
                 if (target is EditTarget.NewChild) {
-                    viewModel.createChild(target.parentId, name, iconId, color, setting, month, description.trim().ifEmpty { null }, exempt)
+                    viewModel.createChild(target.parentId, name.trim(), iconId, color, setting, month, description.trim().ifEmpty { null }, exempt)
                 } else {
-                    viewModel.createParent(name, iconId, color, setting, month, description.trim().ifEmpty { null })
+                    viewModel.createParent(name.trim(), iconId, color, setting, month, description.trim().ifEmpty { null })
                 }
                 onDismiss()
             }
@@ -411,19 +416,40 @@ private fun EditCategoryScreen(
         title = title,
         onCancel = onDismiss,
         dirty = fields != initialFields || changed.isNotEmpty(),
-        onSave = { if (valid) save() else showErrors = true },
+        onSave = {
+            when {
+                !valid -> showErrors = true
+                // A name already used beside it (a parent among its type's parents, a sub among
+                // its parent's subs) would be two rows no one can tell apart.
+                !checkingName -> scope.launch {
+                    checkingName = true
+                    val parentId = existing?.parentId ?: (target as? EditTarget.NewChild)?.parentId
+                    nameTaken = viewModel.nameTaken(existing?.type, parentId, name, existing?.id)
+                    if (nameTaken) checkingName = false else save()
+                }
+            }
+        },
         saveEnabled = true,
         onDelete = if (existing != null) { { showDeleteConfirm = true } } else null,
     ) {
         SectionHeader(stringResource(R.string.category_section_general), stringResource(R.string.category_general_info))
-        IconColorField(iconId, color, onColorChange = { color = it }, onPickIcon = { showIconPicker = true })
+        IconColorField(iconId, color, onColorChange = { color = it }, onPickIcon = { showIconPicker = true }, iconError = showErrors && iconId == null)
         Spacer(Modifier.height(12.dp))
+        val nameError = when {
+            showErrors && name.isBlank() -> stringResource(R.string.category_error_name)
+            nameTaken -> stringResource(R.string.category_error_name_taken)
+            else -> null
+        }
         OutlinedTextField(
             value = name,
-            onValueChange = { name = it },
+            onValueChange = {
+                name = it
+                nameTaken = false
+            },
             label = { Text(stringResource(R.string.category_name_hint)) },
             singleLine = true,
-            isError = showErrors && name.isBlank(),
+            isError = nameError != null,
+            supportingText = nameError?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
@@ -487,6 +513,11 @@ private fun EditCategoryScreen(
                         label = stringResource(R.string.category_budget_limit),
                         enabled = !form.sumChildren,
                         isError = showErrors && !form.sumChildren && Money.parseInput(form.limitText) <= 0,
+                        supportingText = if (showErrors && !form.sumChildren && Money.parseInput(form.limitText) <= 0) {
+                            { Text(stringResource(R.string.category_error_limit)) }
+                        } else {
+                            null
+                        },
                         modifier = Modifier.fillMaxWidth().focusRequester(limitFocus),
                     )
                     if (focusLimit && !form.sumChildren) {

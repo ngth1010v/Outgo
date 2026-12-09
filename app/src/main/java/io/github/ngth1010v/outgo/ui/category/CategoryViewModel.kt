@@ -67,6 +67,10 @@ class CategoryViewModel(
         type.value = newType
     }
 
+    /** See [CategoryRepository.nameTaken]; [type] null: the type shown. After any queued save. */
+    suspend fun nameTaken(type: Int?, parentId: Long?, name: String, exceptId: Long?): Boolean =
+        writes.withLock { categoryRepository.nameTaken(type ?: this.type.value, parentId, name, exceptId) }
+
     suspend fun childCount(parentId: Long): Int = categoryRepository.childCount(parentId)
     suspend fun hasTrades(categoryId: Long): Boolean = categoryRepository.hasTrades(categoryId)
 

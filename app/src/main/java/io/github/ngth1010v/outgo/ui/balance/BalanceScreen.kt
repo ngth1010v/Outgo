@@ -128,6 +128,7 @@ fun BalanceScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
             parents = parents,
             childrenByParent = childrenByParent,
             id = { it.account.id },
+            name = { it.account.name },
             listState = listState,
             expanded = expanded,
             onToggle = { id -> expanded = if (id in expanded) expanded - id else expanded + id },
@@ -377,8 +378,11 @@ private fun EditAccountScreen(
     val savingsShown = accountType == AccountType.SAVINGS && form.enabled
     // Like the trade form, fields are marked only once a save was tapped with something missing.
     var showErrors by remember { mutableStateOf(false) }
+    // Set by a Save that found the name already used beside it; typing clears it.
+    var nameTaken by remember { mutableStateOf(false) }
+    var checkingName by remember { mutableStateOf(false) }
     // A savings target that is on needs an amount, in every month changed.
-    val valid = name.isNotBlank() && (!savingsShown || form.complete) && changed.values.all { it.complete }
+    val valid = name.isNotBlank() && iconId != null && (!savingsShown || form.complete) && changed.values.all { it.complete }
     val save: () -> Unit = if (account != null) {
             {
                 viewModel.update(
@@ -406,12 +410,23 @@ private fun EditAccountScreen(
         },
         onCancel = onDismiss,
         dirty = fields != initialFields || changed.isNotEmpty(),
-        onSave = { if (valid) save() else showErrors = true },
+        onSave = {
+            when {
+                !valid -> showErrors = true
+                // A name already used beside it (a parent among the parents, a subaccount among its
+                // parent's) would be two rows no one can tell apart.
+                !checkingName -> scope.launch {
+                    checkingName = true
+                    nameTaken = viewModel.nameTaken(account?.parentId ?: parent?.id, name, account?.id)
+                    if (nameTaken) checkingName = false else save()
+                }
+            }
+        },
         saveEnabled = true,
         onDelete = if (account != null) { { showDeleteConfirm = true } } else null,
     ) {
         SectionHeader(stringResource(R.string.category_section_general), stringResource(R.string.balance_general_info))
-        IconColorField(iconId, color, onColorChange = { color = it }, onPickIcon = { showIconPicker = true })
+        IconColorField(iconId, color, onColorChange = { color = it }, onPickIcon = { showIconPicker = true }, iconError = showErrors && iconId == null)
         Spacer(Modifier.height(12.dp))
 
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -439,12 +454,21 @@ private fun EditAccountScreen(
         }
         Spacer(Modifier.height(12.dp))
 
+        val nameError = when {
+            showErrors && name.isBlank() -> stringResource(R.string.balance_error_name)
+            nameTaken -> stringResource(R.string.balance_error_name_taken)
+            else -> null
+        }
         OutlinedTextField(
             value = name,
-            onValueChange = { name = it },
+            onValueChange = {
+                name = it
+                nameTaken = false
+            },
             label = { Text(stringResource(R.string.balance_name_hint)) },
             singleLine = true,
-            isError = showErrors && name.isBlank(),
+            isError = nameError != null,
+            supportingText = nameError?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
@@ -518,6 +542,7 @@ private fun EditAccountScreen(
                 label = stringResource(R.string.balance_target_hint),
                 enabled = !form.sumChildren,
                 isError = showErrors && !form.complete,
+                supportingText = if (showErrors && !form.complete) { { Text(stringResource(R.string.balance_error_target)) } } else null,
                 modifier = Modifier.fillMaxWidth().focusRequester(targetFocus),
             )
             if (focusTarget && !form.sumChildren) {

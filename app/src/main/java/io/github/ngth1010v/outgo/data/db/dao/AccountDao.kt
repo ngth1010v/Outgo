@@ -121,6 +121,10 @@ interface AccountDao {
     @Query("UPDATE account SET account_type = :type WHERE id IN (:ids) OR parent_id IN (:ids)")
     suspend fun setTypeWithChildren(ids: List<Long>, type: Int)
 
+    /** The active accounts under [parentId] (null: the parents). */
+    @Query("SELECT * FROM account WHERE parent_id IS :parentId AND archived = 0")
+    suspend fun siblings(parentId: Long?): List<AccountEntity>
+
     @Query("SELECT id FROM account WHERE parent_id = :parentId")
     suspend fun childIds(parentId: Long): List<Long>
 }

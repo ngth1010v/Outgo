@@ -21,3 +21,6 @@ data class CategoryPicker(
 ) {
     val allIconIds: List<Long> get() = (recent + top).mapNotNull { it.iconId }
 }
+
+/** Two category or account names that read the same to the user: case and surrounding spaces aside. */
+fun sameName(a: String, b: String): Boolean = a.trim().equals(b.trim(), ignoreCase = true)

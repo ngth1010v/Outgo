@@ -1,5 +1,6 @@
 package io.github.ngth1010v.outgo.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -70,15 +72,22 @@ fun ColorField(
     if (open) ColorPickerSheet(color, { onColorChange(it); open = false }, { open = false }, defaultLabel)
 }
 
-/** The icon preview (in its color), then "Select color" and "Select icon" buttons. */
+/** The icon preview (in its color), then "Select color" and "Select icon" buttons; [iconError]: an icon must still be picked. */
 @Composable
-fun IconColorField(iconId: Long?, color: Int, onColorChange: (Int) -> Unit, onPickIcon: () -> Unit) {
+fun IconColorField(iconId: Long?, color: Int, onColorChange: (Int) -> Unit, onPickIcon: () -> Unit, iconError: Boolean = false) {
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         IconView(iconId = iconId, size = 48.dp, color = color, modifier = Modifier.padding(end = 4.dp))
         OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.common_choose_color), maxLines = 1) }
-        OutlinedButton(onClick = onPickIcon) { Text(stringResource(R.string.common_choose_icon), maxLines = 1) }
+        // Marked like a text field in error while the icon is still missing.
+        OutlinedButton(
+            onClick = onPickIcon,
+            border = if (iconError) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else ButtonDefaults.outlinedButtonBorder(),
+        ) {
+            Text(stringResource(R.string.common_choose_icon), maxLines = 1, color = if (iconError) MaterialTheme.colorScheme.error else Color.Unspecified)
+        }
     }
+    if (iconError) FieldError(stringResource(R.string.common_error_icon))
     if (open) ColorPickerSheet(color, { if (it != null) onColorChange(it); open = false }, { open = false })
 }
 

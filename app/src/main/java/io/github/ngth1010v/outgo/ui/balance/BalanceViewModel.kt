@@ -23,6 +23,10 @@ class BalanceViewModel(private val accountRepository: AccountRepository) : ViewM
     suspend fun hasTrades(accountId: Long): Boolean = accountRepository.hasTrades(accountId)
     suspend fun childCount(parentId: Long): Int = accountRepository.childCount(parentId)
 
+    /** See [AccountRepository.nameTaken]; after any queued save. */
+    suspend fun nameTaken(parentId: Long?, name: String, exceptId: Long?): Boolean =
+        writes.withLock { accountRepository.nameTaken(parentId, name, exceptId) }
+
     fun create(
         name: String, iconId: Long?, color: Int, balance: Long, accountType: Int, savings: SavingsSetting?, monthKey: Int, description: String?, parentId: Long?,
         parentSavingExempt: Boolean, privacy: AccountPrivacy, openingAt: Long,

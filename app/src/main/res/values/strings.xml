@@ -867,4 +867,14 @@
     <string name="guide_backup_title">How do I back up my data or move to a new phone?</string>
     <string name="guide_backup_1_text">On the phone with your data:\n1. Tap the Settings icon (the gear) in the bottom bar.\n2. Under Data, tap Export backup and keep the .sqlite file somewhere safe.</string>
     <string name="guide_backup_2_text">Copy the file to the new phone. On that phone:\n1. Tap the Settings icon (the gear) in the bottom bar.\n2. Under Data, tap Restore from backup and pick that file.\nRestoring replaces the data on that phone.</string>
+    <!-- Editors: why Save did nothing -->
+    <string name="category_error_name">Enter a category name</string>
+    <string name="category_error_name_taken">Another category here already has this name</string>
+    <string name="category_error_limit">Enter a monthly limit</string>
+    <string name="balance_error_name">Enter an account name</string>
+    <string name="balance_error_name_taken">Another account here already has this name</string>
+    <string name="balance_error_target">Enter a monthly target</string>
+    <string name="common_error_icon">Choose an icon</string>
+    <!-- A drag that would put two rows of the same name in one group -->
+    <string name="tree_move_name_taken">%1$s already has one called %2$s</string>
 </resources>

@@ -9,6 +9,7 @@ import io.github.ngth1010v.outgo.data.db.entity.SettingEntity
 import io.github.ngth1010v.outgo.data.db.entity.SettingKeys
 import io.github.ngth1010v.outgo.domain.CategoryPicker
 import io.github.ngth1010v.outgo.domain.TradeDraft
+import io.github.ngth1010v.outgo.domain.sameName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -181,6 +182,14 @@ class CategoryRepository(
                 ids.forEachIndexed { index, id -> categoryDao.setPosition(id, parentId, index) }
             }
         }
+    }
+
+    /**
+     * Whether an active category beside it, other than [exceptId], is already called [name] (see
+     * [sameName]): a parent among the parents of [type], a subcategory among [parentId]'s.
+     */
+    suspend fun nameTaken(type: Int, parentId: Long?, name: String, exceptId: Long? = null): Boolean = withContext(Dispatchers.IO) {
+        categoryDao.siblings(type, parentId).any { it.id != exceptId && sameName(it.name, name) }
     }
 
     suspend fun childCount(parentId: Long): Int = withContext(Dispatchers.IO) { categoryDao.countChildren(parentId) }

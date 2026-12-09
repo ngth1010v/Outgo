@@ -1,5 +1,6 @@
 package io.github.ngth1010v.outgo.ui.component
 
+import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
@@ -26,11 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.domain.sameName
 import io.github.ngth1010v.outgo.ui.theme.CardColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -75,6 +78,8 @@ fun <T> TreeList(
     parents: List<T>,
     childrenByParent: Map<Long, List<T>>,
     id: (T) -> Long,
+    /** A row's name: a child can't be dropped into a parent that already has one of the same name (see [sameName]). */
+    name: (T) -> String,
     listState: LazyListState,
     expanded: Set<Long>,
     onToggle: (Long) -> Unit,
@@ -93,6 +98,7 @@ fun <T> TreeList(
     var shownParents by remember(parents) { mutableStateOf(parents) }
     var children by remember(childrenByParent) { mutableStateOf(childrenByParent) }
     val reorder = rememberReorderState(listState)
+    val context = LocalContext.current
     val dragged = reorder.draggingKey
     val draggingParent = dragged != null && shownParents.any { id(it) == dragged }
     // Parents folding open or shut, by how open each is (0 to 1): their rows are one panel, clipped
@@ -181,6 +187,15 @@ fun <T> TreeList(
             } else {
                 val from = childrenByParent.entries.firstOrNull { e -> e.value.any { id(it) == key } }?.key
                 val to = children.entries.firstOrNull { e -> e.value.any { id(it) == key } }?.key
+                val moved = children[to].orEmpty().firstOrNull { id(it) == key }
+                val clash = from != to && moved != null && children[to].orEmpty().any { id(it) != key && sameName(name(it), name(moved)) }
+                if (clash) {
+                    // Put back where it was: two rows of one name in a group can't be told apart.
+                    children = childrenByParent
+                    val parentName = shownParents.firstOrNull { id(it) == to }?.let(name).orEmpty()
+                    Toast.makeText(context, context.getString(R.string.tree_move_name_taken, parentName, name(moved!!)), Toast.LENGTH_SHORT).show()
+                    return@update
+                }
                 onReorder(listOfNotNull(from, to).distinct().associate { p -> p to children[p].orEmpty().map(id) })
             }
         },

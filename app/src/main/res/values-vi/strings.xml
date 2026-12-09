@@ -848,4 +848,14 @@
     <string name="guide_backup_title">Làm sao để sao lưu hoặc chuyển dữ liệu sang máy mới?</string>
     <string name="guide_backup_1_text">Trên máy đang có dữ liệu:\n1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Ở mục Dữ liệu, bấm Xuất backup và cất file .sqlite ở nơi an toàn.</string>
     <string name="guide_backup_2_text">Chép file sang máy mới. Trên máy đó:\n1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Ở mục Dữ liệu, bấm Khôi phục từ backup và chọn file đó.\nKhôi phục sẽ thay thế dữ liệu đang có trên máy đó.</string>
+    <!-- Editors: why Save did nothing -->
+    <string name="category_error_name">Nhập tên danh mục</string>
+    <string name="category_error_name_taken">Đã có danh mục khác cùng tên ở đây</string>
+    <string name="category_error_limit">Nhập hạn mức mỗi tháng</string>
+    <string name="balance_error_name">Nhập tên tài khoản</string>
+    <string name="balance_error_name_taken">Đã có tài khoản khác cùng tên ở đây</string>
+    <string name="balance_error_target">Nhập mục tiêu mỗi tháng</string>
+    <string name="common_error_icon">Chọn một icon</string>
+    <!-- A drag that would put two rows of the same name in one group -->
+    <string name="tree_move_name_taken">%1$s đã có mục tên %2$s</string>
 </resources>

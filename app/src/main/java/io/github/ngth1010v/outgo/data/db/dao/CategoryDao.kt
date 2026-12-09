@@ -57,6 +57,10 @@ interface CategoryDao {
     @Query("SELECT * FROM category WHERE type = :type AND parent_id IS NOT NULL AND archived = 0 ORDER BY sort_order, id")
     suspend fun allChildrenOnce(type: Int): List<CategoryEntity>
 
+    /** The active categories of [type] under [parentId] (null: the parents). */
+    @Query("SELECT * FROM category WHERE parent_id IS :parentId AND type = :type AND archived = 0")
+    suspend fun siblings(type: Int, parentId: Long?): List<CategoryEntity>
+
     @Query("SELECT COUNT(*) FROM category WHERE parent_id = :parentId")
     suspend fun countChildren(parentId: Long): Int
 

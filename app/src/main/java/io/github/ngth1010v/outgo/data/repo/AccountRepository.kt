@@ -8,6 +8,7 @@ import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.data.db.entity.SavingsMonthEntity
 import io.github.ngth1010v.outgo.domain.AccountPrivacy
 import io.github.ngth1010v.outgo.domain.AccountType
+import io.github.ngth1010v.outgo.domain.sameName
 import io.github.ngth1010v.outgo.util.MonthKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -187,6 +188,11 @@ class AccountRepository(
     }
 
     suspend fun hasTrades(accountId: Long): Boolean = withContext(Dispatchers.IO) { accountDao.countTrades(accountId) > 0 }
+    /** Whether an active account under [parentId] (null: the parents), other than [exceptId], is already called [name] (see [sameName]). */
+    suspend fun nameTaken(parentId: Long?, name: String, exceptId: Long? = null): Boolean = withContext(Dispatchers.IO) {
+        accountDao.siblings(parentId).any { it.id != exceptId && sameName(it.name, name) }
+    }
+
     suspend fun childCount(parentId: Long): Int = withContext(Dispatchers.IO) { accountDao.childIds(parentId).size }
 
     /**
