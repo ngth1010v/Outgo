@@ -59,10 +59,10 @@ const en = {
       },
       {
         icon: 'chart',
-        title: '94 charts, smart budgets',
+        title: '100 charts, smart budgets',
         short: 'Every chart free, and budgets that look ahead.',
         points: [
-          'Build your own pages from 45 monthly and 49 yearly charts: cash flow, day calendar, budget forecasts, savings pace.',
+          'Build your own pages from 48 monthly and 52 yearly charts: cash flow, day calendar, budget forecasts, savings pace.',
           'Budgets show what is left and what you can still spend per day.',
           'See whether you are ahead of or behind plan.',
           'Nothing to pay for.',
@@ -77,7 +77,7 @@ const en = {
       ['Sign-up', 'Not needed', 'Account usually required'],
       ['Ads & tracking', 'None', 'Common in free tiers'],
       ['Internet access', 'Not requested', 'Needed for sync and login'],
-      ['Advanced charts', 'All 94 included', 'Often a subscription'],
+      ['Advanced charts', 'All 100 included', 'Often a subscription'],
       ['Your data', 'One backup file you own', 'Stored on their servers'],
       ['Source code', 'Open (MIT)', 'Closed'],
     ],
@@ -155,10 +155,10 @@ const vi: Strings = {
       },
       {
         icon: 'chart',
-        title: '94 biểu đồ, ngân sách thông minh',
+        title: '100 biểu đồ, ngân sách thông minh',
         short: 'Biểu đồ miễn phí hết, ngân sách nhìn trước.',
         points: [
-          'Tự tạo trang thống kê từ 45 biểu đồ tháng và 49 biểu đồ năm: dòng tiền, lịch theo ngày, dự báo ngân sách, tiến độ tiết kiệm.',
+          'Tự tạo trang thống kê từ 48 biểu đồ tháng và 52 biểu đồ năm: dòng tiền, lịch theo ngày, dự báo ngân sách, tiến độ tiết kiệm.',
           'Ngân sách cho biết còn lại bao nhiêu, mỗi ngày còn được chi bao nhiêu.',
           'Biết bạn đang nhanh hay chậm hơn kế hoạch.',
           'Không có gì cần trả phí.',
@@ -173,7 +173,7 @@ const vi: Strings = {
       ['Đăng ký', 'Không cần', 'Thường bắt buộc có tài khoản'],
       ['Quảng cáo & theo dõi', 'Không có', 'Phổ biến ở bản miễn phí'],
       ['Truy cập internet', 'Không yêu cầu', 'Cần để đồng bộ, đăng nhập'],
-      ['Biểu đồ nâng cao', 'Đủ cả 94', 'Thường phải trả phí'],
+      ['Biểu đồ nâng cao', 'Đủ cả 100', 'Thường phải trả phí'],
       ['Dữ liệu của bạn', 'Một file sao lưu bạn giữ', 'Lưu trên máy chủ của họ'],
       ['Mã nguồn', 'Mở (MIT)', 'Đóng'],
     ],

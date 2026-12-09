@@ -27,7 +27,7 @@ Type the amount, tap a category, save. That's it.
 
 - **Built for logging fast.** The app opens on the add screen, so a purchase takes a few taps.
 - **Private.** No account, no network, no ads. Your data stays on your phone.
-- **94 charts, your layout.** Build your own month and year dashboards from accounts, categories, transactions, savings and budget charts.
+- **100 charts, your layout.** Build your own month and year dashboards from accounts, categories, transactions, savings, budgets and an overview of income and expense.
 - **One file holds everything.** Back up and restore with a single `.sqlite` file.
 - **Light.** About 12 MB, starts quickly, and stays smooth on older phones.
 - **Your colors, light or dark.** Pick a theme color or mix your own, and switch dark mode on or off.
@@ -107,7 +107,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
   <img src="docs/analysis-categories.png" width="240" alt="Category charts" />
 </p>
 
-**94 charts to build your own dashboard**: 45 for a month and 49 for a year. Pick the ones you care about and lay them out your way.
+**100 charts to build your own dashboard**: 48 for a month and 52 for a year. Pick the ones you care about and lay them out your way.
 
 - **One page per month and one per year.** Swipe between them, or jump with the pickers in the top bar. Swipe right off December to reach that year's page.
 - **Your own layout:** a page is a list of chart cards you arrange. Long-press a card to drag it. Drag it to the right edge to remove it (with **Undo**). **Add chart** at the bottom offers every chart, grouped and with icons. Press and hold one to read what it shows. The layout is saved in the database, so it travels with backups.
@@ -121,7 +121,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 | **Transactions** | A day calendar shaded by spending, a weekday × time-of-day grid, transaction sizes, the largest transactions, how often you spend, transfers between accounts, and a **cash flow** chart from where money came in, through your accounts, to where it went. |
 | **Savings** | Pace against your targets, a month burn-up, the streak of targets hit, savings rate, and what moved one account's balance. |
 | **Budgets** | A month-end forecast for each budget, burn-down, the last months' use of each limit, how a limit came about, spending inside and outside budgets, and the day each budget ran out. |
-| **Summary** | Total, change against the last period, the average per day (or per month), and money moved between accounts. |
+| **Other** | A **summary** with the net as the headline and its change against the period before, then income, expense and transfers, each with its change in percent. Income, expense and net added up day by day (month by month on the year page), the share of income kept so far, and an **income vs expense** pie cut into the smaller of the two and the net. |
 
 ### History
 
@@ -129,7 +129,8 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 - Every transaction, grouped by day, with daily totals.
 - Filter by type, account, category, date range, amount or note text.
-- Tap a transaction to edit or delete it.
+- Tap a transaction to edit or delete it. Swipe a row to the left for **Edit** and **Delete**, or long-press it for the same menu.
+- **Delete many at once:** the trash icon in the filter bar puts a tick box on every row. Tick the ones to go, then **Delete all**. It asks once more first.
 
 <br clear="right" />
 

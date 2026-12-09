@@ -47,15 +47,16 @@ ACCOUNTS AND SAVINGS
 • Set a monthly target for each savings account and follow your progress.
 • See at a glance how much money is free after your budgets and savings. Hide any balance on Home with one tap.
 
-94 CHARTS
-• Build your own pages from 45 monthly and 49 yearly charts.
-• Explore spending by category, a day calendar, cash flow, savings pace, budget forecasts and more.
+100 CHARTS
+• Build your own pages from 48 monthly and 52 yearly charts.
+• Explore spending by category, a day calendar, cash flow, savings pace, budget forecasts, the share of income you keep and more.
 • Drag charts into the order you want, and open any of them in full screen.
 
 HISTORY
 • See every transaction grouped by day, with daily totals.
 • Filter by type, account, category, date, amount or note.
-• Tap a transaction to edit or delete it. Automatic transfers follow their budget's settings.
+• Tap a transaction to edit or delete it, or swipe it or long-press it for a quick menu. Automatic transfers follow their budget's settings.
+• Select several transactions and delete them together.
 
 MADE TO FIT YOU
 • Create your own categories and subcategories, with colors and 253 built-in icons, or import your own PNG icons.
@@ -77,17 +78,17 @@ Questions or ideas? Write to nguyenthinh1010v@gmail.com
 
 ## Release notes (max 500 characters)
 
-Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for the first release, so update them for each new version.
+Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.5.0, so update them for each new version.
 
 ```
-First release on Google Play.
+What's new in 5.5.0
 
-• Add expenses, income and transfers in a few taps
-• Set monthly budgets and savings targets
-• Build your own pages from 94 charts
-• Collect transactions in a draft and save them together
-• Back up and restore everything with one file
-• Works offline, in English and Vietnamese
+• 6 new charts: income, expense and net over time, share of income kept, income vs expense
+• A clearer summary: the net first, then income, expense and transfers with their change
+• History: swipe or long-press a transaction to edit or delete it, or delete several at once
+• Editors keep Cancel, Save and Delete on one row and say why they can't save
+• Two accounts or categories in the same group can no longer share a name
+• Better contrast in dark mode
 ```
 
 ## App category
@@ -153,7 +154,7 @@ Add an expense in seconds. A 4.5$ coffee, with the account and note suggested.
 ## Alt text: 03-analysis.png (max 140 characters)
 
 ```
-Understand your spending: 94 charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
+Understand your spending: 100 charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
 ```
 
 ## Alt text: 04-budgets.png (max 140 characters)

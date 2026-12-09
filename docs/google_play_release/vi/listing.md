@@ -47,15 +47,16 @@ TÀI KHOẢN VÀ TIẾT KIỆM
 • Đặt mục tiêu hằng tháng cho từng tài khoản tiết kiệm và theo dõi tiến độ.
 • Biết ngay mình còn bao nhiêu tiền tự do sau khi trừ ngân sách và tiết kiệm. Ẩn bất kỳ số dư nào ở Tổng quan chỉ với một chạm.
 
-94 BIỂU ĐỒ
-• Tự tạo trang thống kê từ 45 biểu đồ tháng và 49 biểu đồ năm.
-• Xem chi tiêu theo danh mục, lịch theo ngày, dòng tiền, tiến độ tiết kiệm, dự báo ngân sách và nhiều hơn nữa.
+100 BIỂU ĐỒ
+• Tự tạo trang thống kê từ 48 biểu đồ tháng và 52 biểu đồ năm.
+• Xem chi tiêu theo danh mục, lịch theo ngày, dòng tiền, tiến độ tiết kiệm, dự báo ngân sách, tỷ lệ thu nhập giữ lại được và nhiều hơn nữa.
 • Kéo để sắp xếp biểu đồ theo ý bạn, và mở toàn màn hình bất kỳ biểu đồ nào.
 
 LỊCH SỬ
 • Xem mọi giao dịch theo từng ngày, kèm tổng của mỗi ngày.
 • Lọc theo loại, tài khoản, danh mục, ngày, số tiền hoặc ghi chú.
-• Chạm vào giao dịch để sửa hoặc xóa. Các giao dịch chuyển khoản tự động sẽ theo cài đặt ngân sách của chúng.
+• Chạm vào giao dịch để sửa hoặc xóa, hoặc vuốt hay nhấn giữ để mở nhanh menu. Các giao dịch chuyển khoản tự động sẽ theo cài đặt ngân sách của chúng.
+• Chọn nhiều giao dịch và xóa cùng một lúc.
 
 TÙY CHỈNH THEO Ý BẠN
 • Tự tạo danh mục và danh mục con với màu sắc riêng và 253 icon có sẵn, hoặc dùng ảnh PNG của bạn làm icon.
@@ -77,17 +78,17 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 
 ## Ghi chú phát hành (max 500 characters)
 
-Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho lần phát hành đầu tiên, nên hãy cập nhật cho mỗi phiên bản mới.
+Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.5.0, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Bản phát hành đầu tiên trên Google Play.
+Có gì mới trong 5.5.0
 
-• Ghi khoản chi, khoản thu và chuyển khoản chỉ với vài chạm
-• Đặt ngân sách và mục tiêu tiết kiệm hằng tháng
-• Tự tạo trang thống kê từ 94 biểu đồ
-• Gom giao dịch vào bản nháp rồi lưu cùng một lúc
-• Sao lưu và khôi phục mọi thứ bằng một file
-• Dùng ngoại tuyến, có tiếng Việt và tiếng Anh
+• 6 biểu đồ mới: thu, chi và chênh lệch theo thời gian, tỷ lệ thu nhập giữ lại, thu so với chi
+• Tổng quan rõ hơn: chênh lệch thu chi trước, rồi thu, chi, chuyển khoản kèm mức thay đổi
+• Lịch sử: vuốt hoặc nhấn giữ giao dịch để sửa, xóa, hoặc xóa nhiều giao dịch cùng lúc
+• Màn hình sửa đặt Huỷ, Lưu, Xóa trên một hàng và cho biết vì sao chưa lưu được
+• Hai tài khoản hoặc danh mục trong cùng một nhóm không còn được trùng tên
+• Chế độ tối dễ nhìn hơn
 ```
 
 ## Danh mục ứng dụng
@@ -153,7 +154,7 @@ Ghi khoản chi trong vài giây. Ly cà phê 45.000₫, tài khoản và ghi ch
 ## Alt text: 03-analysis.png (max 140 characters)
 
 ```
-Hiểu rõ chi tiêu với 94 biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
+Hiểu rõ chi tiêu với 100 biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
 ```
 
 ## Alt text: 04-budgets.png (max 140 characters)

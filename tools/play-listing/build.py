@@ -33,7 +33,7 @@ HERO = {
 SHOTS = {
     "en": [
         ("02-add", "add", "Add an expense<br>in seconds", "Smart suggestions fill in the rest"),
-        ("03-analysis", ("analysis", "flow"), "Understand<br>your spending", "94 charts by month or year, laid out your way",
+        ("03-analysis", ("analysis", "flow"), "Understand<br>your spending", "100 charts by month or year, laid out your way",
          False, ("Breakdown", "Trends", "Calendar", "Cash flow", "Forecast")),
         ("04-budgets", "budget", "Stay on top of<br>your budgets", "See what you can still spend each day"),
         ("05-savings", "savings", "Reach your<br>savings goals", "Track your pace toward each monthly target"),
@@ -43,7 +43,7 @@ SHOTS = {
     ],
     "vi": [
         ("02-add", "add", "Ghi khoản chi<br>trong vài giây", "Gợi ý thông minh điền giúp phần còn lại"),
-        ("03-analysis", ("analysis", "flow"), "Hiểu rõ<br>chi tiêu của bạn", "94 biểu đồ theo tháng, năm, sắp xếp tùy bạn",
+        ("03-analysis", ("analysis", "flow"), "Hiểu rõ<br>chi tiêu của bạn", "100 biểu đồ theo tháng, năm, sắp xếp tùy bạn",
          False, ("Cơ cấu", "Xu hướng", "Lịch", "Dòng tiền", "Dự báo")),
         ("04-budgets", "budget", "Chủ động<br>với ngân sách", "Biết mỗi ngày còn được chi bao nhiêu"),
         ("05-savings", "savings", "Đạt mục tiêu<br>tiết kiệm", "Theo dõi tiến độ mục tiêu mỗi tháng"),
