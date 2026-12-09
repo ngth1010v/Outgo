@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.description }}">
+{% if page.redirect_to %}<meta http-equiv="refresh" content="0; url={{ page.redirect_to }}">
+<link rel="canonical" href="{{ page.redirect_to }}">{% endif %}
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="{{ '/icon.svg' | relative_url }}">
 <!-- No scripts, web fonts or other third-party requests: this is a privacy policy. -->

@@ -2,13 +2,14 @@
 layout: policy
 title: Outgo Privacy Policy
 description: How Outgo, an offline expense tracker for Android, handles your data.
+redirect_to: https://outgo.ngth1010v.workers.dev/license/
 ---
 
 <section id="en" lang="en" markdown="1">
 
 # Outgo Privacy Policy
 
-**Effective date:** December 1, 2026
+**Effective date:** December 10, 2026
 
 This privacy policy applies to **Outgo**, an expense tracker app for Android (package name `io.github.ngth1010v.outgo` on Google Play, and `io.github.ngth1010v.outgo.beta` for the beta APK on GitHub), published by **Ngth**.
 
@@ -49,7 +50,7 @@ To delete all the data Outgo stores in its private storage, including safety cop
 
 ## Links and contacting us
 
-The privacy policy link in Outgo opens in a separate app, usually your browser. This page is hosted on GitHub Pages. GitHub may process technical data, such as your IP address, when you visit it. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Outgo does not send your financial records when it opens the link.
+The privacy policy link in Outgo opens in a separate app, usually your browser. This page is hosted on Cloudflare Workers. Cloudflare may process technical data, such as your IP address, when you visit it. See the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/). Outgo does not send your financial records when it opens the link.
 
 If you email us, we receive your email address and whatever you include. We use them only to reply and provide support, and keep them only as long as needed for that purpose or as required by law. Our email provider also processes your message. You can ask us to delete your emails. Please do not send your backup file or sensitive financial information.
 
@@ -74,7 +75,7 @@ If this policy changes, we will update this page and its effective date. If a fu
 
 # Chính sách quyền riêng tư của Outgo
 
-**Ngày hiệu lực:** 01/12/2026
+**Ngày hiệu lực:** 10/12/2026
 
 Chính sách quyền riêng tư này áp dụng cho **Outgo**, ứng dụng theo dõi chi tiêu trên Android (tên gói `io.github.ngth1010v.outgo` trên Google Play, và `io.github.ngth1010v.outgo.beta` cho bản beta APK trên GitHub), do **Ngth** phát hành.
 
@@ -115,7 +116,7 @@ Trước khi thay dữ liệu bằng bản khôi phục, Outgo lưu một bản 
 
 ## Liên kết và liên hệ
 
-Liên kết đến chính sách quyền riêng tư trong Outgo sẽ mở bằng một ứng dụng khác, thường là trình duyệt. Trang này được lưu trữ trên GitHub Pages. GitHub có thể xử lý dữ liệu kỹ thuật, như địa chỉ IP, khi bạn truy cập trang. Xem [Tuyên bố quyền riêng tư của GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Outgo không gửi thông tin tài chính của bạn khi mở liên kết.
+Liên kết đến chính sách quyền riêng tư trong Outgo sẽ mở bằng một ứng dụng khác, thường là trình duyệt. Trang này được lưu trữ trên Cloudflare Workers. Cloudflare có thể xử lý dữ liệu kỹ thuật, như địa chỉ IP, khi bạn truy cập trang. Xem [Chính sách quyền riêng tư của Cloudflare](https://www.cloudflare.com/privacypolicy/). Outgo không gửi thông tin tài chính của bạn khi mở liên kết.
 
 Nếu bạn gửi email cho chúng tôi, chúng tôi nhận được địa chỉ email và nội dung bạn gửi. Chúng tôi chỉ dùng những thông tin này để trả lời và hỗ trợ bạn, và chỉ giữ trong thời gian cần thiết cho mục đích đó hoặc theo yêu cầu của pháp luật. Nhà cung cấp dịch vụ email của chúng tôi cũng xử lý thư của bạn. Bạn có thể yêu cầu chúng tôi xóa email. Vui lòng không gửi file sao lưu hoặc thông tin tài chính nhạy cảm.
 

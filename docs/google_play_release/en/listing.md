@@ -120,7 +120,7 @@ https://github.com/ngth1010v/Outgo
 Play Console > App content > Privacy policy.
 
 ```
-https://ngth1010v.github.io/Outgo/privacy
+https://outgo.ngth1010v.workers.dev/license/
 ```
 
 # Images

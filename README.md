@@ -231,7 +231,7 @@ See [architecture.md](architecture.md) for the full design (in Vietnamese): data
 
 ## Privacy
 
-Outgo does not collect or share your data. See the [privacy policy](https://ngth1010v.github.io/Outgo/privacy).
+Outgo does not collect or share your data. See the [privacy policy](https://outgo.ngth1010v.workers.dev/license/).
 
 ## License
 

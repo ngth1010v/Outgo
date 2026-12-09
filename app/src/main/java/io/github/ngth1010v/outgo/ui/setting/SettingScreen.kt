@@ -59,8 +59,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** GitHub Pages serves this from docs/privacy.md. Play Console links to it too, so keep it working. */
-private const val PRIVACY_POLICY_URL = "https://ngth1010v.github.io/Outgo/privacy"
+/** The privacy policy (source: docs/privacy.md), hosted on Cloudflare Workers. Play Console links to it too, so keep it working. */
+private const val PRIVACY_POLICY_URL = "https://outgo.ngth1010v.workers.dev/license/"
 private const val GITHUB_URL = "https://github.com/ngth1010v/Outgo"
 
 @OptIn(ExperimentalMaterial3Api::class)
