@@ -705,6 +705,7 @@
     <string name="draft_added">Đã thêm vào nháp</string>
     <string name="draft_edit_title">Sửa giao dịch nháp</string>
     <string name="draft_remove">Xoá khỏi nháp</string>
+    <string name="draft_remove_short">Xoá</string>
     <string name="draft_remove_confirm_title">Xoá giao dịch này khỏi nháp?</string>
     <string name="draft_list_title">Nháp (%1$d)</string>
     <string name="draft_continue">Thêm tiếp</string>

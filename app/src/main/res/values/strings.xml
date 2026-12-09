@@ -719,6 +719,7 @@
     <string name="draft_added">Added to draft</string>
     <string name="draft_edit_title">Edit draft</string>
     <string name="draft_remove">Remove from draft</string>
+    <string name="draft_remove_short">Remove</string>
     <string name="draft_remove_confirm_title">Remove this transaction from the draft?</string>
     <string name="draft_list_title">Draft (%1$d)</string>
     <string name="draft_continue">Continue adding</string>

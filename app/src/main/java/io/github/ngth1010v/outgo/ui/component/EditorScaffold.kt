@@ -2,9 +2,11 @@ package io.github.ngth1010v.outgo.ui.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +26,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -31,13 +37,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
 
 /**
  * The full-screen editor shared by the category and account editors: a back arrow and the title
  * at the top left, the fields, then the buttons every editor shares (see [EditorButtons]):
- * Save, Cancel, then Delete. [onDelete] null hides Delete (creating, not
+ * Cancel, Save, then Delete. [onDelete] null hides Delete (creating, not
  * editing). Nothing is written until Save; while [dirty], leaving by the arrow, Cancel, the system
  * Back or a bottom-bar tab asks first (see [rememberDiscardGuard]).
  */
@@ -96,28 +104,56 @@ fun EditorTitle(title: String, onBack: () -> Unit, modifier: Modifier = Modifier
 
 
 /**
- * Every editor's buttons, in one order: Save (the main one), Cancel, then Delete. No spacer between
- * them: each button's 48dp touch target around its 40dp shape already leaves an 8dp gap.
+ * Every editor's buttons, on one row: Cancel, Save (the main one), then Delete when [onDelete] is
+ * given. A [deleteLabel] too long for its third of the row falls back to [shortDeleteLabel].
  */
 @Composable
-fun EditorButtons(onSave: () -> Unit, saveEnabled: Boolean, onCancel: () -> Unit, onDelete: (() -> Unit)?) {
-    Button(onClick = onSave, enabled = saveEnabled, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.common_save))
+fun EditorButtons(
+    onSave: () -> Unit,
+    saveEnabled: Boolean,
+    onCancel: () -> Unit,
+    onDelete: (() -> Unit)?,
+    saveModifier: Modifier = Modifier,
+    deleteLabel: String = stringResource(R.string.common_delete),
+    shortDeleteLabel: String = deleteLabel,
+) {
+    // Narrower sides than the default 24dp: three buttons share the row.
+    val padding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onCancel, contentPadding = padding, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.common_cancel), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Button(onClick = onSave, enabled = saveEnabled, contentPadding = padding, modifier = Modifier.weight(1f).then(saveModifier)) {
+            Text(stringResource(R.string.common_save), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onDelete != null) {
+            OutlinedButton(
+                onClick = onDelete,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                contentPadding = padding,
+                modifier = Modifier.weight(1f),
+            ) {
+                var short by remember(deleteLabel) { mutableStateOf(false) }
+                Text(
+                    if (short) shortDeleteLabel else deleteLabel,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (it.hasVisualOverflow) short = true },
+                )
+            }
+        }
     }
-    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.common_cancel))
-    }
-    if (onDelete != null) DeleteButton(onDelete)
 }
 
-/** The red Delete below an editor's other buttons (no spacer, as in [EditorButtons]). */
+/** Why a field above can't be saved, in the error color: for a field that has no supporting text of its own. */
 @Composable
-fun DeleteButton(onClick: () -> Unit, label: String = stringResource(R.string.common_delete)) {
-    OutlinedButton(
-        onClick = onClick,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(label, color = MaterialTheme.colorScheme.error)
-    }
+fun FieldError(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        modifier = modifier.padding(start = 16.dp, top = 4.dp),
+    )
 }

@@ -112,7 +112,7 @@ import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.domain.TradeType
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.component.rememberDiscardGuard
-import io.github.ngth1010v.outgo.ui.component.DeleteButton
+import io.github.ngth1010v.outgo.ui.component.EditorButtons
 import io.github.ngth1010v.outgo.ui.component.EditorTitle
 import io.github.ngth1010v.outgo.ui.theme.CardColor
 import io.github.ngth1010v.outgo.ui.theme.WarningDarkYellow
@@ -654,18 +654,16 @@ private fun TradeForm(
 
                 if (state.isEditing) {
                     // Always tappable: a save with errors marks them and shakes the button instead.
-                    androidx.compose.material3.Button(
-                        onClick = viewModel::save,
-                        enabled = !state.isSaving,
-                        modifier = Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) }.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.common_save), fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
-                    // The editors' shared order (see EditorScaffold): Save, Cancel, then Delete.
-                    OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.common_cancel))
-                    }
-                    if (state.isDraftEdit) DeleteButton(onClick = onDelete, label = stringResource(R.string.draft_remove)) else DeleteButton(onClick = onDelete)
+                    // The editors' shared row (see EditorScaffold): Cancel, Save, then Delete.
+                    EditorButtons(
+                        onSave = viewModel::save,
+                        saveEnabled = !state.isSaving,
+                        onCancel = onClose,
+                        onDelete = onDelete,
+                        saveModifier = Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) },
+                        deleteLabel = stringResource(if (state.isDraftEdit) R.string.draft_remove else R.string.common_delete),
+                        shortDeleteLabel = stringResource(if (state.isDraftEdit) R.string.draft_remove_short else R.string.common_delete),
+                    )
                 } else {
                     AddButtons(state, viewModel, onOpenDrafts, Modifier.offset { IntOffset(saveShake().dp.roundToPx(), 0) })
                 }
