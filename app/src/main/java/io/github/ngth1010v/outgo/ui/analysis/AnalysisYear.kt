@@ -92,41 +92,37 @@ fun averageLines(average: YearAverageUi, lines: List<BalanceLine>, ids: Set<Long
 @Immutable
 data class YearUi(
     val summary: SummaryUi?,
-    val transfers: Long,
+    /** The year's transfers against the same months of the year before. */
+    val transfers: KindSummary,
     val balances: YearLinesUi?,
     val categories: YearLinesUi?,
     /** [categories] counting trades instead of money. */
     val categoryCounts: YearLinesUi? = null,
+    /** The year's income and expense added up month by month, for the overview lines. */
+    val running: RunningTotalsUi? = null,
 )
 
+/** [year]'s income and expense added up month by month, up to [lastMonth]. [totals] must cover the year. */
+fun buildYearRunning(totals: List<MonthCategoryTotal>, year: Int, lastMonth: Int): RunningTotalsUi {
+    val months = monthsBetween(year * 100 + 1, lastMonth)
+    fun of(kind: Int): List<Long> {
+        val perMonth = totals.filter { it.type == kind }.groupBy { it.monthKey }.mapValues { (_, rows) -> rows.sumOf { it.total } }
+        return runningSum(LongArray(months.size) { perMonth[months[it]] ?: 0L }, months.size)
+    }
+    return RunningTotalsUi(MONTHS_PER_YEAR, of(CategoryKind.INCOME), of(CategoryKind.EXPENSE))
+}
+
+private const val MONTHS_PER_YEAR = 12
+
 /**
- * The year's totals against the same months of the year before (the whole year once it is over),
- * averaged per month so far. [totals] must cover both years. Null when the year has nothing.
+ * The year's totals against the same months of the year before (the whole year once it is over).
+ * [totals] must cover both years. Null when the year has nothing.
  */
-fun buildYearSummary(totals: List<MonthCategoryTotal>, year: Int, lastMonth: Int, live: Boolean = false): SummaryUi? {
+fun buildYearSummary(totals: List<MonthCategoryTotal>, year: Int, lastMonth: Int): SummaryUi? {
     val current = totals.filter { it.monthKey / 100 == year && it.monthKey <= lastMonth }
     if (current.isEmpty()) return null
     val previous = totals.filter { it.monthKey / 100 == year - 1 && it.monthKey % 100 <= lastMonth % 100 }
-    val liveMonth = lastMonth.takeIf { live }
-    /**
-     * The months [rows] have money in, the live one left out unless it is the only one: an empty
-     * month, or one only begun, would pull the average per month down.
-     */
-    fun monthsWithData(rows: List<MonthCategoryTotal>): Int {
-        val months = rows.filter { it.total != 0L }.mapTo(HashSet()) { it.monthKey }
-        val done = months - setOfNotNull(liveMonth)
-        return if (done.isEmpty()) months.size else done.size
-    }
-    fun summary(kind: Int): KindSummary {
-        val rows = current.filter { it.type == kind }
-        val done = rows.filter { it.monthKey != liveMonth }
-        val months = monthsWithData(rows)
-        // The average counts the months it divides by: without the live month when that is left out.
-        val averaged = if (done.any { it.total != 0L }) done else rows
-        return kindSummary(rows, previous.filter { it.type == kind }, months).copy(
-            perPeriod = if (months > 0) averaged.sumOf { it.total } / months else 0L,
-        )
-    }
+    fun summary(kind: Int): KindSummary = kindSummary(current.filter { it.type == kind }, previous.filter { it.type == kind })
     val expense = summary(CategoryKind.EXPENSE)
     val income = summary(CategoryKind.INCOME)
     return SummaryUi(expense, income, net = income.total - expense.total, prevNet = income.prevTotal - expense.prevTotal)

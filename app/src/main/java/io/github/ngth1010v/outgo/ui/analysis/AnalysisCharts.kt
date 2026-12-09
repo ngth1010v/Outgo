@@ -137,7 +137,7 @@ private val AxisGap = 4.dp
  * [counts] the values are plain numbers (trade counts), not money.
  */
 @Composable
-private fun rememberAxisLabels(values: List<Long>, counts: Boolean = false): List<Pair<Long, TextLayoutResult>> {
+private fun rememberAxisLabels(values: List<Long>, counts: Boolean = false, percent: Boolean = false): List<Pair<Long, TextLayoutResult>> {
     val style = MaterialTheme.typography.labelSmall
     val measurer = rememberTextMeasurer()
     val units = Triple(
@@ -145,7 +145,9 @@ private fun rememberAxisLabels(values: List<Long>, counts: Boolean = false): Lis
         stringResource(R.string.unit_million),
         stringResource(R.string.unit_billion),
     )
-    return remember(values, style, units, counts) { values.map { it to measurer.measure(if (counts) it.toString() else compactAmount(it, units), style) } }
+    return remember(values, style, units, counts, percent) {
+        values.map { it to measurer.measure(if (percent) "$it%" else if (counts) it.toString() else compactAmount(it, units), style) }
+    }
 }
 
 /** Width the value-axis labels take on the right of the plot, gap included. */
@@ -497,6 +499,8 @@ fun DailyBalanceChart(
     xLabels: List<String>? = null,
     /** The values are trade counts: plain numbers, not money. */
     counts: Boolean = false,
+    /** The values are whole percents. */
+    percent: Boolean = false,
 ) {
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -509,10 +513,14 @@ fun DailyBalanceChart(
     var height by remember { mutableIntStateOf(0) }
     val values = remember(lines) { lines.flatMap { it.values } }
     val axis = rememberValueAxis(values, zero, height, xTicks.firstOrNull()?.second?.size?.height ?: 0, pad)
-    val yTicks = rememberAxisLabels(axis.ticks, counts)
+    val yTicks = rememberAxisLabels(axis.ticks, counts, percent)
     val scrub = remember { Scrub() }
     val look = rememberHoverLook()
-    val valueText: (Long) -> String = if (counts) { v -> v.toString() } else { v -> Money.groupThousands(v) }
+    val valueText: (Long) -> String = when {
+        percent -> { v -> "$v%" }
+        counts -> { v -> v.toString() }
+        else -> { v -> Money.groupThousands(v) }
+    }
 
     val geometry = remember { LineGeometry() }
     val shown = remember { ShownFocus() }
@@ -525,8 +533,10 @@ fun DailyBalanceChart(
         stringResource(R.string.unit_million),
         stringResource(R.string.unit_billion),
     )
-    val focusLabel = remember(lines, shownIndex, style, units, counts) {
-        lines.getOrNull(shownIndex)?.values?.lastOrNull()?.let { measurer.measure(if (counts) it.toString() else compactAmount(it, units), style) }
+    val focusLabel = remember(lines, shownIndex, style, units, counts, percent) {
+        lines.getOrNull(shownIndex)?.values?.lastOrNull()?.let {
+            measurer.measure(if (percent) "$it%" else if (counts) it.toString() else compactAmount(it, units), style)
+        }
     }
     val focusText = remember(lines, shownIndex) {
         val color = lines.getOrNull(shownIndex)?.let { Color(it.color) } ?: Color.Black
@@ -599,7 +609,8 @@ fun PieChart(
     val edge = MaterialTheme.colorScheme.surface
     val empty = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f)
     val slices = remember(rows) { rows.filter { it.sweepAngle > 0f } }
-    val emphasis = rememberSliceEmphasis(selectedId)
+    // A row with no slice (the whole pie's, or one at 0) leaves the pie as it is: nothing to lift or fade for.
+    val emphasis = rememberSliceEmphasis { selectedId()?.takeIf { id -> slices.any { it.id == id } } }
 
     Canvas(
         modifier = modifier.pointerInput(slices) {

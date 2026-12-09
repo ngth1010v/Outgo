@@ -229,22 +229,20 @@
     <string name="analysis_period_month">%1$s %2$d</string>
     <string name="analysis_mode_month">Month</string>
     <string name="analysis_mode_year">Year</string>
-    <string name="analysis_transfer_line">Moved %1$s between accounts</string>
     <string name="analysis_summary_title">Month summary</string>
-    <string name="analysis_avg_per_day">%1$s per day</string>
+    <string name="analysis_summary_income">Income</string>
+    <string name="analysis_summary_expense">Expense</string>
+    <string name="analysis_summary_transfers">Transfers</string>
+    <string name="analysis_overview_net">Net</string>
+    <string name="analysis_overview_kept">Kept</string>
+    <string name="analysis_overview_running_title">Income, expense and net</string>
+    <string name="analysis_overview_rate_title">Share of income kept</string>
+    <string name="analysis_overview_share_title">Income vs expense</string>
     <string name="analysis_cmp_last_month">last month</string>
     <string name="analysis_cmp_last_year">last year</string>
-    <string name="analysis_cmp_spent_more">Spent %1$s more than %2$s</string>
-    <string name="analysis_cmp_spent_less">Spent %1$s less than %2$s</string>
-    <string name="analysis_cmp_earned_more">Earned %1$s more than %2$s</string>
-    <string name="analysis_cmp_earned_less">Earned %1$s less than %2$s</string>
     <string name="analysis_cmp_net_more">Kept %1$s more than %2$s</string>
     <string name="analysis_cmp_net_less">Kept %1$s less than %2$s</string>
     <string name="analysis_cmp_same">Same as %1$s</string>
-    <string name="analysis_cd_summary">%1$s, %2$s than last month</string>
-    <string name="analysis_cd_summary_no_baseline">%1$s</string>
-    <string name="analysis_cd_more">%1$s more</string>
-    <string name="analysis_cd_less">%1$s less</string>
 
     <!-- Settings -->
     <string name="setting_section_general">General</string>
@@ -573,9 +571,18 @@
     <string name="analysis_info_category_months_about">Your %1$s for %2$s over the last 5 months, stacked into one bar per month.</string>
     <string name="analysis_info_category_months_meaning">Shows the trend of your %1$s and how its mix of categories changes from month to month.</string>
     <string name="analysis_info_category_months_how">Slide a finger across the bars to read a month\'s total. Use the settings (gear) to hide categories.</string>
-    <string name="analysis_info_summary_about">The month in numbers: the total of the kind picked in the settings (gear), its change since last month, the average per day and the money moved between your accounts.</string>
-    <string name="analysis_info_summary_meaning">With All, the total is income minus expense: what the month left you. On the current month the daily average divides by the days so far. Transfers move money between your own accounts, so they are not counted as spending or income.</string>
-    <string name="analysis_info_summary_how">Pick Expense, Income or All in the settings (gear). Green is good for you and red is not: spending more than last month shows red, earning more shows green.</string>
+    <string name="analysis_info_summary_about">The month in five lines: what it left you (net), whether that is more or less than last month, then its income, its expense and the money moved between your accounts.</string>
+    <string name="analysis_info_summary_meaning">Net = income - expense of the month. Income and expense are the totals of your income and expense categories; a transfer paid from a budget counts as expense. Balance adjustments are not counted. Transfers only move money between your own accounts, so they are not income or expense: they get their own line.</string>
+    <string name="analysis_info_summary_how">The percent after each line is its change against the whole of last month: (this month - last month) ÷ last month. On the month still under way that compares part of a month with a whole one. With nothing last month there is no percent (—). Income is always green and expense red; the net is green above 0 and red below.</string>
+    <string name="analysis_info_overview_running_about">This month\'s income, expense and net, each added up day by day from the 1st.</string>
+    <string name="analysis_info_overview_running_meaning">Each point is the total so far: from the 1st (January on the year page) up to that point. Net = income - expense so far: above 0 you have kept money, below 0 you have spent more than came in. Totals come from your income and expense categories, like the summary; transfers and balance adjustments are left out.</string>
+    <string name="analysis_info_overview_running_how">The period still under way stops at today. Tap a line to pick it out and read its latest value on the axis; slide a finger across to read any point.</string>
+    <string name="analysis_info_overview_rate_about">The share of this month\'s income you have kept so far, day by day.</string>
+    <string name="analysis_info_overview_rate_meaning">Each point is (income - expense) ÷ income, both added up from the start of the period to that point. 100% means nothing spent, 0% that you spent exactly what came in, below 0 that you spent more. The line starts at the first point with income, since there is nothing to divide before it.</string>
+    <string name="analysis_info_overview_rate_how">Watch where the line ends: that is the rate so far. A drop is a stretch where you spent a lot; a jump up, one where income came in. Slide a finger across to read any point.</string>
+    <string name="analysis_info_overview_share_about">This month\'s income and expense in one pie: the larger of the two is the whole pie, cut into the smaller one and the net.</string>
+    <string name="analysis_info_overview_share_meaning">If more came in than you spent, the whole pie is the income (100%): the red slice is the expense and the green one the net (income - expense) you kept. If you spent more than came in, the whole pie is the expense (100%): the green slice is what the income covered and the red one the net, what you spent over it. Each share is of the whole pie, and the rows on the right go from the largest share down.</string>
+    <string name="analysis_info_overview_share_how">Tap Income, Expense or Net on the right, or a slice, to pick it out and fade the rest; picking the 100% row only picks the row. Under each amount is its change against the period before.</string>
     <string name="analysis_info_trade_calendar_about">The month as a calendar, each day shaded by how much money moved that day.</string>
     <string name="analysis_info_trade_calendar_meaning">Darker days are heavier days. With Expense it shows spending in red, with Income earnings in green, and with All the day\'s net: green when more came in than went out, red otherwise. Spotting the heavy days helps you see what drives your month.</string>
     <string name="analysis_info_trade_calendar_how">Tap a day to see its total and number of transactions, then tap Open to list that day\'s transactions in History. The line under the calendar names the busiest day. Pick the kind in the settings (gear).</string>
@@ -635,7 +642,9 @@
     <string name="setting_predict_confidence_desc">Lower shows more guesses, higher shows only sure ones.</string>
     <!-- Analysis: year page -->
     <string name="analysis_year_summary_title">Year summary</string>
-    <string name="analysis_avg_per_month">%1$s per month</string>
+    <string name="analysis_year_overview_running_title">Income, expense, net, year</string>
+    <string name="analysis_year_overview_rate_title">Income kept by month</string>
+    <string name="analysis_year_overview_share_title">Income vs expense, year</string>
     <string name="analysis_cover_share_year">This year: %1$d%% of spending is in a budget</string>
     <string name="analysis_short_monthly">by month</string>
     <string name="analysis_short_years">5 years</string>
@@ -688,9 +697,12 @@
     <string name="analysis_info_year_category_years_about">Your %1$s for %2$s over the last 5 years, stacked into one bar per year. This year\'s bar is the year so far.</string>
     <string name="analysis_info_year_category_years_meaning">Shows the long-run trend of your %1$s and how its mix of categories changes from year to year.</string>
     <string name="analysis_info_year_category_years_how">Slide a finger across the bars to read a year\'s total. Use the settings (gear) to hide categories.</string>
-    <string name="analysis_info_year_summary_about">The year in numbers: the total of the kind picked in the settings (gear), its change since last year, the average per month and the money moved between your accounts.</string>
-    <string name="analysis_info_year_summary_meaning">With All, the total is income minus expense: what the year left you. On the current year the change compares with the same months of last year. The monthly average divides by the months with some of that kind, leaving out the month still under way until it ends. Transfers are not counted as spending or income.</string>
-    <string name="analysis_info_year_summary_how">Pick Expense, Income or All in the settings (gear). Green is good for you and red is not: spending more than last year shows red, earning more shows green.</string>
+    <string name="analysis_info_year_summary_about">The year in five lines: what it left you (net), whether that is more or less than last year, then its income, its expense and the money moved between your accounts.</string>
+    <string name="analysis_info_year_summary_meaning">Net = income - expense of the year. Income and expense are the totals of your income and expense categories; a transfer paid from a budget counts as expense. Balance adjustments are not counted. Transfers only move money between your own accounts, so they are not income or expense: they get their own line.</string>
+    <string name="analysis_info_year_summary_how">The percent after each line is its change against the same months of last year: (this year - last year) ÷ last year. On the current year that is January up to this month, this month included in both years. With nothing last year there is no percent (—). Income is always green and expense red; the net is green above 0 and red below.</string>
+    <string name="analysis_info_year_overview_running_about">This year\'s income, expense and net, each added up month by month from January.</string>
+    <string name="analysis_info_year_overview_rate_about">The share of this year\'s income you have kept so far, month by month.</string>
+    <string name="analysis_info_year_overview_share_about">This year\'s income and expense in one pie: the larger of the two is the whole pie, cut into the smaller one and the net; the change under each amount is against the same months of last year.</string>
     <string name="analysis_info_year_trade_week_about">The year\'s transactions by day of the week (rows) and four-hour slot of the day (columns).</string>
     <string name="analysis_info_year_trade_sizes_about">The year\'s transactions grouped by size. Each group has two bars: its share of the number of transactions and its share of the money.</string>
     <string name="analysis_info_year_trade_top_about">The 10 largest transactions of the year, largest first.</string>

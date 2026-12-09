@@ -736,6 +736,12 @@ private fun shortChartName(type: ChartType): String {
 fun chartName(type: ChartType): String = if (type.insight != null) insightChartName(type) else stringResource(
     when (type) {
         ChartType.SUMMARY -> R.string.analysis_summary_title
+        ChartType.OVERVIEW_RUNNING -> R.string.analysis_overview_running_title
+        ChartType.OVERVIEW_RATE -> R.string.analysis_overview_rate_title
+        ChartType.OVERVIEW_SHARE -> R.string.analysis_overview_share_title
+        ChartType.YEAR_OVERVIEW_RUNNING -> R.string.analysis_year_overview_running_title
+        ChartType.YEAR_OVERVIEW_RATE -> R.string.analysis_year_overview_rate_title
+        ChartType.YEAR_OVERVIEW_SHARE -> R.string.analysis_year_overview_share_title
         ChartType.ACCOUNT_DAILY -> R.string.analysis_account_daily_title
         ChartType.SUBACCOUNT_DAILY -> R.string.analysis_subaccount_daily_title
         ChartType.ACCOUNT_SHARE -> R.string.analysis_account_share_title
@@ -822,7 +828,16 @@ private fun MonthPage(
     ChartList(month, LayoutSlot.MONTH, cards, state, listState, viewModel, onDeleted) { card, height ->
         when (card.type) {
             ChartType.SUMMARY -> StageSection(summary, stringResource(R.string.analysis_summary_title), height) {
-                SummarySection(it, card.mode, state.monthTransfers[month]?.dataOrNull)
+                SummarySection(it, state.monthTransfers[month]?.dataOrNull)
+            }
+            ChartType.OVERVIEW_SHARE -> StageSection(summary, chartName(card.type), height) {
+                OverviewShareSection(chartName(card.type), it, remember(month, card.id) { AnalysisSelection() }, animate)
+            }
+            ChartType.OVERVIEW_RUNNING, ChartType.OVERVIEW_RATE -> {
+                val title = chartName(card.type)
+                StageSection((state.monthCategories[month] ?: Stage.Loading).map { it.running }, title, height) {
+                    if (card.type == ChartType.OVERVIEW_RATE) OverviewRateSection(title, it, animate) else OverviewRunningSection(title, it, animate)
+                }
             }
             in MonthBalanceCharts ->
                 BalanceCard(card, height, state.monthBalances[month] ?: Stage.Loading, state.accountTree, month, animate)
@@ -941,7 +956,17 @@ private fun YearPage(
         val base = card.type.base ?: card.type
         when {
             base == ChartType.SUMMARY -> StageSection(data.map { it.summary }, chartName(card.type), height) {
-                SummarySection(it, card.mode, data.dataOrNull?.transfers, yearly = true)
+                SummarySection(it, data.dataOrNull?.transfers, yearly = true)
+            }
+            base == ChartType.OVERVIEW_SHARE -> StageSection(data.map { it.summary }, chartName(card.type), height) {
+                OverviewShareSection(chartName(card.type), it, remember(page.key, card.id) { AnalysisSelection() }, animate)
+            }
+            base == ChartType.OVERVIEW_RUNNING || base == ChartType.OVERVIEW_RATE -> {
+                val title = chartName(card.type)
+                val months = stringArrayResource(R.array.month_abbrev).let { names -> remember(*names) { names.toList() } }
+                StageSection(data.map { it.running }, title, height) {
+                    if (base == ChartType.OVERVIEW_RATE) OverviewRateSection(title, it, animate, months) else OverviewRunningSection(title, it, animate, months)
+                }
             }
             base in MonthBalanceCharts -> YearLinesCard(card, height, data.map { it.balances }, state.accountTree, page.key, animate)
             base in MonthCategoryGroupCharts -> YearLinesCard(card, height, data.map { it.categories }, treeOf(card.type, state), page.key, animate)

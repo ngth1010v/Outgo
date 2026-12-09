@@ -124,8 +124,14 @@ enum class ChartType(
     BUDGET_REACHED(R.drawable.ic_chart_reached, hasMode = false, insight = InsightGroup.BUDGETS),
 
     // Other
-    /** Month totals, the change since last month, the daily average and the month's transfers. */
-    SUMMARY(R.drawable.ph_receipt),
+    /** The month's net and its change since last month, then its income, expense and transfers. */
+    SUMMARY(R.drawable.ph_receipt, hasMode = false),
+    /** The month's income, expense and net, each added up day by day. */
+    OVERVIEW_RUNNING(R.drawable.ic_chart_overview_lines, hasMode = false),
+    /** The share of the income kept (net / income), added up day by day. */
+    OVERVIEW_RATE(R.drawable.ic_chart_overview_rate, hasMode = false),
+    /** The month's income as a whole pie, cut into what was spent and what is left. */
+    OVERVIEW_SHARE(R.drawable.ph_chart_pie_slice, hasMode = false),
 
     // Year page. Accounts: month-end balance through the year, the year-end pie (change since the
     // year before), and year-end balances of the last [YEAR_COUNT] years.
@@ -192,8 +198,11 @@ enum class ChartType(
     YEAR_BUDGET_COVERAGE(R.drawable.ic_chart_coverage, BUDGET_COVERAGE),
     YEAR_BUDGET_REACHED(R.drawable.ic_chart_reached, BUDGET_REACHED),
 
-    // Year page, Other.
+    // Year page, Other: the month charts over the year's months.
     YEAR_SUMMARY(R.drawable.ph_receipt, SUMMARY),
+    YEAR_OVERVIEW_RUNNING(R.drawable.ic_chart_overview_lines, OVERVIEW_RUNNING),
+    YEAR_OVERVIEW_RATE(R.drawable.ic_chart_overview_rate, OVERVIEW_RATE),
+    YEAR_OVERVIEW_SHARE(R.drawable.ph_chart_pie_slice, OVERVIEW_SHARE),
 }
 
 /**
@@ -258,7 +267,7 @@ enum class LayoutSlot(
             ChartGroup(R.string.analysis_group_trades, TradeCharts),
             ChartGroup(R.string.analysis_group_savings, SavingCharts),
             ChartGroup(R.string.analysis_group_budgets, BudgetCharts),
-            ChartGroup(R.string.analysis_group_other, listOf(ChartType.SUMMARY)),
+            ChartGroup(R.string.analysis_group_other, OverviewCharts),
         ),
         listOf(
             "analysis_layout_month_categories" to listOf(ChartType.SUMMARY),
@@ -313,7 +322,7 @@ enum class LayoutSlot(
             ChartGroup(R.string.analysis_group_trades, YearTradeCharts),
             ChartGroup(R.string.analysis_group_savings, YearSavingCharts),
             ChartGroup(R.string.analysis_group_budgets, YearBudgetCharts),
-            ChartGroup(R.string.analysis_group_other, listOf(ChartType.YEAR_SUMMARY)),
+            ChartGroup(R.string.analysis_group_other, YearOverviewCharts),
         ),
         emptyList(),
     ),
@@ -325,6 +334,13 @@ enum class LayoutSlot(
      */
     val offered: Set<ChartType> get() = groups.flatMapTo(HashSet()) { it.allCharts() }
 }
+
+/** The month's whole picture: the summary, then the overview lines and pie, drawn from its totals. */
+val OverviewCharts
+    get() = listOf(ChartType.SUMMARY, ChartType.OVERVIEW_RUNNING, ChartType.OVERVIEW_RATE, ChartType.OVERVIEW_SHARE)
+
+val YearOverviewCharts
+    get() = listOf(ChartType.YEAR_SUMMARY, ChartType.YEAR_OVERVIEW_RUNNING, ChartType.YEAR_OVERVIEW_RATE, ChartType.YEAR_OVERVIEW_SHARE)
 
 val TradeCharts
     get() = listOf(

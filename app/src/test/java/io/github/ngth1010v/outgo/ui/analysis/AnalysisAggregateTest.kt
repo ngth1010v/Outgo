@@ -16,8 +16,7 @@ private fun millis(year: Int, month: Int, day: Int, hour: Int = 12): Long =
 private fun stat(monthKey: Int, rootId: Long, total: Long, type: Int = CategoryKind.EXPENSE) =
     MonthCategoryTotal(monthKey, rootId, type, "cat$rootId", 0, null, total)
 
-private fun summary(totals: List<MonthCategoryTotal>, month: Int, nowMillis: Long = millis(2026, 8, 31)) =
-    buildSummary(totals, month, ZONE, nowMillis)
+private fun summary(totals: List<MonthCategoryTotal>, month: Int) = buildSummary(totals, month)
 
 class AnalysisAggregateTest {
 
@@ -54,20 +53,12 @@ class AnalysisAggregateTest {
         assertEquals(-25, summary.income.deltaPercent)
         assertEquals(2_000L, summary.net)
         assertEquals(3_500L, summary.prevNet)
-        assertEquals(summary.expense, summary.of(AnalysisMode.EXPENSE))
-        assertEquals(summary.income, summary.of(AnalysisMode.INCOME))
     }
 
     @Test
-    fun `average per day divides by days elapsed in the live month`() {
-        val stage = summary(listOf(stat(202609, 1, 1_000)), 202609, nowMillis = millis(2026, 9, 10))
-        assertEquals(100L, (stage as Stage.Ready).data.expense.perPeriod)
-    }
-
-    @Test
-    fun `average per day divides by the whole month once it is over`() {
-        val stage = summary(listOf(stat(202609, 1, 3_000)), 202609, nowMillis = millis(2026, 11, 1))
-        assertEquals(100L, (stage as Stage.Ready).data.expense.perPeriod)
+    fun `days counted stop at today in the live month`() {
+        assertEquals(10, daysCounted(202609, ZONE, millis(2026, 9, 10)))
+        assertEquals(30, daysCounted(202609, ZONE, millis(2026, 11, 1)))
     }
 
     @Test

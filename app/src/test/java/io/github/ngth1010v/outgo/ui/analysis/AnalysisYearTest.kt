@@ -20,17 +20,26 @@ class AnalysisYearTest {
     }
 
     @Test
-    fun `year summary compares the same months of last year and averages per month with money`() {
+    fun `year summary compares the same months of last year`() {
         fun stat(month: Int, total: Long, type: Int = CategoryKind.EXPENSE) = MonthCategoryTotal(month, 1, type, "", 0, null, total)
         val totals = listOf(stat(202501, 100), stat(202512, 900), stat(202601, 300), stat(202603, 300), stat(202602, 50, CategoryKind.INCOME))
         val summary = buildYearSummary(totals, 2026, 202603)!!
         assertEquals(600L, summary.expense.total)
         // December of last year is outside Jan..Mar, so it does not count.
         assertEquals(100L, summary.expense.prevTotal)
-        // Expenses only in Jan and Mar: February has none, so it does not pull the average down.
-        assertEquals(300L, summary.expense.perPeriod)
+        assertEquals(500, summary.expense.deltaPercent)
         assertEquals(-550L, summary.net)
         assertNull(buildYearSummary(totals, 2024, 202412))
+    }
+
+    @Test
+    fun `year running totals add up month by month`() {
+        fun stat(month: Int, total: Long, type: Int = CategoryKind.EXPENSE) = MonthCategoryTotal(month, 1, type, "", 0, null, total)
+        val totals = listOf(stat(202512, 900), stat(202601, 300), stat(202603, 100), stat(202602, 50, CategoryKind.INCOME))
+        val running = buildYearRunning(totals, 2026, 202603)
+        assertEquals(12, running.points)
+        assertEquals(listOf(300L, 300L, 400L), running.expense)
+        assertEquals(listOf(0L, 50L, 50L), running.income)
     }
 
     @Test

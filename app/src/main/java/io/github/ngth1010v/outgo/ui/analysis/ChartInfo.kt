@@ -110,6 +110,12 @@ private fun textsOf(type: ChartType): ChartTexts = when (type) {
     ChartType.YEAR_EXPENSE_CATEGORY_YEARS, ChartType.YEAR_EXPENSE_SUBCATEGORY_YEARS,
     ChartType.YEAR_INCOME_CATEGORY_YEARS, ChartType.YEAR_INCOME_SUBCATEGORY_YEARS -> YearCategoryYears
     ChartType.YEAR_SUMMARY -> own(R.string.analysis_info_year_summary_about, R.string.analysis_info_year_summary_meaning, R.string.analysis_info_year_summary_how)
+    ChartType.OVERVIEW_RUNNING -> own(R.string.analysis_info_overview_running_about, R.string.analysis_info_overview_running_meaning, R.string.analysis_info_overview_running_how)
+    ChartType.OVERVIEW_RATE -> own(R.string.analysis_info_overview_rate_about, R.string.analysis_info_overview_rate_meaning, R.string.analysis_info_overview_rate_how)
+    ChartType.OVERVIEW_SHARE -> own(R.string.analysis_info_overview_share_about, R.string.analysis_info_overview_share_meaning, R.string.analysis_info_overview_share_how)
+    ChartType.YEAR_OVERVIEW_RUNNING -> own(R.string.analysis_info_year_overview_running_about, R.string.analysis_info_overview_running_meaning, R.string.analysis_info_overview_running_how)
+    ChartType.YEAR_OVERVIEW_RATE -> own(R.string.analysis_info_year_overview_rate_about, R.string.analysis_info_overview_rate_meaning, R.string.analysis_info_overview_rate_how)
+    ChartType.YEAR_OVERVIEW_SHARE -> own(R.string.analysis_info_year_overview_share_about, R.string.analysis_info_overview_share_meaning, R.string.analysis_info_overview_share_how)
     ChartType.YEAR_TRADE_WEEK -> own(R.string.analysis_info_year_trade_week_about, R.string.analysis_info_trade_week_meaning, R.string.analysis_info_trade_week_how)
     ChartType.YEAR_TRADE_SIZES -> own(R.string.analysis_info_year_trade_sizes_about, R.string.analysis_info_trade_sizes_meaning, R.string.analysis_info_trade_sizes_how)
     ChartType.YEAR_TRADE_TOP -> own(R.string.analysis_info_year_trade_top_about, R.string.analysis_info_year_trade_top_meaning, R.string.analysis_info_trade_top_how)

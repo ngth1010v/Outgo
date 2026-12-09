@@ -43,27 +43,18 @@ fun yearMonthOf(monthKey: Int): YearMonth = YearMonth.of(monthKey / 100, monthKe
 // ------------------------------------------------------------------- SUMMARY
 
 /** The month summary for [month]. [totals] must cover at least the month before it; extra months are ignored. */
-fun buildSummary(
-    totals: List<MonthCategoryTotal>,
-    month: Int,
-    zone: ZoneId = ZoneId.systemDefault(),
-    nowMillis: Long = System.currentTimeMillis(),
-): Stage<SummaryUi> {
+fun buildSummary(totals: List<MonthCategoryTotal>, month: Int): Stage<SummaryUi> {
     val byMonth = totals.groupBy { it.monthKey }
     val current = byMonth[month].orEmpty()
     if (current.isEmpty()) return Stage.Empty
 
     val previous = byMonth[MonthKey.minus(month, 1)].orEmpty()
-    val expense = kindSummary(
-        current.filter { it.type == CategoryKind.EXPENSE }, previous.filter { it.type == CategoryKind.EXPENSE }, daysCounted(month, zone, nowMillis),
-    )
-    val income = kindSummary(
-        current.filter { it.type == CategoryKind.INCOME }, previous.filter { it.type == CategoryKind.INCOME }, daysCounted(month, zone, nowMillis),
-    )
+    val expense = kindSummary(current.filter { it.type == CategoryKind.EXPENSE }, previous.filter { it.type == CategoryKind.EXPENSE })
+    val income = kindSummary(current.filter { it.type == CategoryKind.INCOME }, previous.filter { it.type == CategoryKind.INCOME })
     return Stage.Ready(SummaryUi(expense, income, net = income.total - expense.total, prevNet = income.prevTotal - expense.prevTotal))
 }
 
-/** Days the month's average divides by: elapsed so far for the live month, else its full length. */
+/** Days of [month] that have begun: up to today for the live month, else its full length. */
 internal fun daysCounted(month: Int, zone: ZoneId, nowMillis: Long): Int {
     val ym = yearMonthOf(month)
     val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
@@ -78,17 +69,8 @@ internal fun daysCounted(month: Int, zone: ZoneId, nowMillis: Long): Int {
 internal fun percentChange(current: Long, previous: Long): Int? =
     if (previous == 0L) null else ((current - previous) * 100 / abs(previous)).toInt()
 
-internal fun kindSummary(current: List<MonthCategoryTotal>, previous: List<MonthCategoryTotal>, periods: Int): KindSummary {
-    val total = current.sumOf { it.total }
-    val prev = previous.sumOf { it.total }
-    return KindSummary(
-        total = total,
-        prevTotal = prev,
-        deltaAmount = total - prev,
-        deltaPercent = percentChange(total, prev),
-        perPeriod = if (periods > 0) total / periods else 0L,
-    )
-}
+internal fun kindSummary(current: List<MonthCategoryTotal>, previous: List<MonthCategoryTotal>): KindSummary =
+    KindSummary(current.sumOf { it.total }, previous.sumOf { it.total })
 
 // ------------------------------------------------------------------ ACCOUNTS
 
@@ -311,12 +293,15 @@ fun buildCategoryCharts(
     val lastDay = daysCounted(month, zone, nowMillis).coerceAtMost(daysInMonth)
     val perDay = HashMap<Long, LongArray>()
     val perDayCount = HashMap<Long, LongArray>()
+    val income = LongArray(daysInMonth)
+    val expense = LongArray(daysInMonth)
     rows.forEach { row ->
         val id = row.categoryId ?: return@forEach
         val at = Instant.ofEpochMilli(row.occurredAt).atZone(zone)
         if (at.year * 100 + at.monthValue != month) return@forEach
         perDay.getOrPut(id) { LongArray(daysInMonth) }[at.dayOfMonth - 1] += row.amount
         perDayCount.getOrPut(id) { LongArray(daysInMonth) }[at.dayOfMonth - 1] += 1
+        (if (row.type == TradeType.INCOME) income else expense)[at.dayOfMonth - 1] += row.amount
     }
     fun runningLines(perId: Map<Long, LongArray>) = perId.map { (id, days) ->
         var running = 0L
@@ -332,5 +317,14 @@ fun buildCategoryCharts(
         perMonthCount.getOrPut(total.categoryId) { LongArray(months.size) }[i] += total.tradeCount.toLong()
     }
     fun monthLines(perId: Map<Long, LongArray>) = perId.map { (id, values) -> BalanceLine(id, "", OTHER_COLOR, values.asList()) }
-    return CategoryChartsUi(daysInMonth, runningLines(perDay), months, monthLines(perMonth), runningLines(perDayCount), monthLines(perMonthCount))
+    return CategoryChartsUi(
+        daysInMonth, runningLines(perDay), months, monthLines(perMonth), runningLines(perDayCount), monthLines(perMonthCount),
+        RunningTotalsUi(daysInMonth, runningSum(income, lastDay), runningSum(expense, lastDay)),
+    )
+}
+
+/** The first [count] of [values] added up as they go: 1, 2, 3 -> 1, 3, 6. */
+internal fun runningSum(values: LongArray, count: Int): List<Long> {
+    var running = 0L
+    return (0 until count).map { running += values[it]; running }
 }

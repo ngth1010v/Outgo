@@ -50,7 +50,7 @@ data class AnalysisUiState(
     val selected: AnalysisPage,
     val monthSummary: Map<Int, Stage<SummaryUi>> = emptyMap(),
     /** The month's transfer total, for the summary's transfer line; from the raw-trade load. */
-    val monthTransfers: Map<Int, Stage<Long>> = emptyMap(),
+    val monthTransfers: Map<Int, Stage<KindSummary>> = emptyMap(),
     /** The month's account balances, from the same load as [monthTransfers]. */
     val monthBalances: Map<Int, Stage<BalancesUi>> = emptyMap(),
     /** The month's Categories-group data, from the same load as [monthTransfers]. */
@@ -104,7 +104,7 @@ class AnalysisViewModel(
     private var accounts: Map<Long, Triple<String, Long?, Int>> = emptyMap()
 
     private val summaryCache = lru<Stage<SummaryUi>>()
-    private val transfersCache = lru<Stage<Long>>()
+    private val transfersCache = lru<Stage<KindSummary>>()
     private val balancesCache = lru<Stage<BalancesUi>>()
     private val categoriesCache = lru<Stage<CategoryChartsUi>>()
     private val tradeJobs = HashMap<Int, Job>()
@@ -252,7 +252,7 @@ class AnalysisViewModel(
     }
 
     private suspend fun publishSummary(months: List<Int>, totals: List<MonthCategoryTotal>) {
-        val computed = withContext(Dispatchers.Default) { months.associateWith { buildSummary(totals, it, zone) } }
+        val computed = withContext(Dispatchers.Default) { months.associateWith { buildSummary(totals, it) } }
         computed.forEach { (month, stage) -> summaryCache[month] = stage }
         _state.update { it.copy(monthSummary = summaryCache.toMap()) }
     }
@@ -279,12 +279,14 @@ class AnalysisViewModel(
             // Independent reads: run side by side (WAL lets them share the database).
             val rowsAsync = async { tradeRepository.amountsAndTimesForMonths(listOf(month), TRADE_TYPES) }
             val transfersAsync = async { tradeRepository.transferTotalsForMonths(listOf(month)) }
+            val prevTransfersAsync = async { tradeRepository.transferTotalsForMonths(listOf(MonthKey.minus(month, 1))) }
             val flowsAsync = async { tradeRepository.accountFlows(trend.first(), month) }
             val openingAsync = async { tradeRepository.balancesBefore(trend.first()) }
             val movesAsync = async { tradeRepository.accountMovesForMonth(month) }
             val categoryTotalsAsync = async { statDao.categoryMonthTotals(trend.first(), month) }
             val rows = rowsAsync.await()
             val transfers = transfersAsync.await()
+            val prevTransfers = prevTransfersAsync.await()
             val flows = flowsAsync.await()
             val opening = openingAsync.await()
             val moves = movesAsync.await()
@@ -297,7 +299,7 @@ class AnalysisViewModel(
                 )
                 balances to buildCategoryCharts(rows, categoryTotals, month, zone)
             }
-            transfersCache[month] = Stage.Ready(transfers.sumOf { it.total })
+            transfersCache[month] = Stage.Ready(KindSummary(transfers.sumOf { it.total }, prevTransfers.sumOf { it.total }))
             // Lines that sit at 0 all along are dropped, so none left means no money anywhere.
             balancesCache[month] = if (balances.balance.lines.isEmpty() && balances.daily.lines.isEmpty()) Stage.Empty else Stage.Ready(balances)
             categoriesCache[month] = if (charts.daily.isEmpty() && charts.monthly.isEmpty()) Stage.Empty else Stage.Ready(charts)
@@ -319,22 +321,26 @@ class AnalysisViewModel(
             val first = (year - YEAR_COUNT + 1) * 100 + 1
             val totalsAsync = async { statDao.observeMonthlyTotals((year - 1) * 100 + 1, last).first() }
             val transfersAsync = async { tradeRepository.transferTotalsForMonths(monthsBetween(year * 100 + 1, last)) }
+            // The same months of the year before, like the summary's totals.
+            val prevTransfersAsync = async { tradeRepository.transferTotalsForMonths(monthsBetween((year - 1) * 100 + 1, (year - 1) * 100 + last % 100)) }
             val flowsAsync = async { tradeRepository.accountFlows(first, last) }
             val openingAsync = async { tradeRepository.balancesBefore(first) }
             val categoryTotalsAsync = async { statDao.categoryMonthTotals(first, last) }
             val totals = totalsAsync.await()
             val transfers = transfersAsync.await()
+            val prevTransfers = prevTransfersAsync.await()
             val flows = flowsAsync.await()
             val opening = openingAsync.await()
             val categoryTotals = categoryTotalsAsync.await()
             val names = accounts
             val ui = withContext(Dispatchers.Default) {
                 YearUi(
-                    buildYearSummary(totals, year, last, live = last == currentMonth),
-                    transfers.sumOf { it.total },
+                    buildYearSummary(totals, year, last),
+                    KindSummary(transfers.sumOf { it.total }, prevTransfers.sumOf { it.total }),
                     buildYearBalances(flows, opening, year, last, names),
                     buildYearCategories(categoryTotals, year, last, live = last == currentMonth),
                     buildYearCategories(categoryTotals, year, last, live = last == currentMonth) { it.tradeCount.toLong() },
+                    buildYearRunning(totals, year, last),
                 )
             }
             yearCache[year] = if (ui.summary == null && ui.balances == null && ui.categories == null) Stage.Empty else Stage.Ready(ui)

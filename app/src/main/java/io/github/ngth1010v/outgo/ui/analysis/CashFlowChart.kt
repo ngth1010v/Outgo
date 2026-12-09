@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -140,8 +142,9 @@ fun CashFlowChart(
     // By value, like produceState's keys: an equal flow rebuilt (a setting that changes nothing drawn)
     // keeps the layout, since produceState does not start again for it.
     val layout = made?.takeIf { it.first == flow && it.second == caretTexts }?.third
-    val drawing = remember(layout, labels, units, style, density, metrics, detail) {
-        layout?.let { nodeDrawing(flow, it, caretTexts, labels, units, measurer, style, density, metrics, detail, size.width.toFloat(), size.height.toFloat()) }
+    val palette = CashPalette(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurfaceVariant)
+    val drawing = remember(layout, labels, units, style, density, metrics, detail, palette) {
+        layout?.let { nodeDrawing(flow, it, caretTexts, labels, units, measurer, style, density, metrics, detail, size.width.toFloat(), size.height.toFloat(), palette) }
     }
     val icons = rememberNodeIcons(flow)
     // Each node its own painter: a vector painter caches one size, so two nodes sharing one at
@@ -311,8 +314,35 @@ data class CashLabels(
     }
 }
 
-/** A node's colour: its own, or grey for the special kinds and the joined ones. */
-fun cashNodeColor(node: CashNode): Color = Color(node.color ?: OTHER_COLOR)
+/** What the nodes are drawn on, and the colour of the special kinds and the joined ones. */
+private data class CashPalette(val surface: Color, val other: Color)
+
+/**
+ * A node's colour: its own, or the theme's muted one for the special kinds and the joined ones.
+ * On a dark surface a colour too dark to stand out is lightened, see [readableOn].
+ */
+private fun cashNodeColor(node: CashNode, palette: CashPalette): Color =
+    node.color?.let { readableOn(Color(it), palette.surface) } ?: palette.other
+
+/** Contrast a node and its links keep against a dark surface; 3:1 is WCAG's floor for graphics. */
+private const val MIN_NODE_CONTRAST = 3f
+
+/**
+ * [color] as is on a light [surface]; on a dark one, mixed toward white until it stands at least
+ * [MIN_NODE_CONTRAST] off it, so a navy or purple category stays visible in dark mode.
+ */
+internal fun readableOn(color: Color, surface: Color): Color {
+    val back = surface.luminance()
+    if (back >= 0.5f) return color
+    fun contrast(c: Color) = (c.luminance() + 0.05f) / (back + 0.05f)
+    var mixed = color
+    var t = 0f
+    while (contrast(mixed) < MIN_NODE_CONTRAST && t < 1f) {
+        t += 0.05f
+        mixed = lerp(color, Color.White, t)
+    }
+    return mixed
+}
 
 /** How long the focus takes to move from one node to another. */
 private const val FOCUS_MS = 220
@@ -461,9 +491,8 @@ private fun netColor(node: CashNode): Color? = when {
 }
 
 /** Income links take the income's colour, spending links the spending's, transfers the sender's. */
-private fun linkColors(flow: CashFlowUi): List<Color> = flow.links.map { link ->
-    val to = flow.nodes[link.to]
-    if (to.column == CashColumn.USE) cashNodeColor(to) else cashNodeColor(flow.nodes[link.from])
+private fun linkColors(flow: CashFlowUi, nodeColor: List<Color>): List<Color> = flow.links.map { link ->
+    if (flow.nodes[link.to].column == CashColumn.USE) nodeColor[link.to] else nodeColor[link.from]
 }
 
 private fun nodeDrawing(
@@ -479,6 +508,7 @@ private fun nodeDrawing(
     detail: Boolean,
     width: Float,
     height: Float,
+    palette: CashPalette,
 ): NodeDrawing = with(density) {
     val n = flow.nodes.size
     val account = BooleanArray(n) { flow.nodes[it].column == CashColumn.ACCOUNT }
@@ -644,7 +674,8 @@ private fun nodeDrawing(
     // A caret (and an icon-only account) is small: its tap target reaches a finger's width around it.
     val finger = 6.dp.toPx()
     val hits = (0 until n).map { i -> if (account[i] && detail) body[i] else body[i].inflate(finger) }
-    NodeDrawing(g, body, shapes, icon, flow.nodes.map(::cashNodeColor), links, arrows.toList(), linkColors(flow), texts, focus, hits)
+    val nodeColor = flow.nodes.map { cashNodeColor(it, palette) }
+    NodeDrawing(g, body, shapes, icon, nodeColor, links, arrows.toList(), linkColors(flow, nodeColor), texts, focus, hits)
 }
 
 /** A path through the points ([x, y] pairs) with each corner rounded, [radius] at most. */

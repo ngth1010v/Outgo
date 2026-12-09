@@ -23,15 +23,14 @@ val <T> Stage<T>.dataOrNull: T? get() = (this as? Stage.Ready<T>)?.data
 
 // ------------------------------------------------------------------- summary
 
-/** One kind's headline numbers. [perPeriod] is per day. */
+/** One amount of the period against the period before: a kind's total, or the transfers'. */
 @Immutable
 data class KindSummary(
     val total: Long,
     val prevTotal: Long,
-    val deltaAmount: Long,
+    val deltaAmount: Long = total - prevTotal,
     /** Null when the previous period had nothing, see [percentChange]. */
-    val deltaPercent: Int?,
-    val perPeriod: Long,
+    val deltaPercent: Int? = percentChange(total, prevTotal),
 )
 
 @Immutable
@@ -40,9 +39,7 @@ data class SummaryUi(
     val income: KindSummary,
     val net: Long,
     val prevNet: Long,
-) {
-    fun of(mode: AnalysisMode): KindSummary = if (mode == AnalysisMode.INCOME) income else expense
-}
+)
 
 // ------------------------------------------------------------------- accounts
 
@@ -70,6 +67,10 @@ data class ShareRow(
     val share: Float?,
     val startAngle: Float,
     val sweepAngle: Float,
+    /** Which way this row's change counts as good, in place of its section's; see [deltaColor]. */
+    val kind: Int? = null,
+    /** A colour dot in place of an icon, for a row that has none (income, expense, net). */
+    val dot: Boolean = false,
 )
 
 /**
@@ -87,7 +88,17 @@ data class CategoryChartsUi(
     val monthly: List<BalanceLine>,
     val dailyCount: List<BalanceLine> = emptyList(),
     val monthlyCount: List<BalanceLine> = emptyList(),
+    /** The month's income and expense added up day by day, for the overview lines. */
+    val running: RunningTotalsUi? = null,
 )
+
+/**
+ * Income and expense added up from the period's start: a point per day of a month, or per month of
+ * a year. The live period stops at today, so the lists can be shorter than [points], the length of
+ * the x axis.
+ */
+@Immutable
+data class RunningTotalsUi(val points: Int, val income: List<Long>, val expense: List<Long>)
 
 /** One account's balance at the end of each month of [BalanceTrendUi.months]. */
 @Immutable

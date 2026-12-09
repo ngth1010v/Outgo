@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -83,22 +84,27 @@ fun chartContentHeight(type: ChartType): Dp {
     val density = LocalDensity.current
     fun line(style: androidx.compose.ui.text.TextStyle): Dp = with(density) { style.lineHeight.toDp() }
     val small = line(typography.bodySmall)
-    fun summary(smallLines: Int) =
-        line(typography.headlineMedium) + line(typography.bodyMedium) + small * smallLines + SummaryLineGap * (smallLines + 1)
+    // The summary's lines as a Text really lays them out: under a large font scale a line can come
+    // out a few dp taller than its lineHeight, and five of them would cut the last one off.
+    val measurer = rememberTextMeasurer()
+    fun measured(style: androidx.compose.ui.text.TextStyle): Dp =
+        with(density) { measurer.measure("Ag", style, maxLines = 1).size.height.toDp() }
     // A year chart is drawn like its month chart, at its height.
     return when (type.base ?: type) {
-        ChartType.SUMMARY -> summary(MONTH_SUMMARY_SMALL_LINES)
+        // Net, the comparison, then income, expense and transfers, all three in the small style.
+        ChartType.SUMMARY -> measured(typography.headlineMedium) + measured(typography.bodySmall) * 4 + SummaryLineGap * 4
         ChartType.ACCOUNT_DAILY, ChartType.SUBACCOUNT_DAILY, ChartType.ACCOUNT_MONTHS, ChartType.SUBACCOUNT_MONTHS,
         ChartType.EXPENSE_CATEGORY_DAILY, ChartType.EXPENSE_SUBCATEGORY_DAILY, ChartType.EXPENSE_CATEGORY_MONTHS,
         ChartType.EXPENSE_SUBCATEGORY_MONTHS, ChartType.INCOME_CATEGORY_DAILY, ChartType.INCOME_SUBCATEGORY_DAILY,
         ChartType.INCOME_CATEGORY_MONTHS, ChartType.INCOME_SUBCATEGORY_MONTHS,
+        ChartType.OVERVIEW_RUNNING, ChartType.OVERVIEW_RATE,
         ChartType.EXPENSE_CATEGORY_COUNT_DAILY, ChartType.EXPENSE_SUBCATEGORY_COUNT_DAILY,
         ChartType.INCOME_CATEGORY_COUNT_DAILY, ChartType.INCOME_SUBCATEGORY_COUNT_DAILY ->
             BalanceHeight + SectionGap + small
         ChartType.ACCOUNT_SHARE, ChartType.SUBACCOUNT_SHARE, ChartType.EXPENSE_CATEGORY_SHARE, ChartType.EXPENSE_SUBCATEGORY_SHARE,
         ChartType.INCOME_CATEGORY_SHARE, ChartType.INCOME_SUBCATEGORY_SHARE,
         ChartType.EXPENSE_CATEGORY_COUNT_SHARE, ChartType.EXPENSE_SUBCATEGORY_COUNT_SHARE,
-        ChartType.INCOME_CATEGORY_COUNT_SHARE, ChartType.INCOME_SUBCATEGORY_COUNT_SHARE -> ShareHeight
+        ChartType.INCOME_CATEGORY_COUNT_SHARE, ChartType.INCOME_SUBCATEGORY_COUNT_SHARE, ChartType.OVERVIEW_SHARE -> ShareHeight
         else -> insightContentHeight(type.base ?: type)
     }
 }
@@ -108,7 +114,6 @@ fun chartContentHeight(type: ChartType): Dp {
 fun chartHeight(type: ChartType): Dp = SectionTitleHeight + SectionGap + chartContentHeight(type)
 
 private val SummaryLineGap = 2.dp
-private const val MONTH_SUMMARY_SMALL_LINES = 2
 
 /** Which slice/row the user tapped; read through `derivedStateOf` at the call sites. */
 @Stable
@@ -297,81 +302,62 @@ fun <T> StageSection(
 
 // -------------------------------------------------------------------- summary
 
+/**
+ * The period's net (income - expense) on top, whether it is more or less than the period before's
+ * under it, then the income, the expense and the transfers, each with its change in percent.
+ */
 @Composable
 fun SummarySection(
     summary: SummaryUi,
-    mode: AnalysisMode,
-    /** The month's transfer total; null until the raw-trade load is in. */
-    transfers: Long?,
+    /** The period's transfers; null until the raw-trade load is in. */
+    transfers: KindSummary?,
     modifier: Modifier = Modifier,
-    /** The year page's: against last year, averaged per month. */
+    /** The year page's: against the same months of last year. */
     yearly: Boolean = false,
 ) {
-    val kind = summary.of(mode)
-    val kindType = if (mode == AnalysisMode.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
-    // Signed as money flows: expense out (-), income in (+), All mode the net of both.
-    val headline = when (mode) {
-        AnalysisMode.EXPENSE -> -kind.total
-        AnalysisMode.INCOME -> kind.total
-        AnalysisMode.ALL -> summary.net
-    }
-    val perPeriod = when (mode) {
-        AnalysisMode.EXPENSE -> -kind.perPeriod
-        AnalysisMode.INCOME -> kind.perPeriod
-        AnalysisMode.ALL -> summary.income.perPeriod - summary.expense.perPeriod
-    }
-    val description = summaryDescription(kind, mode, summary)
-
     val title = stringResource(if (yearly) R.string.analysis_year_summary_title else R.string.analysis_summary_title)
+    val net = Money.formatSigned(summary.net)
+    val comparison = comparisonText(summary.net - summary.prevNet, yearly)
+    // Each of the last three lines: its label on the left, the amount and its change on the right.
+    val income = stringResource(R.string.analysis_summary_income) to withPercent(Money.format(summary.income.total), summary.income.deltaPercent)
+    val expense = stringResource(R.string.analysis_summary_expense) to withPercent(Money.format(summary.expense.total), summary.expense.deltaPercent)
+    // Transfers arrive with the raw-trade stage; the line keeps its place until then.
+    val moved = stringResource(R.string.analysis_summary_transfers) to
+        (transfers?.let { withPercent(Money.format(it.total), it.deltaPercent) } ?: "—")
+    val description = (listOf(net, comparison) + listOf(income, expense, moved).map { "${it.first} ${it.second}" }).joinToString(". ")
     Section(title, modifier.semantics { contentDescription = description }) {
         Column(verticalArrangement = Arrangement.spacedBy(SummaryLineGap)) {
             Text(
-                Money.formatSigned(headline),
+                net,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = deltaColor(headline, CategoryKind.INCOME),
+                color = deltaColor(summary.net, CategoryKind.INCOME),
             )
-            // All mode compares the net (what is left), like its headline; the others their own kind.
-            val delta = if (mode == AnalysisMode.ALL) summary.net - summary.prevNet else kind.deltaAmount
-            val percent = if (mode == AnalysisMode.ALL) percentChange(summary.net, summary.prevNet) else kind.deltaPercent
-            Text(
-                comparisonText(mode, delta, percent, yearly),
-                style = MaterialTheme.typography.bodyMedium,
-                color = deltaColor(delta, if (mode == AnalysisMode.ALL) CategoryKind.INCOME else kindType),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            SummaryLine(stringResource(if (yearly) R.string.analysis_avg_per_month else R.string.analysis_avg_per_day, Money.formatSigned(perPeriod)))
-            // Transfers arrive with the raw-trade stage; the line keeps its height until then.
-            SummaryLine(stringResource(R.string.analysis_transfer_line, transfers?.let { Money.format(it) } ?: "—"))
+            SummaryLine(comparison, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+            SummaryAmount(income, IncomeGreen)
+            SummaryAmount(expense, ExpenseRed)
+            SummaryAmount(moved, MaterialTheme.colorScheme.onSurface)
         }
     }
 }
 
 @Composable
-private fun SummaryLine(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+private fun SummaryLine(text: String, style: androidx.compose.ui.text.TextStyle, color: Color) {
+    Text(text, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
+/** A label on the left, its amount on the right, one line. */
 @Composable
-private fun summaryDescription(kind: KindSummary, mode: AnalysisMode, summary: SummaryUi): String {
-    val total = if (mode == AnalysisMode.ALL) summary.net else kind.total
-    if (kind.prevTotal == 0L) {
-        return stringResource(R.string.analysis_cd_summary_no_baseline, Money.format(total))
+private fun SummaryAmount(line: Pair<String, String>, color: Color) {
+    val style = MaterialTheme.typography.bodySmall
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(line.first, Modifier.weight(1f), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(line.second, style = style, color = color, maxLines = 1)
     }
-    val direction = if (kind.deltaAmount >= 0) {
-        stringResource(R.string.analysis_cd_more, Money.format(kotlin.math.abs(kind.deltaAmount)))
-    } else {
-        stringResource(R.string.analysis_cd_less, Money.format(kotlin.math.abs(kind.deltaAmount)))
-    }
-    return stringResource(R.string.analysis_cd_summary, Money.format(total), direction)
 }
+
+/** "3,300$ (+5%)"; "(—)" when the period before had nothing (see [percentChange]). */
+private fun withPercent(text: String, percent: Int?): String = "$text (${signedPercent(percent)})"
 
 /** "+25%"; "—" with no baseline to compare with (see [percentChange]). */
 private fun signedPercent(percent: Int?): String = when {
@@ -380,22 +366,12 @@ private fun signedPercent(percent: Int?): String = when {
     else -> "$percent%"
 }
 
-/**
- * The summary's comparison, in words so its sign can't be misread against the headline's: "Spent
- * 50$ more than last month (+25%)". The percent is left out when the period before had nothing.
- */
+/** "Kept 50$ more than last month", in words so its sign can't be misread against the headline's. */
 @Composable
-private fun comparisonText(mode: AnalysisMode, delta: Long, percent: Int?, yearly: Boolean): String {
+private fun comparisonText(delta: Long, yearly: Boolean): String {
     val period = stringResource(if (yearly) R.string.analysis_cmp_last_year else R.string.analysis_cmp_last_month)
     if (delta == 0L) return stringResource(R.string.analysis_cmp_same, period)
-    val more = delta > 0
-    val res = when (mode) {
-        AnalysisMode.EXPENSE -> if (more) R.string.analysis_cmp_spent_more else R.string.analysis_cmp_spent_less
-        AnalysisMode.INCOME -> if (more) R.string.analysis_cmp_earned_more else R.string.analysis_cmp_earned_less
-        AnalysisMode.ALL -> if (more) R.string.analysis_cmp_net_more else R.string.analysis_cmp_net_less
-    }
-    val text = stringResource(res, Money.format(kotlin.math.abs(delta)), period)
-    return if (percent == null) text else "$text (${signedPercent(percent)})"
+    return stringResource(if (delta > 0) R.string.analysis_cmp_net_more else R.string.analysis_cmp_net_less, Money.format(kotlin.math.abs(delta)), period)
 }
 
 // ------------------------------------------------------------- daily lines
@@ -410,6 +386,7 @@ private fun DailyLines(
     modifier: Modifier,
     xLabels: List<String>?,
     counts: Boolean,
+    percent: Boolean,
 ) {
     Section(title, modifier.semantics { contentDescription = description }) {
         if (lines.isEmpty()) {
@@ -427,8 +404,9 @@ private fun DailyLines(
                 onFocus = focus::toggle,
                 xLabels = xLabels,
                 counts = counts,
+                percent = percent,
             )
-            AccountLegend(lines, focus.rootId, focus::toggle, counts = counts)
+            AccountLegend(lines, focus.rootId, focus::toggle, counts = counts, percent = percent)
         }
     }
 }
@@ -448,12 +426,14 @@ internal fun AccountLegend(
     strokeSamples: Boolean = false,
     /** The values are trade counts, not money: only the full-screen rows show them. */
     counts: Boolean = false,
+    /** The values are whole percents, likewise. */
+    percent: Boolean = false,
 ) {
     val anyFocused = focusedId != null && lines.any { it.accountId == focusedId }
     // Full screen has the room for a row per line with its latest value; a key without values
     // (a colour per kind of bar) stays a single row.
     if (LocalFullscreenChart.current != null && lines.any { it.values.isNotEmpty() }) {
-        LegendRows(lines, focusedId, anyFocused, onFocus, strokeSamples, counts)
+        LegendRows(lines, focusedId, anyFocused, onFocus, strokeSamples, counts, percent)
         return
     }
     val clear = if (onFocus == null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { onFocus(null) } }
@@ -515,6 +495,7 @@ private fun LegendRows(
     onFocus: ((Long?) -> Unit)?,
     strokeSamples: Boolean,
     counts: Boolean,
+    percent: Boolean,
 ) {
     // Under a plot: all the room but the plot and the gap above this list.
     val height = listHeight(0.dp, reserve = plotHeight() + SectionGap)
@@ -550,7 +531,11 @@ private fun LegendRows(
                 if (value != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (counts) stringResource(R.string.analysis_trades_count, value.toInt()) else Money.format(value),
+                        when {
+                            percent -> "$value%"
+                            counts -> stringResource(R.string.analysis_trades_count, value.toInt())
+                            else -> Money.format(value)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -579,9 +564,11 @@ fun BalanceDaysSection(
     /** A name per point, for a line per month of a year; null labels the days. */
     xLabels: List<String>? = null,
     counts: Boolean = false,
+    /** The values are whole percents. */
+    percent: Boolean = false,
 ) {
     val description = stringResource(R.string.analysis_cd_daily_lines, title, lines.size)
-    DailyLines(title, description, lines, daysInMonth, animate, modifier, xLabels, counts)
+    DailyLines(title, description, lines, daysInMonth, animate, modifier, xLabels, counts, percent)
 }
 
 /** Month-end balances of the last months, stacked per month in the accounts' own order. */
@@ -690,7 +677,13 @@ private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int,
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconView(iconId = row.iconId, size = 24.dp, color = row.color)
+        if (row.dot) {
+            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(12.dp).background(Color(row.color), androidx.compose.foundation.shape.CircleShape))
+            }
+        } else {
+            IconView(iconId = row.iconId, size = 24.dp, color = row.color)
+        }
         Spacer(Modifier.width(6.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(row.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -721,7 +714,7 @@ private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int,
             Text(
                 "$delta (${signedPercent(row.deltaPercent)})",
                 style = MaterialTheme.typography.labelSmall,
-                color = deltaColor(row.delta, kind),
+                color = deltaColor(row.delta, row.kind ?: kind),
                 maxLines = 1,
             )
         }

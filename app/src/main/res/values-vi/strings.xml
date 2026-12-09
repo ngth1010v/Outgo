@@ -221,22 +221,20 @@
     <string name="analysis_period_month">%1$s, %2$d</string>
     <string name="analysis_mode_month">Tháng</string>
     <string name="analysis_mode_year">Năm</string>
-    <string name="analysis_transfer_line">Đã chuyển %1$s giữa các tài khoản</string>
     <string name="analysis_summary_title">Tổng quan tháng</string>
-    <string name="analysis_avg_per_day">%1$s mỗi ngày</string>
+    <string name="analysis_summary_income">Thu</string>
+    <string name="analysis_summary_expense">Chi</string>
+    <string name="analysis_summary_transfers">Chuyển khoản</string>
+    <string name="analysis_overview_net">Còn lại</string>
+    <string name="analysis_overview_kept">Giữ lại</string>
+    <string name="analysis_overview_running_title">Thu, chi và còn lại</string>
+    <string name="analysis_overview_rate_title">Tỷ lệ thu nhập giữ lại</string>
+    <string name="analysis_overview_share_title">Thu so với chi</string>
     <string name="analysis_cmp_last_month">tháng trước</string>
     <string name="analysis_cmp_last_year">năm trước</string>
-    <string name="analysis_cmp_spent_more">Chi nhiều hơn %2$s %1$s</string>
-    <string name="analysis_cmp_spent_less">Chi ít hơn %2$s %1$s</string>
-    <string name="analysis_cmp_earned_more">Thu nhiều hơn %2$s %1$s</string>
-    <string name="analysis_cmp_earned_less">Thu ít hơn %2$s %1$s</string>
     <string name="analysis_cmp_net_more">Còn lại nhiều hơn %2$s %1$s</string>
     <string name="analysis_cmp_net_less">Còn lại ít hơn %2$s %1$s</string>
     <string name="analysis_cmp_same">Bằng %1$s</string>
-    <string name="analysis_cd_summary">%1$s, %2$s so với tháng trước</string>
-    <string name="analysis_cd_summary_no_baseline">%1$s</string>
-    <string name="analysis_cd_more">nhiều hơn %1$s</string>
-    <string name="analysis_cd_less">ít hơn %1$s</string>
 
     <string name="setting_section_general">Chung</string>
     <string name="setting_language">Ngôn ngữ</string>
@@ -559,9 +557,18 @@
     <string name="analysis_info_category_months_about">Tổng %1$s của %2$s trong 5 tháng gần nhất, xếp chồng thành một cột mỗi tháng.</string>
     <string name="analysis_info_category_months_meaning">Cho thấy xu hướng %1$s của bạn và tỷ trọng các danh mục thay đổi thế nào qua từng tháng.</string>
     <string name="analysis_info_category_months_how">Vuốt ngang qua các cột để xem tổng của từng tháng. Dùng cài đặt (bánh răng) để ẩn bớt danh mục.</string>
-    <string name="analysis_info_summary_about">Tháng này qua các con số: tổng của loại chọn trong cài đặt (bánh răng), mức thay đổi so với tháng trước, trung bình mỗi ngày và số tiền đã chuyển giữa các tài khoản.</string>
-    <string name="analysis_info_summary_meaning">Với Tất cả, tổng là thu nhập trừ chi tiêu: số tiền tháng này để lại cho bạn. Ở tháng hiện tại, trung bình mỗi ngày chia cho số ngày đã qua. Chuyển khoản chỉ di chuyển tiền giữa các tài khoản của bạn nên không tính là chi tiêu hay thu nhập.</string>
-    <string name="analysis_info_summary_how">Chọn Chi, Thu hoặc Tất cả trong cài đặt (bánh răng). Màu xanh là tốt cho bạn, màu đỏ là không: chi nhiều hơn tháng trước hiện màu đỏ, thu nhiều hơn hiện màu xanh.</string>
+    <string name="analysis_info_summary_about">Tháng này trong năm dòng: số tiền còn lại (net), nhiều hay ít hơn tháng trước, rồi tổng thu, tổng chi và số tiền đã chuyển giữa các tài khoản của bạn.</string>
+    <string name="analysis_info_summary_meaning">Còn lại = thu - chi của tháng. Thu và chi là tổng các danh mục thu và chi của bạn; chuyển khoản trả từ một ngân sách được tính là chi. Điều chỉnh số dư không được tính. Chuyển khoản chỉ di chuyển tiền giữa các tài khoản của bạn nên không phải thu hay chi: nó có dòng riêng.</string>
+    <string name="analysis_info_summary_how">Phần trăm sau mỗi dòng là mức thay đổi so với cả tháng trước: (tháng này - tháng trước) ÷ tháng trước. Với tháng đang diễn ra, đó là so một phần tháng với cả tháng. Tháng trước không có gì thì không có phần trăm (—). Thu luôn màu xanh, chi luôn màu đỏ; còn lại màu xanh khi trên 0 và đỏ khi dưới 0.</string>
+    <string name="analysis_info_overview_running_about">Thu, chi và còn lại của tháng này, mỗi đường cộng dồn theo ngày từ ngày 1.</string>
+    <string name="analysis_info_overview_running_meaning">Mỗi điểm là tổng tính đến điểm đó: từ ngày 1 (tháng 1 ở trang năm). Còn lại = thu - chi tính đến lúc đó: trên 0 là bạn đang giữ được tiền, dưới 0 là đã chi nhiều hơn số tiền vào. Số liệu lấy từ các danh mục thu và chi như ở phần tổng quan; chuyển khoản và điều chỉnh số dư không được tính.</string>
+    <string name="analysis_info_overview_running_how">Kỳ đang diễn ra dừng ở hôm nay. Chạm một đường để làm nổi nó và xem giá trị mới nhất trên trục; vuốt ngang để đọc từng điểm.</string>
+    <string name="analysis_info_overview_rate_about">Phần trăm thu nhập tháng này bạn đã giữ lại, theo từng ngày.</string>
+    <string name="analysis_info_overview_rate_meaning">Mỗi điểm là (thu - chi) ÷ thu, cả hai cộng dồn từ đầu kỳ đến điểm đó. 100% là chưa chi gì, 0% là chi đúng bằng số tiền vào, dưới 0 là chi nhiều hơn. Đường bắt đầu từ điểm đầu tiên có thu, vì trước đó không có gì để chia.</string>
+    <string name="analysis_info_overview_rate_how">Xem điểm cuối của đường: đó là tỉ lệ tính đến nay. Đường đi xuống là lúc chi nhiều; đi lên là lúc có tiền vào. Vuốt ngang để đọc từng điểm.</string>
+    <string name="analysis_info_overview_share_about">Thu và chi tháng này trong một hình tròn: bên nào lớn hơn là cả hình tròn, chia thành bên nhỏ hơn và phần còn lại.</string>
+    <string name="analysis_info_overview_share_meaning">Nếu thu nhiều hơn chi, cả hình tròn là thu (100%): lát đỏ là chi, lát xanh là phần còn lại (thu - chi) bạn giữ được. Nếu chi nhiều hơn thu, cả hình tròn là chi (100%): lát xanh là phần thu đã bù được, lát đỏ là phần còn lại, tức phần chi vượt quá thu. Mỗi phần trăm tính theo cả hình tròn, và các dòng bên phải xếp từ phần trăm lớn nhất xuống.</string>
+    <string name="analysis_info_overview_share_how">Chạm Thu, Chi hoặc Còn lại bên phải, hoặc một lát, để làm nổi nó và làm mờ phần còn lại; chọn dòng 100% chỉ chọn dòng đó. Dưới mỗi số tiền là mức thay đổi so với kỳ trước.</string>
     <string name="analysis_info_trade_calendar_about">Tháng hiển thị dạng lịch, mỗi ngày được tô đậm nhạt theo số tiền phát sinh trong ngày.</string>
     <string name="analysis_info_trade_calendar_meaning">Ngày càng đậm thì càng nhiều tiền. Với Chi là chi tiêu (đỏ), với Thu là thu nhập (xanh), với Tất cả là chênh lệch trong ngày: xanh khi tiền vào nhiều hơn tiền ra, đỏ khi ngược lại. Nhìn ra những ngày nặng giúp bạn biết điều gì chi phối tháng của mình.</string>
     <string name="analysis_info_trade_calendar_how">Chạm vào một ngày để xem tổng tiền và số giao dịch, rồi chạm Xem để mở danh sách giao dịch của ngày đó trong Lịch sử. Dòng bên dưới lịch cho biết ngày nhiều nhất. Chọn loại trong cài đặt (bánh răng).</string>
@@ -621,7 +628,9 @@
     <string name="setting_predict_confidence_desc">Thấp hơn: nhiều gợi ý hơn. Cao hơn: chỉ gợi ý chắc chắn.</string>
     <!-- Analysis: year page -->
     <string name="analysis_year_summary_title">Tổng quan năm</string>
-    <string name="analysis_avg_per_month">%1$s mỗi tháng</string>
+    <string name="analysis_year_overview_running_title">Thu, chi, còn lại trong năm</string>
+    <string name="analysis_year_overview_rate_title">Tỷ lệ giữ lại theo tháng</string>
+    <string name="analysis_year_overview_share_title">Thu so với chi trong năm</string>
     <string name="analysis_cover_share_year">Năm nay: %1$d%% chi tiêu nằm trong ngân sách</string>
     <string name="analysis_short_monthly">theo tháng</string>
     <string name="analysis_short_years">5 năm</string>
@@ -674,9 +683,12 @@
     <string name="analysis_info_year_category_years_about">Tổng %1$s của %2$s trong 5 năm gần nhất, xếp chồng thành một cột mỗi năm. Cột năm nay là từ đầu năm tới nay.</string>
     <string name="analysis_info_year_category_years_meaning">Cho thấy xu hướng dài hạn của %1$s và tỷ trọng các danh mục thay đổi qua từng năm.</string>
     <string name="analysis_info_year_category_years_how">Vuốt ngang qua các cột để xem tổng của một năm. Dùng cài đặt (bánh răng) để ẩn danh mục.</string>
-    <string name="analysis_info_year_summary_about">Cả năm qua các con số: tổng của loại chọn trong cài đặt (bánh răng), mức thay đổi so với năm trước, trung bình mỗi tháng và số tiền chuyển giữa các tài khoản của bạn.</string>
-    <string name="analysis_info_year_summary_meaning">Với Tất cả, tổng là thu nhập trừ chi tiêu: phần năm đó để lại cho bạn. Với năm hiện tại, mức thay đổi so với cùng các tháng của năm trước. Trung bình mỗi tháng chỉ chia cho các tháng có giao dịch loại đó, và tháng đang diễn ra chỉ được tính khi đã kết thúc. Chuyển khoản không được tính là chi tiêu hay thu nhập.</string>
-    <string name="analysis_info_year_summary_how">Chọn Chi, Thu hoặc Tất cả trong cài đặt (bánh răng). Xanh là tốt cho bạn, đỏ là không: chi nhiều hơn năm trước hiện đỏ, thu nhiều hơn hiện xanh.</string>
+    <string name="analysis_info_year_summary_about">Cả năm trong năm dòng: số tiền còn lại (net), nhiều hay ít hơn năm trước, rồi tổng thu, tổng chi và số tiền đã chuyển giữa các tài khoản của bạn.</string>
+    <string name="analysis_info_year_summary_meaning">Còn lại = thu - chi của năm. Thu và chi là tổng các danh mục thu và chi của bạn; chuyển khoản trả từ một ngân sách được tính là chi. Điều chỉnh số dư không được tính. Chuyển khoản chỉ di chuyển tiền giữa các tài khoản của bạn nên không phải thu hay chi: nó có dòng riêng.</string>
+    <string name="analysis_info_year_summary_how">Phần trăm sau mỗi dòng là mức thay đổi so với cùng các tháng của năm trước: (năm nay - năm trước) ÷ năm trước. Với năm hiện tại, đó là từ tháng 1 đến tháng này, tính cả tháng này ở cả hai năm. Năm trước không có gì thì không có phần trăm (—). Thu luôn màu xanh, chi luôn màu đỏ; còn lại màu xanh khi trên 0 và đỏ khi dưới 0.</string>
+    <string name="analysis_info_year_overview_running_about">Thu, chi và còn lại của năm nay, mỗi đường cộng dồn theo tháng từ tháng 1.</string>
+    <string name="analysis_info_year_overview_rate_about">Phần trăm thu nhập năm nay bạn đã giữ lại, theo từng tháng.</string>
+    <string name="analysis_info_year_overview_share_about">Thu và chi năm nay trong một hình tròn: bên nào lớn hơn là cả hình tròn, chia thành bên nhỏ hơn và phần còn lại; mức thay đổi dưới mỗi số tiền là so với cùng các tháng của năm trước.</string>
     <string name="analysis_info_year_trade_week_about">Các giao dịch trong năm theo thứ trong tuần (hàng) và khung bốn giờ trong ngày (cột).</string>
     <string name="analysis_info_year_trade_sizes_about">Các giao dịch trong năm chia nhóm theo quy mô. Mỗi nhóm có hai cột: tỷ lệ số giao dịch và tỷ lệ số tiền.</string>
     <string name="analysis_info_year_trade_top_about">10 giao dịch lớn nhất trong năm, lớn nhất trước.</string>
