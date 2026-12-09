@@ -40,3 +40,6 @@ __pycache__/
 
 # Guide image tool: frame sheets and databases
 /tools/guide-images/work/
+
+# Third-party QA reports (confidential, per the report itself)
+/docs/PrimeTestLab-Report-*.pdf
