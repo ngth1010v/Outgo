@@ -73,7 +73,7 @@ fun OutgoRoot(openSetting: Boolean = false) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val onTabs = backStackEntry?.destination?.route.let { it == null || it == Routes.TABS }
     val focusManager = LocalFocusManager.current
-    // An editor pushed on top with unsaved changes asks before a tab takes the user away from it.
+    // An editor pushed on top with unsaved changes (or History's selection) asks before a tab takes the user away from it.
     val leaveGuard = remember { LeaveGuard() }
     fun selectTab(route: String) {
         // Read now, not as composed: the bottom bar can hold on to an older copy of this function,
@@ -85,7 +85,9 @@ fun OutgoRoot(openSetting: Boolean = false) {
             tab = route
             if (pushed) navController.popBackStack(Routes.TABS, inclusive = false)
         }
-        if (pushed) leaveGuard.leave(::go) else go()
+        if (!pushed && route == tab) return
+        // Asks first while a pushed editor has unsaved changes, or History has trades selected to delete.
+        leaveGuard.leave(::go)
     }
 
     BackHandler(enabled = onTabs && tab != Routes.TRADE) { selectTab(Routes.TRADE) }

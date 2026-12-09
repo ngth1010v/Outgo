@@ -877,4 +877,17 @@
     <string name="common_error_icon">Choose an icon</string>
     <!-- A drag that would put two rows of the same name in one group -->
     <string name="tree_move_name_taken">%1$s already has one called %2$s</string>
+    <!-- History: row actions and delete mode -->
+    <string name="history_select_to_delete">Select transactions to delete</string>
+    <string name="history_clear_selection">Clear</string>
+    <string name="history_delete_selected">Delete all (%1$d)</string>
+    <string name="history_leave_selection_title">Leave delete mode?</string>
+    <string name="history_leave_selection_message">The transactions you selected will be unselected.</string>
+    <string name="history_leave_selection_confirm">Leave</string>
+    <string name="history_leave_selection_stay">Stay</string>
+    <plurals name="history_delete_selected_title">
+        <item quantity="one">Delete %1$d transaction?</item>
+        <item quantity="other">Delete %1$d transactions?</item>
+    </plurals>
+    <string name="history_delete_selected_message">This can\'t be undone.</string>
 </resources>

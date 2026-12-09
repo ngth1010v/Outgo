@@ -102,6 +102,9 @@ internal fun HistoryFilterRow(
     budgets: List<BudgetWithProgress>,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Whether delete mode is on; its trash icon (at the end) is shown only with [onDeleteMode]. */
+    deleteMode: Boolean = false,
+    onDeleteMode: (() -> Unit)? = null,
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -172,6 +175,16 @@ internal fun HistoryFilterRow(
                 tint = if (filter.isEmpty) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp),
             )
+        }
+        if (onDeleteMode != null) {
+            IconButton(onClick = onDeleteMode, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    painterResource(R.drawable.ph_trash),
+                    contentDescription = stringResource(R.string.history_select_to_delete),
+                    tint = if (deleteMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }

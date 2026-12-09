@@ -1,6 +1,21 @@
 package io.github.ngth1010v.outgo.ui.history
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.ngth1010v.outgo.ui.component.ConfirmDialog
+import io.github.ngth1010v.outgo.ui.component.rememberDiscardGuard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -147,6 +162,26 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
     val budgets by remember { container.budgetRepository.observeWithProgress(MonthKey.current()) }
         .collectAsStateWithLifecycle(emptyList())
     var showFilter by rememberSaveable { mutableStateOf(false) }
+    // Trades waiting for the delete dialog; true: delete mode's "Delete all".
+    var pendingDelete by remember { mutableStateOf<Pair<Set<Long>, Boolean>?>(null) }
+    val openTrade by rememberUpdatedState(onOpenTrade)
+    val actions = remember { HistoryRowActions(onEdit = { openTrade(it) }, onDelete = { pendingDelete = setOf(it) to false }) }
+    fun exitSelection() {
+        actions.selecting = false
+        actions.selected = emptySet()
+    }
+    // Leaving the tab (or opening a trade) shuts a swiped row and drops delete mode with its selection.
+    LaunchedEffect(visible) { if (!visible) actions.reset() }
+    // With trades selected, leaving delete mode (its icon, Back, another tab) asks first.
+    val leaveSelection = rememberDiscardGuard(
+        dirty = visible && actions.selected.isNotEmpty(),
+        onLeave = ::exitSelection,
+        title = stringResource(R.string.history_leave_selection_title),
+        message = stringResource(R.string.history_leave_selection_message),
+        confirmLabel = stringResource(R.string.history_leave_selection_confirm),
+        dismissLabel = stringResource(R.string.history_leave_selection_stay),
+    )
+    BackHandler(enabled = visible && actions.selecting && actions.selected.isEmpty()) { exitSelection() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val onRetry: (TradeEntity) -> Unit = { trade ->
@@ -160,8 +195,11 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
         }
     }
     LoadMoreOnScrollEnd(listState, state.canLoadMore, viewModel::loadMore)
-    // A new filter shows its list from the top.
-    LaunchedEffect(state.filter) { listState.scrollToItem(0) }
+    // A new filter shows its list from the top, with nothing selected.
+    LaunchedEffect(state.filter) {
+        listState.scrollToItem(0)
+        actions.selected = emptySet()
+    }
 
     Scaffold(topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.nav_history)) }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -169,10 +207,20 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
                 state.filter, state.accountsById, state.categoriesById, budgets,
                 onOpen = { showFilter = true },
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 8.dp),
+                deleteMode = actions.selecting,
+                onDeleteMode = {
+                    if (actions.selecting) {
+                        leaveSelection()
+                    } else {
+                        actions.swipedId = null
+                        actions.selecting = true
+                    }
+                },
             )
             LazyColumn(
                 state = listState,
-                modifier = Modifier.weight(1f).fillMaxSize().padding(horizontal = 16.dp),
+                modifier = Modifier.weight(1f).fillMaxSize().padding(horizontal = 16.dp)
+                    .onGloballyPositioned { actions.listBottom = it.boundsInWindow().bottom.toInt() },
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -191,10 +239,38 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
                         }
                     }
                 } else {
-                    historyItems(state.items, state.categoriesById, state.accountsById, onOpenTrade, onRetry = onRetry, openingIds = state.openingIds)
+                    historyItems(
+                        state.items, state.categoriesById, state.accountsById, onOpenTrade,
+                        onRetry = onRetry, openingIds = state.openingIds, actions = actions,
+                    )
                 }
             }
+            AnimatedVisibility(actions.selecting, enter = expandVertically(), exit = shrinkVertically()) {
+                SelectionBar(
+                    count = actions.selected.size,
+                    onClear = { actions.selected = emptySet() },
+                    onDelete = { pendingDelete = actions.selected to true },
+                )
+            }
         }
+    }
+    pendingDelete?.let { (ids, bulk) ->
+        ConfirmDialog(
+            title = if (bulk) {
+                pluralStringResource(R.plurals.history_delete_selected_title, ids.size, ids.size)
+            } else {
+                stringResource(R.string.history_delete_confirm_title)
+            },
+            message = if (bulk) stringResource(R.string.history_delete_selected_message) else "",
+            confirmLabel = stringResource(R.string.common_delete),
+            onConfirm = {
+                viewModel.delete(ids)
+                pendingDelete = null
+                actions.swipedId = null
+                if (bulk) exitSelection()
+            },
+            onDismiss = { pendingDelete = null },
+        )
     }
     if (showFilter) {
         HistoryFilterSheet(
@@ -202,5 +278,32 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
             onChange = viewModel::setFilter,
             onDismiss = { showFilter = false },
         )
+    }
+}
+
+/** Delete mode's bar, right above the bottom bar: "Clear" unselects, "Delete all (n)" asks, then deletes. */
+@Composable
+private fun SelectionBar(count: Int, onClear: () -> Unit, onDelete: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(onClick = onClear, enabled = count > 0, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.history_clear_selection), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Button(
+            onClick = onDelete,
+            enabled = count > 0,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+            ),
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(stringResource(R.string.history_delete_selected, count), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

@@ -33,10 +33,17 @@ val LocalLeaveGuard = staticCompositionLocalOf { LeaveGuard() }
 /**
  * Leaving an editor with unsaved changes asks first. Returns what the editor's Cancel buttons
  * call; the system Back and a bottom-bar tab (through [LocalLeaveGuard]) are caught too, but only
- * while [dirty] (a clean editor just closes).
+ * while [dirty] (a clean editor just closes). The dialog's texts default to "Discard changes?".
  */
 @Composable
-fun rememberDiscardGuard(dirty: Boolean, onLeave: () -> Unit): () -> Unit {
+fun rememberDiscardGuard(
+    dirty: Boolean,
+    onLeave: () -> Unit,
+    title: String = stringResource(R.string.discard_title),
+    message: String = stringResource(R.string.discard_message),
+    confirmLabel: String = stringResource(R.string.discard_confirm),
+    dismissLabel: String = stringResource(R.string.discard_keep_editing),
+): () -> Unit {
     val leave by rememberUpdatedState(onLeave)
     // What a "Discard" runs: leaving by Cancel/Back, or the tab the user tapped.
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -49,10 +56,10 @@ fun rememberDiscardGuard(dirty: Boolean, onLeave: () -> Unit): () -> Unit {
     BackHandler(enabled = dirty) { pending = { leave() } }
     pending?.let { action ->
         ConfirmDialog(
-            title = stringResource(R.string.discard_title),
-            message = stringResource(R.string.discard_message),
-            confirmLabel = stringResource(R.string.discard_confirm),
-            dismissLabel = stringResource(R.string.discard_keep_editing),
+            title = title,
+            message = message,
+            confirmLabel = confirmLabel,
+            dismissLabel = dismissLabel,
             onConfirm = {
                 pending = null
                 action()

@@ -29,6 +29,10 @@ interface TradeDao {
     @Delete
     suspend fun delete(trade: TradeEntity)
 
+    /** In one transaction: all deleted or none. */
+    @Delete
+    suspend fun deleteAll(trades: List<TradeEntity>)
+
     @Query("SELECT * FROM trade WHERE id = :id")
     suspend fun findById(id: Long): TradeEntity?
 

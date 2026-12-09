@@ -2,6 +2,7 @@ package io.github.ngth1010v.outgo.ui.history
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.ngth1010v.outgo.ui.theme.OnPendingContainer
@@ -110,6 +111,8 @@ internal fun LazyListScope.historyItems(
     onRemove: ((Long) -> Unit)? = null,
     /** By trade id: why the row can't be saved, shown as a warning row (the draft list). */
     warnings: Map<Long, String> = emptyMap(),
+    /** The History tab's swipe, long-press menu and delete mode; null: a row only opens on a tap. */
+    actions: HistoryRowActions? = null,
 ) {
     items(
         items = items,
@@ -122,7 +125,7 @@ internal fun LazyListScope.historyItems(
                 is HistoryListItem.Row -> "history_row"
             }
         },
-    ) { item -> HistoryItem(item, categoriesById, accountsById, onOpenTrade, rowModifier, onRetry, openingIds, onRemove, warnings) }
+    ) { item -> HistoryItem(item, categoriesById, accountsById, onOpenTrade, rowModifier, onRetry, openingIds, onRemove, warnings, actions) }
 }
 
 internal fun historyItemKey(item: HistoryListItem): String = when (item) {
@@ -146,10 +149,12 @@ internal fun HistoryItem(
     openingIds: Set<Long> = emptySet(),
     onRemove: ((Long) -> Unit)? = null,
     warnings: Map<Long, String> = emptyMap(),
+    actions: HistoryRowActions? = null,
 ) {
     when (item) {
         is HistoryListItem.Header -> Row(
-            modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
+            // Faded with the other rows while one row's long-press menu is open.
+            modifier = modifier.fillMaxWidth().alpha(if (actions?.menuId != null) 0.35f else 1f).padding(top = 8.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -180,6 +185,18 @@ internal fun HistoryItem(
             val category = categoriesById[item.trade.categoryId ?: item.trade.offsetCategoryId]
             val fromAccount = accountsById[item.trade.accountId]
             val toBudget = categoriesById[item.trade.toCategoryId]
+            if (actions != null) {
+                val trade = item.trade
+                ActionTradeRow(trade, actions, modifier) { content ->
+                    TradeRowContent(
+                        trade, category, fromAccount?.name.orEmpty(),
+                        category?.let { c -> listOfNotNull(categoriesById[c.parentId]?.name, c.name).joinToString("/") },
+                        toBudget, toBudget?.let { c -> listOfNotNull(categoriesById[c.parentId]?.name, c.name).joinToString("/") },
+                        fromAccount, accountsById[trade.toAccountId], null, content, onRetry, trade.id in openingIds,
+                    )
+                }
+                return
+            }
             TradeRow(
             trade = item.trade,
             category = category,
@@ -284,7 +301,7 @@ private fun TradeRow(
 }
 
 @Composable
-private fun TradeRowContent(
+internal fun TradeRowContent(
     trade: TradeEntity,
     category: CategoryEntity?,
     fromPath: String,

@@ -207,6 +207,15 @@ class HistoryViewModel(
         }
     }
 
+    /** Deletes the listed trades of [ids] in one go, then re-reads the list. */
+    fun delete(ids: Set<Long>) {
+        val rows = _state.value.trades.filter { it.id in ids }
+        viewModelScope.launch {
+            tradeRepository.deleteAll(rows)
+            refresh()
+        }
+    }
+
     fun loadMore() {
         val s = _state.value
         if (s.isLoadingMore || !s.canLoadMore || s.trades.isEmpty()) return

@@ -858,4 +858,16 @@
     <string name="common_error_icon">Chọn một icon</string>
     <!-- A drag that would put two rows of the same name in one group -->
     <string name="tree_move_name_taken">%1$s đã có mục tên %2$s</string>
+    <!-- History: row actions and delete mode -->
+    <string name="history_select_to_delete">Chọn giao dịch để xoá</string>
+    <string name="history_clear_selection">Bỏ chọn</string>
+    <string name="history_delete_selected">Xoá tất cả (%1$d)</string>
+    <string name="history_leave_selection_title">Thoát chế độ xoá?</string>
+    <string name="history_leave_selection_message">Các giao dịch đã chọn sẽ bị bỏ chọn.</string>
+    <string name="history_leave_selection_confirm">Thoát</string>
+    <string name="history_leave_selection_stay">Ở lại</string>
+    <plurals name="history_delete_selected_title">
+        <item quantity="other">Xoá %1$d giao dịch?</item>
+    </plurals>
+    <string name="history_delete_selected_message">Không thể hoàn tác.</string>
 </resources>

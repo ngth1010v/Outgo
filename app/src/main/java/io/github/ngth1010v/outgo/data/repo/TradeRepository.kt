@@ -97,6 +97,13 @@ class TradeRepository(private val tradeDao: TradeDao) {
         signalChange()
     }
 
+    /** Deletes [trades] in one transaction (History's delete mode). */
+    suspend fun deleteAll(trades: List<TradeEntity>) = withContext(Dispatchers.IO) {
+        if (trades.isEmpty()) return@withContext
+        tradeDao.deleteAll(trades)
+        signalChange()
+    }
+
     /** Adjustments that are an account's opening balance, see [TradeDao.openingAdjustmentIds]. */
     suspend fun openingAdjustmentIds(): Set<Long> = withContext(Dispatchers.IO) { tradeDao.openingAdjustmentIds().toSet() }
 
