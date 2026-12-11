@@ -35,6 +35,9 @@ android {
         targetSdk = 36
         versionCode = 75
         versionName = "5.5.0"
+        // The GitHub APK (beta app) says so in its launcher name and Settings' version.
+        if (!playBundle) versionNameSuffix = " (beta)"
+        manifestPlaceholders["appLabel"] = if (playBundle) "@string/app_name" else "Outgo (beta)"
 
         vectorDrawables.useSupportLibrary = true
         // Only ship the languages the app actually has strings for.
