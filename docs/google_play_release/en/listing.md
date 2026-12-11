@@ -78,17 +78,13 @@ Questions or ideas? Write to nguyenthinh1010v@gmail.com
 
 ## Release notes (max 500 characters)
 
-Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.5.0, so update them for each new version.
+Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.5.1, so update them for each new version.
 
 ```
-What's new in 5.5.0
+What's new in 5.5.1
 
-• 6 new charts: income, expense and net over time, share of income kept, income vs expense
-• A clearer summary: the net first, then income, expense and transfers with their change
-• History: swipe or long-press a transaction to edit or delete it, or delete several at once
-• Editors keep Cancel, Save and Delete on one row and say why they can't save
-• Two accounts or categories in the same group can no longer share a name
-• Better contrast in dark mode
+• Expense charts in Analysis no longer count transfers taken from a budget
+• History: rows keep their height when swiped or when selecting several to delete
 ```
 
 ## App category

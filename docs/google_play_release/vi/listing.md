@@ -78,17 +78,13 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 
 ## Ghi chú phát hành (max 500 characters)
 
-Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.5.0, nên hãy cập nhật cho mỗi phiên bản mới.
+Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.5.1, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Có gì mới trong 5.5.0
+Có gì mới trong 5.5.1
 
-• 6 biểu đồ mới: thu, chi và chênh lệch theo thời gian, tỷ lệ thu nhập giữ lại, thu so với chi
-• Tổng quan rõ hơn: chênh lệch thu chi trước, rồi thu, chi, chuyển khoản kèm mức thay đổi
-• Lịch sử: vuốt hoặc nhấn giữ giao dịch để sửa, xóa, hoặc xóa nhiều giao dịch cùng lúc
-• Màn hình sửa đặt Huỷ, Lưu, Xóa trên một hàng và cho biết vì sao chưa lưu được
-• Hai tài khoản hoặc danh mục trong cùng một nhóm không còn được trùng tên
-• Chế độ tối dễ nhìn hơn
+• Biểu đồ chi tiêu trong Phân tích không còn tính khoản chuyển khoản lấy từ ngân sách
+• Lịch sử: các dòng giữ nguyên chiều cao khi vuốt hoặc khi chọn nhiều giao dịch để xóa
 ```
 
 ## Danh mục ứng dụng
