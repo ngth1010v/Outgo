@@ -240,7 +240,7 @@ class AnalysisViewModel(
             if (months.isEmpty()) {
                 emptyFlow()
             } else {
-                statDao.observeMonthlyTotals(MonthKey.minus(months.min(), 1), months.max()).map { months to it }
+                statDao.observeMonthlyTotals(MonthKey.minus(months.min(), 1), months.max(), withoutTransfers = true).map { months to it }
             }
         }
 
@@ -283,7 +283,7 @@ class AnalysisViewModel(
             val flowsAsync = async { tradeRepository.accountFlows(trend.first(), month) }
             val openingAsync = async { tradeRepository.balancesBefore(trend.first()) }
             val movesAsync = async { tradeRepository.accountMovesForMonth(month) }
-            val categoryTotalsAsync = async { statDao.categoryMonthTotals(trend.first(), month) }
+            val categoryTotalsAsync = async { statDao.categoryMonthTotals(trend.first(), month, withoutTransfers = true) }
             val rows = rowsAsync.await()
             val transfers = transfersAsync.await()
             val prevTransfers = prevTransfersAsync.await()
@@ -319,13 +319,13 @@ class AnalysisViewModel(
         yearJobs[year] = viewModelScope.launch {
             val last = lastMonthOf(year, currentMonth)
             val first = (year - YEAR_COUNT + 1) * 100 + 1
-            val totalsAsync = async { statDao.observeMonthlyTotals((year - 1) * 100 + 1, last).first() }
+            val totalsAsync = async { statDao.observeMonthlyTotals((year - 1) * 100 + 1, last, withoutTransfers = true).first() }
             val transfersAsync = async { tradeRepository.transferTotalsForMonths(monthsBetween(year * 100 + 1, last)) }
             // The same months of the year before, like the summary's totals.
             val prevTransfersAsync = async { tradeRepository.transferTotalsForMonths(monthsBetween((year - 1) * 100 + 1, (year - 1) * 100 + last % 100)) }
             val flowsAsync = async { tradeRepository.accountFlows(first, last) }
             val openingAsync = async { tradeRepository.balancesBefore(first) }
-            val categoryTotalsAsync = async { statDao.categoryMonthTotals(first, last) }
+            val categoryTotalsAsync = async { statDao.categoryMonthTotals(first, last, withoutTransfers = true) }
             val totals = totalsAsync.await()
             val transfers = transfersAsync.await()
             val prevTransfers = prevTransfersAsync.await()
@@ -411,7 +411,7 @@ class AnalysisViewModel(
             InsightGroup.TRADES -> {
                 val months = MonthKey.lastN(month, INSIGHT_MONTH_COUNT)
                 val trades = async { tradeRepository.amountsAndTimesForMonths(listOf(month), TRADE_TYPES) }
-                val stats = async { statDao.categoryMonthStats(months.first(), month) }
+                val stats = async { statDao.categoryMonthStats(months.first(), month, withoutTransfers = true) }
                 val transfers = async { tradeRepository.transferTotalsForMonths(listOf(month)) }
                 val cash = async { tradeRepository.cashFlowForMonths(listOf(month)) }
                 val t = trades.await()
@@ -426,7 +426,7 @@ class AnalysisViewModel(
                 val book = SavingsBook(all, accountRepository.allSavingsMonths())
                 val trades = async { tradeRepository.savingsTrades(months.first(), month, book.savingsIds) }
                 val opening = async { tradeRepository.balancesBefore(month) }
-                val stats = async { statDao.categoryMonthStats(MonthKey.lastN(month, INSIGHT_MONTH_COUNT).first(), month) }
+                val stats = async { statDao.categoryMonthStats(MonthKey.lastN(month, INSIGHT_MONTH_COUNT).first(), month, withoutTransfers = true) }
                 val active = all.filter { !it.archived }
                 val privacy = resolvePrivacy(active)
                 val income = stats.await().filter { it.type == CategoryKind.INCOME }
@@ -439,7 +439,7 @@ class AnalysisViewModel(
                 val months = MonthKey.lastN(month, INSIGHT_MONTH_COUNT)
                 val progress = async { budgetRepository.progressFor(months) }
                 val moves = async { tradeRepository.budgetMoves(months.first(), month) }
-                val stats = async { statDao.categoryMonthStats(months.first(), month) }
+                val stats = async { statDao.categoryMonthStats(months.first(), month, withoutTransfers = false) }
                 val p = progress.await()
                 val m = moves.await()
                 val st = stats.await()
@@ -456,7 +456,7 @@ class AnalysisViewModel(
         when (group) {
             InsightGroup.TRADES -> {
                 val trades = async { tradeRepository.amountsAndTimesForMonths(months, TRADE_TYPES) }
-                val stats = async { statDao.categoryMonthStats(first, last) }
+                val stats = async { statDao.categoryMonthStats(first, last, withoutTransfers = true) }
                 val transfers = async { tradeRepository.transferTotalsForMonths(months) }
                 val cash = async { tradeRepository.cashFlowForMonths(months) }
                 val t = trades.await()
@@ -472,7 +472,7 @@ class AnalysisViewModel(
                 val book = SavingsBook(all, accountRepository.allSavingsMonths())
                 val trades = async { tradeRepository.savingsTrades(first, last, book.savingsIds) }
                 val opening = async { tradeRepository.balancesBefore(first) }
-                val stats = async { statDao.categoryMonthStats(first, last) }
+                val stats = async { statDao.categoryMonthStats(first, last, withoutTransfers = true) }
                 val active = all.filter { !it.archived }
                 val privacy = resolvePrivacy(active)
                 val income = stats.await().filter { it.type == CategoryKind.INCOME }
@@ -490,7 +490,7 @@ class AnalysisViewModel(
             InsightGroup.BUDGETS -> {
                 val progress = async { budgetRepository.progressFor(months) }
                 val moves = async { tradeRepository.budgetMoves(first, last) }
-                val stats = async { statDao.categoryMonthStats(first, last) }
+                val stats = async { statDao.categoryMonthStats(first, last, withoutTransfers = false) }
                 val p = progress.await()
                 val m = moves.await()
                 val st = stats.await()
