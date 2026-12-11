@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -25,12 +24,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -112,13 +113,11 @@ internal fun TradeEntity.canEdit() = !TradeType.isAdjustment(type)
 /** A budget offset's automatic transfer is locked like on its form: it can't be deleted by hand. */
 internal fun TradeEntity.canDelete() = canEdit() && offsetMonth == null
 
-private val ACTION_SIZE = 44.dp
+private val ACTION_SIZE = 36.dp
 /** Between a swiped row's text and its Edit button: with the button's own 4dp, the 8dp between the two buttons. */
 private val SWIPE_GAP = 4.dp
-private val TICK_WIDTH = 38.dp
-
-/** How far a [Checkbox]'s drawn box sits in from the right of [TICK_WIDTH]. */
-private val TICK_INSET = 7.5.dp
+/** The tick box (24dp without its minimum touch target) and the 4dp between it and the row's text. */
+private val TICK_WIDTH = 28.dp
 
 /** Past this fling speed (px/s) a released swipe opens or shuts by its direction, not by how far it got. */
 private const val FLING_VELOCITY = 600f
@@ -254,15 +253,13 @@ internal fun ActionTradeRow(
                 }
             }
             if (tick > 0.dp) {
+                // No 48dp minimum touch target: it would make the row taller than its text and icon.
                 Box(Modifier.width(tick).clipToBounds(), contentAlignment = Alignment.CenterEnd) {
-                    Checkbox(
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) { Checkbox(
                         checked = id in actions.selected,
                         onCheckedChange = { actions.toggle(id) },
                         enabled = canDelete,
-                        // Its touch target is wider than the box it draws: shifted so the box's right
-                        // edge lines up with the day headers' totals at the list's edge.
-                        modifier = Modifier.requiredWidth(TICK_WIDTH).offset(x = TICK_INSET),
-                    )
+                    ) }
                 }
             }
         }
@@ -272,11 +269,12 @@ internal fun ActionTradeRow(
 
 @Composable
 private fun SwipeAction(icon: Int, description: String, container: Color, tint: Color, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(ACTION_SIZE)) {
-        Box(Modifier.size(36.dp).background(container, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = description, tint = tint, modifier = Modifier.size(18.dp))
+    // No 48dp minimum touch target: it would make the row taller than its text and icon.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) { IconButton(onClick = onClick, modifier = Modifier.size(ACTION_SIZE)) {
+        Box(Modifier.size(30.dp).background(container, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), contentDescription = description, tint = tint, modifier = Modifier.size(16.dp))
         }
-    }
+    } }
 }
 
 /** The long-press menu: under its row at the row's end, or above it when the row is too close to the list's bottom. */
