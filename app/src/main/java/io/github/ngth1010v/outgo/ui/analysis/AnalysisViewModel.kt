@@ -104,14 +104,22 @@ class AnalysisViewModel(
     private var accounts: Map<Long, Triple<String, Long?, Int>> = emptyMap()
 
     private val summaryCache = lru<Stage<SummaryUi>>()
-    private val transfersCache = lru<Stage<KindSummary>>()
-    private val balancesCache = lru<Stage<BalancesUi>>()
-    private val categoriesCache = lru<Stage<CategoryChartsUi>>()
+    private val tradesCache = lru<MonthTrades>()
     private val tradeJobs = HashMap<Int, Job>()
     private val insightCaches = InsightGroup.entries.associateWith { lru<Stage<*>>() }
     private val insightJobs = HashMap<Pair<InsightGroup, Int>, Job>()
     private val yearCache = lru<Stage<YearUi>>()
     private val yearJobs = HashMap<Int, Job>()
+
+    /**
+     * What [loadTrades] loads for a month. One cache entry, not a cache per part: separate LRU caches
+     * evict different months, and a month missing only some parts was never loaded again.
+     */
+    private class MonthTrades(
+        val transfers: Stage<KindSummary> = Stage.Loading,
+        val balances: Stage<BalancesUi> = Stage.Loading,
+        val categories: Stage<CategoryChartsUi> = Stage.Loading,
+    )
 
     /** Pages whose charts have already played their intro animation. */
     private val animated = HashSet<AnalysisPage>()
@@ -196,7 +204,7 @@ class AnalysisViewModel(
             // Trade rows are a one-shot fetch (see TradeDao), so a write elsewhere has to be
             // pulled in by hand — and only for the months still in the cache.
             tradeRepository.changes.collect {
-                transfersCache.keys.toList().forEach { loadTrades(AnalysisPage.Month(it), force = true) }
+                tradesCache.keys.toList().forEach { loadTrades(AnalysisPage.Month(it), force = true) }
                 yearCache.keys.toList().forEach { loadTrades(AnalysisPage.Year(it), force = true) }
                 reloadInsights()
             }
@@ -266,12 +274,10 @@ class AnalysisViewModel(
     fun loadTrades(page: AnalysisPage, force: Boolean = false) {
         if (page is AnalysisPage.Year) return loadYear(page.year, force)
         val month = (page as? AnalysisPage.Month)?.monthKey ?: return
-        if (!force && (transfersCache[month] != null || tradeJobs[month] != null)) return
+        if (!force && (tradesCache[month] != null || tradeJobs[month] != null)) return
         tradeJobs.remove(month)?.cancel()
-        if (transfersCache[month] == null) {
-            transfersCache[month] = Stage.Loading
-            balancesCache[month] = Stage.Loading
-            categoriesCache[month] = Stage.Loading
+        if (tradesCache[month] == null) {
+            tradesCache[month] = MonthTrades()
             publishTrades()
         }
         tradeJobs[month] = viewModelScope.launch {
@@ -299,10 +305,12 @@ class AnalysisViewModel(
                 )
                 balances to buildCategoryCharts(rows, categoryTotals, month, zone)
             }
-            transfersCache[month] = Stage.Ready(KindSummary(transfers.sumOf { it.total }, prevTransfers.sumOf { it.total }))
-            // Lines that sit at 0 all along are dropped, so none left means no money anywhere.
-            balancesCache[month] = if (balances.balance.lines.isEmpty() && balances.daily.lines.isEmpty()) Stage.Empty else Stage.Ready(balances)
-            categoriesCache[month] = if (charts.daily.isEmpty() && charts.monthly.isEmpty()) Stage.Empty else Stage.Ready(charts)
+            tradesCache[month] = MonthTrades(
+                transfers = Stage.Ready(KindSummary(transfers.sumOf { it.total }, prevTransfers.sumOf { it.total })),
+                // Lines that sit at 0 all along are dropped, so none left means no money anywhere.
+                balances = if (balances.balance.lines.isEmpty() && balances.daily.lines.isEmpty()) Stage.Empty else Stage.Ready(balances),
+                categories = if (charts.daily.isEmpty() && charts.monthly.isEmpty()) Stage.Empty else Stage.Ready(charts),
+            )
             tradeJobs.remove(month)
             publishTrades()
         }
@@ -356,9 +364,9 @@ class AnalysisViewModel(
     private fun publishTrades() {
         _state.update {
             it.copy(
-                monthTransfers = transfersCache.toMap(),
-                monthBalances = balancesCache.toMap(),
-                monthCategories = categoriesCache.toMap(),
+                monthTransfers = tradesCache.mapValues { (_, trades) -> trades.transfers },
+                monthBalances = tradesCache.mapValues { (_, trades) -> trades.balances },
+                monthCategories = tradesCache.mapValues { (_, trades) -> trades.categories },
             )
         }
     }
@@ -527,18 +535,21 @@ class AnalysisViewModel(
         val keep = window(page)
         val keepMonths = keep.filterIsInstance<AnalysisPage.Month>().map { it.monthKey }
         val keepYears = keep.filterIsInstance<AnalysisPage.Year>().map { it.year }
+        // A cancelled load's entry goes too: half done, the page would stay stuck on its skeleton,
+        // and a finished one was being reloaded because it is out of date.
         yearJobs.keys.filter { it !in keepYears }.forEach { stale ->
             yearJobs.remove(stale)?.cancel()
-            if (yearCache[stale] is Stage.Loading) yearCache.remove(stale)
+            yearCache.remove(stale)
         }
         tradeJobs.keys.filter { it !in keepMonths }.forEach { stale ->
             tradeJobs.remove(stale)?.cancel()
-            // Drop the half-done entry too, or the page would stay stuck on its skeleton.
-            if (transfersCache[stale] is Stage.Loading) {
-                transfersCache.remove(stale)
-                balancesCache.remove(stale)
-                categoriesCache.remove(stale)
-            }
+            tradesCache.remove(stale)
+        }
+        // Left running, the loads of pages swiped past would finish late and push these pages' out of the cache.
+        val keepKeys = keep.map { it.key }
+        insightJobs.keys.filter { (_, key) -> key !in keepKeys }.forEach { stale ->
+            insightJobs.remove(stale)?.cancel()
+            insightCaches.getValue(stale.first).remove(stale.second)
         }
         keep.forEach {
             loadTrades(it)
