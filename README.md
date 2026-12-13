@@ -129,7 +129,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 - Every transaction, grouped by day, with daily totals.
 - Filter by type, account, category, date range, amount or note text.
-- Tap a transaction to edit or delete it. Swipe a row to the left for **Edit** and **Delete**, or long-press it for the same menu.
+- Tap a transaction to edit or delete it. You can change its type too, between expense, income and transfer. Swipe a row to the left for **Edit** and **Delete**, or long-press it for the same menu.
 - **Delete many at once:** the trash icon in the filter bar puts a tick box on every row. Tick the ones to go, then **Delete all**. It asks once more first.
 
 <br clear="right" />

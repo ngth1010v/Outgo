@@ -55,7 +55,7 @@ ACCOUNTS AND SAVINGS
 HISTORY
 • See every transaction grouped by day, with daily totals.
 • Filter by type, account, category, date, amount or note.
-• Tap a transaction to edit or delete it, or swipe it or long-press it for a quick menu. Automatic transfers follow their budget's settings.
+• Tap a transaction to edit it (even its type) or delete it, or swipe it or long-press it for a quick menu. Automatic transfers follow their budget's settings.
 • Select several transactions and delete them together.
 
 MADE TO FIT YOU
@@ -78,13 +78,15 @@ Questions or ideas? Write to nguyenthinh1010v@gmail.com
 
 ## Release notes (max 500 characters)
 
-Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.5.1, so update them for each new version.
+Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.6.0, so update them for each new version.
 
 ```
-What's new in 5.5.1
+What's new in 5.6.0
 
-• Expense charts in Analysis no longer count transfers taken from a budget
-• History: rows keep their height when swiped or when selecting several to delete
+• Change a transaction between expense, income and transfer when you edit it
+• Not sure which charts to add? A star now marks the recommended ones
+• Fixed: some Analysis charts stayed blank after switching months
+• Pie charts with nothing to show now say why
 ```
 
 ## App category

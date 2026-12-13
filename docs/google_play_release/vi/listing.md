@@ -55,7 +55,7 @@ TÀI KHOẢN VÀ TIẾT KIỆM
 LỊCH SỬ
 • Xem mọi giao dịch theo từng ngày, kèm tổng của mỗi ngày.
 • Lọc theo loại, tài khoản, danh mục, ngày, số tiền hoặc ghi chú.
-• Chạm vào giao dịch để sửa hoặc xóa, hoặc vuốt hay nhấn giữ để mở nhanh menu. Các giao dịch chuyển khoản tự động sẽ theo cài đặt ngân sách của chúng.
+• Chạm vào giao dịch để sửa (kể cả loại giao dịch) hoặc xóa, hoặc vuốt hay nhấn giữ để mở nhanh menu. Các giao dịch chuyển khoản tự động sẽ theo cài đặt ngân sách của chúng.
 • Chọn nhiều giao dịch và xóa cùng một lúc.
 
 TÙY CHỈNH THEO Ý BẠN
@@ -78,13 +78,15 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 
 ## Ghi chú phát hành (max 500 characters)
 
-Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.5.1, nên hãy cập nhật cho mỗi phiên bản mới.
+Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.6.0, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Có gì mới trong 5.5.1
+Có gì mới trong 5.6.0
 
-• Biểu đồ chi tiêu trong Phân tích không còn tính khoản chuyển khoản lấy từ ngân sách
-• Lịch sử: các dòng giữ nguyên chiều cao khi vuốt hoặc khi chọn nhiều giao dịch để xóa
+• Đổi được loại giao dịch giữa chi, thu và chuyển khoản khi sửa
+• Chưa biết nên thêm biểu đồ nào? Ngôi sao đánh dấu các biểu đồ nên dùng
+• Sửa lỗi: một số biểu đồ trong Phân tích bị trống sau khi chuyển tháng
+• Biểu đồ tròn không có gì để vẽ giờ ghi rõ lý do
 ```
 
 ## Danh mục ứng dụng
