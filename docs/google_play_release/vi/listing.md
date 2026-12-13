@@ -81,12 +81,14 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.6.0, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Có gì mới trong 5.6.0
+Có gì mới trong 5.6.0 (so với 5.5.0)
 
 • Đổi được loại giao dịch giữa chi, thu và chuyển khoản khi sửa
 • Chưa biết nên thêm biểu đồ nào? Ngôi sao đánh dấu các biểu đồ nên dùng
-• Sửa lỗi: một số biểu đồ trong Phân tích bị trống sau khi chuyển tháng
+• Biểu đồ chi tiêu không còn tính khoản chuyển khoản lấy từ ngân sách
+• Sửa lỗi: một số biểu đồ bị trống sau khi chuyển tháng
 • Biểu đồ tròn không có gì để vẽ giờ ghi rõ lý do
+• Lịch sử: các dòng giữ nguyên chiều cao khi vuốt hoặc khi chọn nhiều giao dịch để xóa
 ```
 
 ## Danh mục ứng dụng
