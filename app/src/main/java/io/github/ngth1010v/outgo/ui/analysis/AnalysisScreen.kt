@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -40,6 +41,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -99,6 +101,7 @@ import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.component.reorderableItem
 import io.github.ngth1010v.outgo.ui.component.rememberReorderState
 import io.github.ngth1010v.outgo.ui.nav.HistoryType
+import io.github.ngth1010v.outgo.ui.theme.BudgetWarningYellow
 import io.github.ngth1010v.outgo.ui.theme.CardColor
 import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import kotlinx.coroutines.flow.drop
@@ -663,7 +666,7 @@ private fun ChartCells(charts: List<ChartType>, short: Boolean, onSelect: (Chart
 }
 
 @Composable
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 private fun ChartCell(type: ChartType, short: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
     val haptic = LocalHapticFeedback.current
     Column(
@@ -690,6 +693,20 @@ private fun ChartCell(type: ChartType, short: Boolean, onClick: () -> Unit, onLo
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(20.dp),
             )
+            if (type in RecommendedCharts) {
+                // The ring in the sheet's own color cuts the star out of the icon's circle.
+                Icon(
+                    painter = painterResource(R.drawable.ph_star_fill),
+                    contentDescription = stringResource(R.string.analysis_recommended),
+                    tint = BudgetWarningYellow,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 3.dp, y = 3.dp)
+                        .size(18.dp)
+                        .background(BottomSheetDefaults.ContainerColor, CircleShape)
+                        .padding(2.dp),
+                )
+            }
         }
         Spacer(Modifier.height(6.dp))
         Text(

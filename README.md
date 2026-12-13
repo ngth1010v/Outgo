@@ -110,7 +110,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 **100 charts to build your own dashboard**: 48 for a month and 52 for a year. Pick the ones you care about and lay them out your way.
 
 - **One page per month and one per year.** Swipe between them, or jump with the pickers in the top bar. Swipe right off December to reach that year's page.
-- **Your own layout:** a page is a list of chart cards you arrange. Long-press a card to drag it. Drag it to the right edge to remove it (with **Undo**). **Add chart** at the bottom offers every chart, grouped and with icons. Press and hold one to read what it shows. The layout is saved in the database, so it travels with backups.
+- **Your own layout:** a page is a list of chart cards you arrange. Long-press a card to drag it. Drag it to the right edge to remove it (with **Undo**). **Add chart** at the bottom offers every chart, grouped and with icons. Press and hold one to read what it shows. A star marks the recommended ones. The layout is saved in the database, so it travels with backups.
 - **Settings behind a gear:** each chart's options (expense or income, amount or number of transactions, which account or category, what to hide) sit behind the **gear** in its top-right corner, so the chart itself stays clean.
 - **Full screen:** any chart opens full screen for a bigger view.
 

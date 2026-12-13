@@ -449,6 +449,14 @@ data class ChartCard(
     val accountDetail: Boolean = false,
 )
 
+/** The app's most telling charts, month and year pages: the "+" sheet marks them with a star. Fixed, never derived from use. */
+val RecommendedCharts = setOf(
+    ChartType.ACCOUNT_DAILY, ChartType.EXPENSE_CATEGORY_SHARE, ChartType.TRADE_CALENDAR, ChartType.TRADE_CASH_FLOW,
+    ChartType.SAVING_PACE, ChartType.BUDGET_FORECAST, ChartType.SUMMARY, ChartType.OVERVIEW_RUNNING,
+    ChartType.YEAR_ACCOUNT_MONTHLY, ChartType.YEAR_EXPENSE_CATEGORY_SHARE, ChartType.YEAR_TRADE_CASH_FLOW,
+    ChartType.YEAR_SAVING_PACE, ChartType.YEAR_BUDGET_TOTALS, ChartType.YEAR_SUMMARY, ChartType.YEAR_OVERVIEW_RUNNING,
+)
+
 /** A year "average per month" pie, see [averageLines]. */
 val ChartType.isAverage: Boolean get() = name.endsWith("_AVG_SHARE")
 
