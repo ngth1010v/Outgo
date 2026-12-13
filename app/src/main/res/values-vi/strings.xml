@@ -215,6 +215,7 @@
     <string name="analysis_previous_month">Tháng trước</string>
     <string name="analysis_next_month">Tháng sau</string>
     <string name="analysis_no_data">Chưa có dữ liệu trong khoảng này</string>
+    <string name="analysis_no_positive_balance">Không có số dư dương</string>
     <string name="analysis_mode_all">Tất cả</string>
     <string name="analysis_previous_year">Năm trước</string>
     <string name="analysis_next_year">Năm sau</string>

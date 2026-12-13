@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -613,6 +615,8 @@ fun BalanceShareSection(
     counts: Boolean = false,
     /** With [counts]: the counts are in tenths, an average per month like 2.5. */
     tenths: Boolean = false,
+    /** Written on the pie when no row has a slice. */
+    emptyNote: String = stringResource(R.string.analysis_no_data),
 ) {
     val description = stringResource(R.string.analysis_cd_daily_lines, title, rows.size)
     val scroll = rememberScrollState()
@@ -632,21 +636,15 @@ fun BalanceShareSection(
                 // Full screen: a big pie on top, its rows filling the room under it.
                 val pie = full.height * FULLSCREEN_PIE_SHARE
                 Column(modifier = Modifier.fillMaxWidth().height(full.height), verticalArrangement = Arrangement.spacedBy(SectionGap)) {
-                    PieChart(rows, { selection.rootId }, onSelect, introProgress(animate), Modifier.fillMaxWidth().height(pie))
+                    SharePie(rows, selection, onSelect, animate, emptyNote, Modifier.fillMaxWidth().height(pie))
                     Column(modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll)) {
                         rows.forEach { ShareRowItem(it, selection, kind, counts, tenths) }
                     }
                 }
             } else {
                 Row(modifier = Modifier.fillMaxWidth().height(ShareHeight), verticalAlignment = Alignment.CenterVertically) {
-                    PieChart(
-                        rows = rows,
-                        selectedId = { selection.rootId },
-                        onSelect = onSelect,
-                        progress = introProgress(animate),
-                        // 40% of the row; the pie fits the smaller side and centres in it.
-                        modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(),
-                    )
+                    // 40% of the row; the pie fits the smaller side and centres in it.
+                    SharePie(rows, selection, onSelect, animate, emptyNote, Modifier.fillMaxWidth(0.4f).fillMaxHeight())
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll)) {
                         rows.forEach { ShareRowItem(it, selection, kind, counts, tenths) }
@@ -656,6 +654,33 @@ fun BalanceShareSection(
         }
     }
 }
+
+/** The pie, or with no slice to draw its grey circle with [emptyNote] on it. */
+@Composable
+private fun SharePie(
+    rows: List<ShareRow>,
+    selection: AnalysisSelection,
+    onSelect: (Long?) -> Unit,
+    animate: Boolean,
+    emptyNote: String,
+    modifier: Modifier,
+) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        PieChart(rows, { selection.rootId }, onSelect, introProgress(animate), Modifier.fillMaxSize())
+        if (rows.none { it.sweepAngle > 0f }) {
+            Text(
+                emptyNote,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = EmptyNoteWidth),
+            )
+        }
+    }
+}
+
+/** Keeps the note's lines inside the card's pie, about 140dp across. */
+private val EmptyNoteWidth = 104.dp
 
 @Composable
 private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int, counts: Boolean, tenths: Boolean) {

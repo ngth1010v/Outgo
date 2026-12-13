@@ -874,7 +874,7 @@ private fun BalanceCard(card: ChartCard, height: Dp, accounts: Stage<BalancesUi>
                 val rows = remember(data.balance, groups) {
                     buildShare(sumLines(data.balance.lines, groups, data.balance.months.size), groups.associate { it.first.id to it.first })
                 }
-                BalanceShareSection(title, rows, selection, animate)
+                BalanceShareSection(title, rows, selection, animate, emptyNote = stringResource(R.string.analysis_no_positive_balance))
             }
             else -> {
                 val months = data.balance.months.takeLast(BALANCE_MONTH_COUNT)
@@ -1028,7 +1028,10 @@ private fun YearLinesCard(card: ChartCard, height: Dp, data: Stage<YearLinesUi>,
                 val rows = remember(year, groups) {
                     buildShare(sumLines(year.share, groups, 2).kept(), groups.associate { it.first.id to it.first })
                 }
-                BalanceShareSection(title, rows, selection, animate, card.type.categoryKind ?: CategoryKind.INCOME, counts = card.type.count)
+                BalanceShareSection(
+                    title, rows, selection, animate, card.type.categoryKind ?: CategoryKind.INCOME, counts = card.type.count,
+                    emptyNote = stringResource(if (category) R.string.analysis_no_data else R.string.analysis_no_positive_balance),
+                )
             }
             else -> {
                 val lines = remember(year, groups) { sumLines(year.yearly, groups, year.years.size).kept() }
