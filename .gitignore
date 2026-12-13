@@ -42,4 +42,4 @@ __pycache__/
 /tools/guide-images/work/
 
 # Third-party QA reports (confidential, per the report itself)
-/docs/PrimeTestLab-Report-*.pdf
+/docs/qa-reports/
