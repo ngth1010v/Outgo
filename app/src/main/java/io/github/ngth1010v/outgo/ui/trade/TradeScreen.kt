@@ -325,7 +325,7 @@ fun TradeScreen(
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
-                ExpenseIncomeToggle(type = state.type, onTypeChange = viewModel::onTypeChange, enabled = !state.isEditing)
+                ExpenseIncomeToggle(type = state.type, onTypeChange = viewModel::onTypeChange, enabled = !state.locked)
             }
             // Passes on the height left under the toggle as each form's minimum.
             Box(propagateMinConstraints = true) {

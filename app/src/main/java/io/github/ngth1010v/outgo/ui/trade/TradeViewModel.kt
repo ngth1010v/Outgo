@@ -500,7 +500,7 @@ class TradeViewModel(
     }
 
     fun onTypeChange(type: Int) {
-        if (type == raw.type) return
+        if (type == raw.type || raw.locked) return
         edit { it.asType(type) }
         if (type != TradeType.TRANSFER) {
             viewModelScope.launch { loadPicker(type) }
@@ -510,7 +510,10 @@ class TradeViewModel(
     /** The form as switching to [type] would show it, predictions included: a type swipe's neighbor. */
     fun preview(type: Int): TradeUiState = withPrediction(raw.asType(type))
 
-    /** Another type is a fresh form: its errors wait for its own save, its fields can be predicted again. */
+    /**
+     * Another type is a fresh form: its errors wait for its own save, its fields can be predicted again.
+     * What fits every type stays, also when editing a saved trade: the amount, note, time and account.
+     */
     private fun TradeUiState.asType(type: Int) =
         copy(type = type, selectedCategory = null, selectedParentCategory = null, toBudget = null, showErrors = false, touched = emptySet())
 

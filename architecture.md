@@ -703,7 +703,7 @@ sequenceDiagram
 
 | Thành phần | Hành vi |
 |------------|---------|
-| **Thu / Chi** | `SingleChoiceSegmentedButtonRow` hoặc 2 `RadioButton` xếp ngang. Mặc định **Chi**. Khi đổi loại, lưới danh mục được nạp lại theo loại mới và danh mục đang chọn bị bỏ. |
+| **Thu / Chi** | `SingleChoiceSegmentedButtonRow` hoặc 2 `RadioButton` xếp ngang. Mặc định **Chi**. Khi đổi loại, lưới danh mục được nạp lại theo loại mới và danh mục đang chọn bị bỏ; số tiền, ghi chú, ngày giờ và tài khoản giữ nguyên. Sửa giao dịch (hoặc nháp) cũng đổi được giữa Chi / Thu / Chuyển khoản, trừ chuyển khoản tự động của budget. |
 | **Số tiền** | `BasicTextField` với `KeyboardType.Number`. Bộ lọc chỉ nhận chữ số nên **không thể nhập số âm**. Tối đa 13 chữ số. `VisualTransformation` hiển thị phân cách hàng nghìn. Font `headlineLarge`, `FontWeight.Bold`, căn giữa. Màu `expenseRed` hoặc `incomeGreen`. Tự focus khi mở màn. |
 | **Lưới danh mục** | `2 × 5`, mỗi ô gồm icon 40dp và tên (tối đa 1 dòng, cắt bằng dấu …). Ô đang chọn có viền màu nhấn. |
 | **"Tất cả ›"** | Mở sheet chứa toàn bộ cây danh mục của loại đang chọn, dùng khi danh mục cần tìm không nằm trong 10 ô. |
