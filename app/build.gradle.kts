@@ -33,8 +33,8 @@ android {
         applicationId = if (playBundle) "io.github.ngth1010v.outgo" else "io.github.ngth1010v.outgo.beta"
         minSdk = 30
         targetSdk = 36
-        versionCode = 77
-        versionName = "5.6.0"
+        versionCode = 78
+        versionName = "5.7.0"
         // The GitHub APK (beta app) says so in its launcher name and Settings' version.
         if (!playBundle) versionNameSuffix = " (beta)"
         manifestPlaceholders["appLabel"] = if (playBundle) "@string/app_name" else "Outgo (beta)"
