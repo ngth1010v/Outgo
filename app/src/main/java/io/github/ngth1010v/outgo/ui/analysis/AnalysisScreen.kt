@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import io.github.ngth1010v.outgo.ui.component.DayCalendarDialog
+import io.github.ngth1010v.outgo.ui.component.MonthGridDialog
+import io.github.ngth1010v.outgo.ui.component.YearGridDialog
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
@@ -338,6 +341,7 @@ private fun AnalysisHeader(
             val labelStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             val measurer = rememberTextMeasurer()
             val density = LocalDensity.current
+            var picking by remember { mutableStateOf(false) }
             val labelWidth = remember(labelStyle, density) {
                 with(density) { measurer.measure("00/00/0000", labelStyle, maxLines = 1, softWrap = false).size.width.toDp() }
             }
@@ -351,8 +355,18 @@ private fun AnalysisHeader(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.width(labelWidth),
+                modifier = Modifier
+                    .width(labelWidth)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(enabled = current != null, onClickLabel = stringResource(R.string.analysis_pick_period)) { picking = true }
+                    .padding(vertical = 6.dp),
             )
+            if (picking && current != null) {
+                PeriodPickerDialog(current, pages, currentMonth, today, onDismiss = { picking = false }) { target ->
+                    picking = false
+                    pages.indexOf(target).takeIf { it >= 0 && it != index }?.let(onGoTo)
+                }
+            }
             ArrowButton(step(1), stringResource(next), rotation = 0f, onGoTo = onGoTo)
             // Jumps to today, this month, or this year's summary; off when already there.
             val latest = pages.indexOf(
@@ -390,6 +404,36 @@ private fun AnalysisHeader(
             onSwitch = onSwitch,
             modifier = Modifier.weight(1f, fill = false),
         )
+    }
+}
+
+/**
+ * Tapping the period opens a picker of the mode shown: a calendar for a day, a month grid, or a
+ * year grid. Only periods with a page in [pages] can be picked.
+ */
+@Composable
+private fun PeriodPickerDialog(current: AnalysisPage, pages: List<AnalysisPage>, currentMonth: Int, today: Int, onDismiss: () -> Unit, onPick: (AnalysisPage) -> Unit) {
+    when (current) {
+        is AnalysisPage.Day -> DayCalendarDialog(
+            selected = current.dayKey,
+            first = (pages.first() as AnalysisPage.Day).dayKey,
+            last = (pages.last() as AnalysisPage.Day).dayKey,
+            today = today,
+            todayLabel = stringResource(R.string.analysis_today),
+            onDismiss = onDismiss,
+        ) { onPick(AnalysisPage.Day(it)) }
+        is AnalysisPage.Month -> MonthGridDialog(
+            selected = current.monthKey,
+            onDismiss = onDismiss,
+            enabled = { AnalysisPage.Month(it) in pages },
+        ) { onPick(AnalysisPage.Month(it)) }
+        is AnalysisPage.Year -> YearGridDialog(
+            selected = current.year,
+            years = pages.filterIsInstance<AnalysisPage.Year>().map { it.year },
+            current = currentMonth / 100,
+            currentLabel = stringResource(R.string.analysis_this_year),
+            onDismiss = onDismiss,
+        ) { onPick(AnalysisPage.Year(it)) }
     }
 }
 

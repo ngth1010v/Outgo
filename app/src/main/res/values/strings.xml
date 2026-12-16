@@ -241,6 +241,8 @@
     <string name="analysis_mode_year_short">Ye</string>
     <string name="analysis_previous_day">Previous day</string>
     <string name="analysis_next_day">Next day</string>
+    <string name="analysis_pick_period">Choose a period</string>
+    <string name="analysis_pick_year">Choose a year</string>
     <string name="analysis_today">Today</string>
     <string name="analysis_day_summary_title">Day summary</string>
     <string name="analysis_cmp_day_before">the day before</string>

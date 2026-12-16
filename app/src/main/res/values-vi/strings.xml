@@ -233,6 +233,8 @@
     <string name="analysis_mode_year_short">Na</string>
     <string name="analysis_previous_day">Ngày trước</string>
     <string name="analysis_next_day">Ngày sau</string>
+    <string name="analysis_pick_period">Chọn thời gian</string>
+    <string name="analysis_pick_year">Chọn năm</string>
     <string name="analysis_today">Hôm nay</string>
     <string name="analysis_day_summary_title">Tổng quan ngày</string>
     <string name="analysis_cmp_day_before">hôm trước</string>
