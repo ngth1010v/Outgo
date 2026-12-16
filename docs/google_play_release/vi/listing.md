@@ -47,9 +47,9 @@ TÀI KHOẢN VÀ TIẾT KIỆM
 • Đặt mục tiêu hằng tháng cho từng tài khoản tiết kiệm và theo dõi tiến độ.
 • Biết ngay mình còn bao nhiêu tiền tự do sau khi trừ ngân sách và tiết kiệm. Ẩn bất kỳ số dư nào ở Tổng quan chỉ với một chạm.
 
-100 BIỂU ĐỒ
-• Tự tạo trang thống kê từ 48 biểu đồ tháng và 52 biểu đồ năm.
-• Xem chi tiêu theo danh mục, lịch theo ngày, dòng tiền, tiến độ tiết kiệm, dự báo ngân sách, tỷ lệ thu nhập giữ lại được và nhiều hơn nữa.
+100+ BIỂU ĐỒ
+• Tự tạo trang thống kê từ 20 biểu đồ ngày, 48 biểu đồ tháng và 52 biểu đồ năm.
+• Xem chi tiêu theo danh mục, theo từng giờ trong ngày, lịch theo ngày, dòng tiền, tiến độ tiết kiệm, dự báo ngân sách, tỷ lệ thu nhập giữ lại được và nhiều hơn nữa.
 • Kéo để sắp xếp biểu đồ theo ý bạn, và mở toàn màn hình bất kỳ biểu đồ nào.
 
 LỊCH SỬ
@@ -78,17 +78,17 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 
 ## Ghi chú phát hành (max 500 characters)
 
-Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.6.0, nên hãy cập nhật cho mỗi phiên bản mới.
+Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.7.0, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Có gì mới trong 5.6.0 (so với 5.5.0)
+Có gì mới trong 5.7.0
 
-• Đổi được loại giao dịch giữa chi, thu và chuyển khoản khi sửa
-• Chưa biết nên thêm biểu đồ nào? Ngôi sao đánh dấu các biểu đồ nên dùng
-• Biểu đồ chi tiêu không còn tính khoản chuyển khoản lấy từ ngân sách
-• Sửa lỗi: một số biểu đồ bị trống sau khi chuyển tháng
-• Biểu đồ tròn không có gì để vẽ giờ ghi rõ lý do
-• Lịch sử: các dòng giữ nguyên chiều cao khi vuốt hoặc khi chọn nhiều giao dịch để xóa
+• Phân tích có thêm chế độ Ngày: từng giờ, từng danh mục và mọi giao dịch trong ngày
+• Chạm vào ngày tháng ở Phân tích để chọn ngày, tháng, năm, hoặc về hôm nay
+• Chạm vào một ngày ở Lịch sử để phân tích ngày đó
+• Xóa tài khoản hay danh mục bằng cách thả vào cạnh đỏ
+• Tổng quan: nút ⓘ của mỗi số dư giải thích công dụng và cách tính
+• Sửa lỗi: tháng ở Phân tích nay luôn hiện dạng 09/2026
 ```
 
 ## Danh mục ứng dụng
@@ -154,7 +154,7 @@ Ghi khoản chi trong vài giây. Ly cà phê 45.000₫, tài khoản và ghi ch
 ## Alt text: 03-analysis.png (max 140 characters)
 
 ```
-Hiểu rõ chi tiêu với 100 biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
+Hiểu rõ chi tiêu với 100+ biểu đồ. Biểu đồ tròn, biểu đồ cột và lịch theo ngày cạnh biểu đồ dòng tiền và dự báo tiết kiệm.
 ```
 
 ## Alt text: 04-budgets.png (max 140 characters)

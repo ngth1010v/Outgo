@@ -47,9 +47,9 @@ ACCOUNTS AND SAVINGS
 • Set a monthly target for each savings account and follow your progress.
 • See at a glance how much money is free after your budgets and savings. Hide any balance on Home with one tap.
 
-100 CHARTS
-• Build your own pages from 48 monthly and 52 yearly charts.
-• Explore spending by category, a day calendar, cash flow, savings pace, budget forecasts, the share of income you keep and more.
+100+ CHARTS
+• Build your own pages from 20 daily, 48 monthly and 52 yearly charts.
+• Explore spending by category, a day hour by hour, a day calendar, cash flow, savings pace, budget forecasts, the share of income you keep and more.
 • Drag charts into the order you want, and open any of them in full screen.
 
 HISTORY
@@ -78,17 +78,17 @@ Questions or ideas? Write to nguyenthinh1010v@gmail.com
 
 ## Release notes (max 500 characters)
 
-Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.6.0, so update them for each new version.
+Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.7.0, so update them for each new version.
 
 ```
-What's new in 5.6.0 (since 5.5.0)
+What's new in 5.7.0
 
-• Change a transaction between expense, income and transfer when you edit it
-• Not sure which charts to add? A star now marks the recommended ones
-• Expense charts no longer count transfers taken from a budget
-• Fixed: some Analysis charts stayed blank after switching months
-• Pie charts with nothing to show now say why
-• History: rows keep their height when swiped or when selecting several to delete
+• Analysis has a Day mode: the day hour by hour, its categories and every transaction
+• Tap the date in Analysis to pick a day, month or year, or jump to today
+• Tap a day in History to analyze it
+• Delete an account or category by dropping it on the red edge
+• Home: each balance's ⓘ explains what it is for and how it's counted
+• Fixed: month names in Analysis now always show as 09/2026
 ```
 
 ## App category
@@ -154,7 +154,7 @@ Add an expense in seconds. A 4.5$ coffee, with the account and note suggested.
 ## Alt text: 03-analysis.png (max 140 characters)
 
 ```
-Understand your spending: 100 charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
+Understand your spending: 100+ charts. A category pie chart, a bar chart and a day calendar beside a cash flow chart and a savings forecast.
 ```
 
 ## Alt text: 04-budgets.png (max 140 characters)

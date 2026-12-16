@@ -27,7 +27,7 @@ Type the amount, tap a category, save. That's it.
 
 - **Built for logging fast.** The app opens on the add screen, so a purchase takes a few taps.
 - **Private.** No account, no network, no ads. Your data stays on your phone.
-- **100 charts, your layout.** Build your own month and year dashboards from accounts, categories, transactions, savings, budgets and an overview of income and expense.
+- **100+ charts, your layout.** Build your own day, month and year dashboards from accounts, categories, transactions, savings, budgets and an overview of income and expense.
 - **One file holds everything.** Back up and restore with a single `.sqlite` file.
 - **Light.** About 12 MB, starts quickly, and stays smooth on older phones.
 - **Your colors, light or dark.** Pick a theme color or mix your own, and switch dark mode on or off.
@@ -68,7 +68,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 <img src="docs/home.png" align="right" width="240" alt="Home dashboard" />
 
-- **Free, budgets, savings, available and total balance** at a glance. Tap the ⓘ next to one to see how it is calculated, or the eye to hide it.
+- **Free, budgets, savings, available and total balance** at a glance. Tap the ⓘ next to one to see what it is, what it is for and how it is calculated, or the eye to hide it.
 - **Budgets** for this month: amount spent, left or over, and the change against last month. A warning shows when your available money can't cover what your budgets still need.
 - **Savings** progress toward each savings account's monthly target.
 - Tap a budget or savings bar to open its **pace panel**: what is left per remaining day, and this month's running total against a straight line to the limit or target. The gap is shaded green when you are on track and red when you are not.
@@ -83,7 +83,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - **Savings accounts** can have a monthly target. A progress bar tracks it and turns green when you reach it.
 - Edit a balance directly. Outgo records the difference as a balance adjustment, so the balance always matches the history. A new account's first balance is its opening balance, dated the day you choose.
 - Accounts with history are archived, not deleted, so past records stay correct.
-- **Drag to reorder:** long-press an account, drag it, let go. The order is used everywhere.
+- **Drag to reorder:** long-press an account, drag it, let go. The order is used everywhere. Drop it on the red zone at the right edge to delete (or archive) it, after a confirm.
 
 <br clear="right" />
 
@@ -96,7 +96,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - The bar shows what is left. It turns red, with the amount over, when you go past the budget.
 - **253 built-in icons**, grouped by theme in the picker, or **import your own PNG**. Imported icons are stored in the database, so backups include them. The picker opens at the current icon and marks it with a ring.
 - Set a category's icon and color from one row: **Select color** and **Select icon** each open a sheet. Accounts work the same way. The color sheet's **Custom** tab mixes any color, and your custom colors are kept for next time.
-- **Drag to reorder:** long-press a category or subcategory, drag it, let go. Hold a subcategory over a folded category for a moment and it opens, so you can move the subcategory into it. Its past transactions and budget spending move with it.
+- **Drag to reorder:** long-press a category or subcategory, drag it, let go. Hold a subcategory over a folded category for a moment and it opens, so you can move the subcategory into it. Its past transactions and budget spending move with it. Drop a row on the red zone at the right edge to delete (or archive) it, after a confirm.
 
 <br clear="right" />
 
@@ -107,9 +107,10 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
   <img src="docs/analysis-categories.png" width="240" alt="Category charts" />
 </p>
 
-**100 charts to build your own dashboard**: 48 for a month and 52 for a year. Pick the ones you care about and lay them out your way.
+**100+ charts to build your own dashboard**: 20 for a day, 48 for a month and 52 for a year. Pick the ones you care about and lay them out your way.
 
-- **One page per month and one per year.** Swipe between them, or jump with the pickers in the top bar. Swipe right off December to reach that year's page.
+- **One page per day, per month and per year.** Switch with **Day / Month / Year** and swipe between pages. Tap the date in the top bar to pick a day, month or year, or the double arrow to jump to today, this month or this year. Swipe right off December to reach that year's page.
+- **Day page:** the day against the day before, income, expense and net hour by hour, category pies, every transaction of the day, transactions by hour, and each category's money added up hour by hour.
 - **Your own layout:** a page is a list of chart cards you arrange. Long-press a card to drag it. Drag it to the right edge to remove it (with **Undo**). **Add chart** at the bottom offers every chart, grouped and with icons. Press and hold one to read what it shows. A star marks the recommended ones. The layout is saved in the database, so it travels with backups.
 - **Settings behind a gear:** each chart's options (expense or income, amount or number of transactions, which account or category, what to hide) sit behind the **gear** in its top-right corner, so the chart itself stays clean.
 - **Full screen:** any chart opens full screen for a bigger view.
@@ -130,6 +131,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - Every transaction, grouped by day, with daily totals.
 - Filter by type, account, category, date range, amount or note text.
 - Tap a transaction to edit or delete it. You can change its type too, between expense, income and transfer. Swipe a row to the left for **Edit** and **Delete**, or long-press it for the same menu.
+- Tap a day's header to open that day in Analysis.
 - **Delete many at once:** the trash icon in the filter bar puts a tick box on every row. Tick the ones to go, then **Delete all**. It asks once more first.
 
 <br clear="right" />
