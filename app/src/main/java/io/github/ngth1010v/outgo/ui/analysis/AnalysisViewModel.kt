@@ -80,6 +80,10 @@ data class AnalysisUiState(
     val accountOrder: Map<Long, Int> = emptyMap(),
     /** Each year page's summary, Accounts and Categories data, by year. Its insights sit in the month maps above, keyed `yyyy00`. */
     val years: Map<Int, Stage<YearUi>> = emptyMap(),
+    /** The day pager's pages: every day from the oldest month with data to today, oldest first. */
+    val dayPages: List<AnalysisPage.Day> = emptyList(),
+    /** Each day page's own data, by `yyyyMMdd`. Its Trades insights sit in the month maps above under the same key. */
+    val days: Map<Int, Stage<DayUi>> = emptyMap(),
 )
 
 class AnalysisViewModel(
@@ -93,10 +97,15 @@ class AnalysisViewModel(
 
     private val zone: ZoneId = ZoneId.systemDefault()
     val currentMonth = MonthKey.current()
+    val today = dayKeyOf(java.time.LocalDate.now(zone))
 
     private val selected = MutableStateFlow<AnalysisPage>(AnalysisPage.Month(currentMonth))
     private val _state = MutableStateFlow(
-        AnalysisUiState(pages = buildPages(currentMonth, currentMonth), selected = AnalysisPage.Month(currentMonth)),
+        AnalysisUiState(
+            pages = buildPages(currentMonth, currentMonth),
+            selected = AnalysisPage.Month(currentMonth),
+            dayPages = buildDayPages(currentMonth, today),
+        ),
     )
     val state: StateFlow<AnalysisUiState> = _state.asStateFlow()
 
@@ -110,6 +119,8 @@ class AnalysisViewModel(
     private val insightJobs = HashMap<Pair<InsightGroup, Int>, Job>()
     private val yearCache = lru<Stage<YearUi>>()
     private val yearJobs = HashMap<Int, Job>()
+    private val dayCache = lru<Stage<DayUi>>()
+    private val dayJobs = HashMap<Int, Job>()
 
     /**
      * What [loadTrades] loads for a month. One cache entry, not a cache per part: separate LRU caches
@@ -132,7 +143,8 @@ class AnalysisViewModel(
     init {
         viewModelScope.launch {
             val earliest = statDao.earliestMonth() ?: currentMonth
-            _state.update { it.copy(pages = buildPages(earliest, currentMonth)) }
+            val days = withContext(Dispatchers.Default) { buildDayPages(earliest, today) }
+            _state.update { it.copy(pages = buildPages(earliest, currentMonth), dayPages = days) }
         }
         viewModelScope.launch {
             categoryRepository.observeAllOfType(CategoryKind.EXPENSE).collect { list ->
@@ -206,6 +218,7 @@ class AnalysisViewModel(
             tradeRepository.changes.collect {
                 tradesCache.keys.toList().forEach { loadTrades(AnalysisPage.Month(it), force = true) }
                 yearCache.keys.toList().forEach { loadTrades(AnalysisPage.Year(it), force = true) }
+                dayCache.keys.toList().forEach { loadTrades(AnalysisPage.Day(it), force = true) }
                 reloadInsights()
             }
         }
@@ -254,7 +267,7 @@ class AnalysisViewModel(
 
     /** The visible page and whichever neighbours exist — exactly what the pager composes. */
     private fun window(page: AnalysisPage): List<AnalysisPage> {
-        val pages = _state.value.pages
+        val pages = if (page is AnalysisPage.Day) _state.value.dayPages else _state.value.pages
         val index = pages.indexOf(page)
         return listOfNotNull(pages.getOrNull(index - 1), page, pages.getOrNull(index + 1))
     }
@@ -273,6 +286,7 @@ class AnalysisViewModel(
      */
     fun loadTrades(page: AnalysisPage, force: Boolean = false) {
         if (page is AnalysisPage.Year) return loadYear(page.year, force)
+        if (page is AnalysisPage.Day) return loadDay(page.dayKey, force)
         val month = (page as? AnalysisPage.Month)?.monthKey ?: return
         if (!force && (tradesCache[month] != null || tradeJobs[month] != null)) return
         tradeJobs.remove(month)?.cancel()
@@ -357,6 +371,39 @@ class AnalysisViewModel(
         }
     }
 
+    /** A day page's own data: its trades and the day before's, and both days' transfers. */
+    private fun loadDay(dayKey: Int, force: Boolean) {
+        if (!force && (dayCache[dayKey] != null || dayJobs[dayKey] != null)) return
+        dayJobs.remove(dayKey)?.cancel()
+        if (dayCache[dayKey] == null) {
+            dayCache[dayKey] = Stage.Loading
+            publishDays()
+        }
+        dayJobs[dayKey] = viewModelScope.launch {
+            val date = dateOfDayKey(dayKey)
+            val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
+            val prevStart = date.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val months = listOf(dayKey / 100, dayKeyOf(date.minusDays(1)) / 100).distinct()
+            val rowsAsync = async { tradeRepository.amountsAndTimesForMonths(months, TRADE_TYPES) }
+            val transfersAsync = async { tradeRepository.pageInRange(TradeType.TRANSFER, start, end).sumOf { it.amount } }
+            val prevTransfersAsync = async { tradeRepository.pageInRange(TradeType.TRANSFER, prevStart, start).sumOf { it.amount } }
+            val rows = rowsAsync.await().filter { it.occurredAt in prevStart until end }
+            val transfers = transfersAsync.await()
+            val prevTransfers = prevTransfersAsync.await()
+            // Today's lines stop at the current hour, like a month's at today.
+            val hours = if (dayKey == today) java.time.LocalTime.now(zone).hour + 1 else HOURS_PER_DAY
+            val ui = withContext(Dispatchers.Default) { buildDay(rows, transfers, prevTransfers, dayKey, zone, hours) }
+            dayCache[dayKey] = if (ui.summary == null && transfers == 0L) Stage.Empty else Stage.Ready(ui)
+            dayJobs.remove(dayKey)
+            publishDays()
+        }
+    }
+
+    private fun publishDays() {
+        _state.update { it.copy(days = dayCache.toMap()) }
+    }
+
     private fun publishYears() {
         _state.update { it.copy(years = yearCache.toMap()) }
     }
@@ -375,7 +422,7 @@ class AnalysisViewModel(
 
     /** The groups the page's saved list draws from; the others are not loaded at all. */
     private fun neededGroups(page: AnalysisPage): Set<InsightGroup> =
-        _state.value.layouts[if (page is AnalysisPage.Year) LayoutSlot.YEAR else LayoutSlot.MONTH].orEmpty()
+        _state.value.layouts[page.slot].orEmpty()
             .mapNotNullTo(HashSet()) { it.type.insight }
 
     /**
@@ -394,7 +441,13 @@ class AnalysisViewModel(
                 publishInsights()
             }
             insightJobs[key] = viewModelScope.launch {
-                val stage: Stage<Any> = Stage.Ready(if (page is AnalysisPage.Year) buildYearInsight(group, page.year) else buildInsight(group, month))
+                val stage: Stage<Any> = Stage.Ready(
+                    when (page) {
+                        is AnalysisPage.Year -> buildYearInsight(group, page.year)
+                        is AnalysisPage.Day -> buildDayInsight(group, page.dayKey)
+                        is AnalysisPage.Month -> buildInsight(group, month)
+                    },
+                )
                 cache[month] = stage
                 insightJobs.remove(key)
                 publishInsights()
@@ -405,7 +458,7 @@ class AnalysisViewModel(
     /** Every month already loaded, again: a trade, a budget or a savings target may have changed. */
     private fun reloadInsights() {
         val months = insightCaches.values.flatMapTo(HashSet()) { it.keys }
-        months.forEach { loadInsights(if (it % 100 == 0) AnalysisPage.Year(it / 100) else AnalysisPage.Month(it), force = true) }
+        months.forEach { loadInsights(pageOfKey(it), force = true) }
     }
 
     /**
@@ -453,6 +506,18 @@ class AnalysisViewModel(
                 val st = stats.await()
                 withContext(Dispatchers.Default) { buildBudgetsInsight(p, m, st, month, zone) }
             }
+        }
+    }
+
+    /** A day page offers Trades charts only: the month builder over the day's trades, plus their hours. */
+    private suspend fun buildDayInsight(group: InsightGroup, dayKey: Int): Any {
+        if (group != InsightGroup.TRADES) return buildInsight(group, dayKey / 100)
+        val date = dateOfDayKey(dayKey)
+        val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val rows = tradeRepository.amountsAndTimesForMonths(listOf(dayKey / 100), TRADE_TYPES).filter { it.occurredAt in start until end }
+        return withContext(Dispatchers.Default) {
+            buildTradesInsight(rows, emptyList(), emptyList(), dayKey / 100, zone, activityMonths = emptyList()).copy(hours = buildHours(rows, zone))
         }
     }
 
@@ -535,6 +600,11 @@ class AnalysisViewModel(
         val keep = window(page)
         val keepMonths = keep.filterIsInstance<AnalysisPage.Month>().map { it.monthKey }
         val keepYears = keep.filterIsInstance<AnalysisPage.Year>().map { it.year }
+        val keepDays = keep.filterIsInstance<AnalysisPage.Day>().map { it.dayKey }
+        dayJobs.keys.filter { it !in keepDays }.forEach { stale ->
+            dayJobs.remove(stale)?.cancel()
+            dayCache.remove(stale)
+        }
         // A cancelled load's entry goes too: half done, the page would stay stuck on its skeleton,
         // and a finished one was being reloaded because it is out of date.
         yearJobs.keys.filter { it !in keepYears }.forEach { stale ->

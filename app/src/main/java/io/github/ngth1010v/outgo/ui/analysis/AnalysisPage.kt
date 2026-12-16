@@ -21,6 +21,10 @@ sealed interface AnalysisPage {
 
     @Immutable
     data class Year(val year: Int) : AnalysisPage
+
+    /** One day, `yyyyMMdd`. Day pages live in a pager of their own, see [buildDayPages]. */
+    @Immutable
+    data class Day(val dayKey: Int) : AnalysisPage
 }
 
 /**
@@ -32,13 +36,57 @@ val AnalysisPage.key: Int
     get() = when (this) {
         is AnalysisPage.Month -> monthKey
         is AnalysisPage.Year -> year * 100
+        // Eight digits: never a month's or a year's six.
+        is AnalysisPage.Day -> dayKey
     }
 
 val AnalysisPage.year: Int
     get() = when (this) {
         is AnalysisPage.Month -> monthKey / 100
         is AnalysisPage.Year -> year
+        is AnalysisPage.Day -> dayKey / 10_000
     }
+
+/** The page a [AnalysisPage.key] was made from. */
+fun pageOfKey(key: Int): AnalysisPage = when {
+    key >= 10_000_000 -> AnalysisPage.Day(key)
+    key % 100 == 0 -> AnalysisPage.Year(key / 100)
+    else -> AnalysisPage.Month(key)
+}
+
+/** `yyyyMMdd` of [date]. */
+fun dayKeyOf(date: java.time.LocalDate): Int = date.year * 10_000 + date.monthValue * 100 + date.dayOfMonth
+
+fun dateOfDayKey(dayKey: Int): java.time.LocalDate = java.time.LocalDate.of(dayKey / 10_000, dayKey / 100 % 100, dayKey % 100)
+
+/**
+ * Every day from the 1st of [earliestMonth] to [today] (`yyyyMMdd`), oldest first: the day pager's
+ * pages. Days without trades are kept, so a step is always one day.
+ */
+fun buildDayPages(earliestMonth: Int, today: Int): List<AnalysisPage.Day> {
+    val last = dateOfDayKey(today)
+    var day = minOf(java.time.LocalDate.of(earliestMonth / 100, earliestMonth % 100, 1), last)
+    val pages = ArrayList<AnalysisPage.Day>()
+    while (!day.isAfter(last)) {
+        pages += AnalysisPage.Day(dayKeyOf(day))
+        day = day.plusDays(1)
+    }
+    return pages
+}
+
+/**
+ * The day the Day switch opens from [page]: today in the current month (or year), else the
+ * period's last day. A day page stays where it is.
+ */
+fun dayFor(page: AnalysisPage, today: Int): Int {
+    val lastMonth = when (page) {
+        is AnalysisPage.Day -> return page.dayKey
+        is AnalysisPage.Month -> page.monthKey
+        is AnalysisPage.Year -> page.year * 100 + 12
+    }
+    if (lastMonth >= today / 100) return today
+    return dayKeyOf(java.time.YearMonth.of(lastMonth / 100, lastMonth % 100).atEndOfMonth())
+}
 
 /**
  * All pages from [earliestMonth] to [currentMonth], oldest first. Every year in range gets all 12
@@ -69,6 +117,7 @@ fun yearStepTarget(pages: List<AnalysisPage>, currentIndex: Int, yearDelta: Int)
     if (pages.none { it.year == targetYear }) return null
     return when (page) {
         is AnalysisPage.Year -> pages.indexOf(AnalysisPage.Year(targetYear))
+        is AnalysisPage.Day -> null
         is AnalysisPage.Month -> {
             val sameMonth = pages.indexOf(AnalysisPage.Month(targetYear * 100 + page.monthKey % 100))
             if (sameMonth >= 0) sameMonth else pages.indexOfLast { it.year == targetYear }

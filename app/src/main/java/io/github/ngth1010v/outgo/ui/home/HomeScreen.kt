@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.TextStyle
@@ -407,7 +409,7 @@ private fun RevealToggle(balance: HomeBalance, hidden: Boolean, onClick: (HomeBa
     }
 }
 
-/** What a balance means, plus its formula filled in with the current figures (masked ones stay masked). */
+/** What a balance is, what it is for, and its formula filled in with the current figures (masked ones stay masked). */
 @Composable
 private fun BalanceInfoDialog(balance: HomeBalance, state: HomeUiState, onDismiss: () -> Unit) {
     fun fig(b: HomeBalance, amount: Long = state.amount(b)) = if (b in state.hidden) Money.formatHidden() else Money.format(amount)
@@ -416,26 +418,47 @@ private fun BalanceInfoDialog(balance: HomeBalance, state: HomeUiState, onDismis
     val savings = fig(HomeBalance.SAVINGS)
     val available = fig(HomeBalance.AVAILABLE)
     val total = fig(HomeBalance.TOTAL)
-    val (explain, formula) = when (balance) {
-        HomeBalance.FREE -> R.string.home_free_info to stringResource(R.string.home_free_formula, total, savings, budgets, free)
-        HomeBalance.BUDGETS -> R.string.home_budgets_info to stringResource(
+    val (texts, formula) = when (balance) {
+        HomeBalance.FREE -> (R.string.home_free_info to R.string.home_free_use) to
+            stringResource(R.string.home_free_formula, total, savings, budgets, free)
+        HomeBalance.BUDGETS -> (R.string.home_budgets_info to R.string.home_budgets_use) to stringResource(
             R.string.home_budgets_formula, fig(HomeBalance.BUDGETS, state.budgetRemaining), available, budgets,
         )
-        HomeBalance.SAVINGS -> R.string.home_savings_info to stringResource(R.string.home_savings_formula, savings)
-        HomeBalance.AVAILABLE -> R.string.home_available_info to stringResource(R.string.home_available_formula, available)
-        HomeBalance.TOTAL -> R.string.home_total_info to stringResource(R.string.home_total_formula, available, savings, total)
+        HomeBalance.SAVINGS -> (R.string.home_savings_info to R.string.home_savings_use) to
+            stringResource(R.string.home_savings_formula, savings)
+        HomeBalance.AVAILABLE -> (R.string.home_available_info to R.string.home_available_use) to
+            stringResource(R.string.home_available_formula, available)
+        HomeBalance.TOTAL -> (R.string.home_total_info to R.string.home_total_use) to
+            stringResource(R.string.home_total_formula, available, savings, total)
     }
+    val (explain, use) = texts
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(balance.label)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(explain))
-                Text(formula, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            // Scrolls once the text outgrows the dialog (large font, small screen).
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                InfoSection(R.string.home_balance_info_what, stringResource(explain))
+                InfoSection(R.string.home_balance_info_use, stringResource(use))
+                InfoSection(R.string.home_balance_info_how, formula)
+                Text(
+                    stringResource(R.string.home_balance_reorder_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_ok)) } },
     )
+}
+
+/** A heading and its text, one part of [BalanceInfoDialog]. */
+@Composable
+private fun InfoSection(@StringRes heading: Int, body: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(heading), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(body, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @get:StringRes

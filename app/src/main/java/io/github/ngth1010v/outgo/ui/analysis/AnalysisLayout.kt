@@ -203,6 +203,23 @@ enum class ChartType(
     YEAR_OVERVIEW_RUNNING(R.drawable.ic_chart_overview_lines, OVERVIEW_RUNNING),
     YEAR_OVERVIEW_RATE(R.drawable.ic_chart_overview_rate, OVERVIEW_RATE),
     YEAR_OVERVIEW_SHARE(R.drawable.ph_chart_pie_slice, OVERVIEW_SHARE),
+
+    // Day page: the day against the day before, and its hours.
+    DAY_SUMMARY(R.drawable.ph_receipt, SUMMARY),
+    /** The day's income, expense and net, each added up hour by hour. */
+    DAY_OVERVIEW_RUNNING(R.drawable.ic_chart_overview_lines, OVERVIEW_RUNNING),
+    DAY_EXPENSE_CATEGORY_SHARE(R.drawable.ph_shopping_bag, EXPENSE_CATEGORY_SHARE),
+    DAY_EXPENSE_SUBCATEGORY_SHARE(R.drawable.ph_shopping_bag_open, EXPENSE_SUBCATEGORY_SHARE),
+    DAY_INCOME_CATEGORY_SHARE(R.drawable.ph_piggy_bank, INCOME_CATEGORY_SHARE),
+    DAY_INCOME_SUBCATEGORY_SHARE(R.drawable.ph_vault, INCOME_SUBCATEGORY_SHARE),
+    DAY_EXPENSE_CATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_pie_expense, EXPENSE_CATEGORY_COUNT_SHARE),
+    DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_slices_expense, EXPENSE_SUBCATEGORY_COUNT_SHARE),
+    DAY_INCOME_CATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_pie_income, INCOME_CATEGORY_COUNT_SHARE),
+    DAY_INCOME_SUBCATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_slices_income, INCOME_SUBCATEGORY_COUNT_SHARE),
+    /** Every trade of the day, largest first; a tap opens one. */
+    DAY_TRADE_TOP(R.drawable.ic_chart_top, TRADE_TOP),
+    /** The day's trades per hour in bars, their money as a line. */
+    DAY_TRADE_HOURS(R.drawable.ic_chart_week_clock, insight = InsightGroup.TRADES),
 }
 
 /**
@@ -326,6 +343,35 @@ enum class LayoutSlot(
         ),
         emptyList(),
     ),
+    DAY(
+        "analysis_layout_day",
+        listOf(ChartType.DAY_SUMMARY, ChartType.DAY_OVERVIEW_RUNNING, ChartType.DAY_EXPENSE_CATEGORY_SHARE, ChartType.DAY_TRADE_TOP, ChartType.DAY_TRADE_HOURS),
+        listOf(
+            ChartGroup(
+                R.string.analysis_group_categories,
+                emptyList(),
+                listOf(
+                    ChartGroup(
+                        R.string.analysis_sub_category,
+                        listOf(
+                            ChartType.DAY_EXPENSE_CATEGORY_SHARE, ChartType.DAY_INCOME_CATEGORY_SHARE,
+                            ChartType.DAY_EXPENSE_CATEGORY_COUNT_SHARE, ChartType.DAY_INCOME_CATEGORY_COUNT_SHARE,
+                        ),
+                    ),
+                    ChartGroup(
+                        R.string.analysis_sub_subcategory,
+                        listOf(
+                            ChartType.DAY_EXPENSE_SUBCATEGORY_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_SHARE,
+                            ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_COUNT_SHARE,
+                        ),
+                    ),
+                ),
+            ),
+            ChartGroup(R.string.analysis_group_trades, listOf(ChartType.DAY_TRADE_TOP, ChartType.DAY_TRADE_HOURS)),
+            ChartGroup(R.string.analysis_group_other, listOf(ChartType.DAY_SUMMARY, ChartType.DAY_OVERVIEW_RUNNING)),
+        ),
+        emptyList(),
+    ),
     ;
 
     /**
@@ -382,6 +428,14 @@ val YearCharts
         ChartType.YEAR_INCOME_CATEGORY_MONTHLY, ChartType.YEAR_INCOME_SUBCATEGORY_MONTHLY, ChartType.YEAR_INCOME_CATEGORY_SHARE,
         ChartType.YEAR_INCOME_SUBCATEGORY_SHARE, ChartType.YEAR_INCOME_CATEGORY_YEARS, ChartType.YEAR_INCOME_SUBCATEGORY_YEARS,
     ) + YearTradeCharts + YearSavingCharts + YearBudgetCharts + ChartType.YEAR_SUMMARY
+
+/** The saved chart list [this] page draws. */
+val AnalysisPage.slot: LayoutSlot
+    get() = when (this) {
+        is AnalysisPage.Day -> LayoutSlot.DAY
+        is AnalysisPage.Month -> LayoutSlot.MONTH
+        is AnalysisPage.Year -> LayoutSlot.YEAR
+    }
 
 /** This group's charts and those of its sub-groups, at any depth. */
 fun ChartGroup.allCharts(): List<ChartType> = charts + sub.flatMap { it.allCharts() }
@@ -449,12 +503,13 @@ data class ChartCard(
     val accountDetail: Boolean = false,
 )
 
-/** The app's most telling charts, month and year pages: the "+" sheet marks them with a star. Fixed, never derived from use. */
+/** The app's most telling charts, day, month and year pages: the "+" sheet marks them with a star. Fixed, never derived from use. */
 val RecommendedCharts = setOf(
     ChartType.ACCOUNT_DAILY, ChartType.EXPENSE_CATEGORY_SHARE, ChartType.TRADE_CALENDAR, ChartType.TRADE_CASH_FLOW,
     ChartType.SAVING_PACE, ChartType.BUDGET_FORECAST, ChartType.SUMMARY, ChartType.OVERVIEW_RUNNING,
     ChartType.YEAR_ACCOUNT_MONTHLY, ChartType.YEAR_EXPENSE_CATEGORY_SHARE, ChartType.YEAR_TRADE_CASH_FLOW,
     ChartType.YEAR_SAVING_PACE, ChartType.YEAR_BUDGET_TOTALS, ChartType.YEAR_SUMMARY, ChartType.YEAR_OVERVIEW_RUNNING,
+    ChartType.DAY_SUMMARY, ChartType.DAY_EXPENSE_CATEGORY_SHARE, ChartType.DAY_TRADE_TOP,
 )
 
 /** A year "average per month" pie, see [averageLines]. */

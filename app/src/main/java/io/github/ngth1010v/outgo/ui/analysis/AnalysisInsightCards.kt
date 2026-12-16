@@ -117,6 +117,8 @@ fun insightContentHeight(type: ChartType): Dp {
 @Composable
 fun insightChartName(type: ChartType): String = stringResource(
     when (type) {
+        ChartType.DAY_TRADE_TOP -> R.string.analysis_day_trade_top_title
+        ChartType.DAY_TRADE_HOURS -> R.string.analysis_day_trade_hours_title
         ChartType.YEAR_TRADE_WEEK -> R.string.analysis_year_trade_week_title
         ChartType.YEAR_TRADE_SIZES -> R.string.analysis_year_trade_sizes_title
         ChartType.YEAR_TRADE_TOP -> R.string.analysis_year_trade_top_title
@@ -180,6 +182,7 @@ fun InsightCard(card: ChartCard, height: Dp, state: AnalysisUiState, month: Int,
                     ChartType.TRADE_WEEK -> WeekCard(card, data, animate)
                     ChartType.TRADE_SIZES -> SizesCard(card, data, state, actions, animate)
                     ChartType.TRADE_TOP -> TopCard(card, data, state, actions)
+                    ChartType.DAY_TRADE_HOURS -> HoursCard(card, data, animate)
                     ChartType.TRADE_FREQUENCY -> FrequencyCard(card, data, animate)
                     ChartType.TRADE_CASH_FLOW -> CashFlowCard(card, data, state, animate)
                     else -> TransfersCard(data, state, animate)
@@ -547,10 +550,13 @@ private val TopDate = DateTimeFormatter.ofPattern("dd/MM HH:mm")
 
 @Composable
 private fun TopCard(card: ChartCard, data: TradesInsightUi, state: AnalysisUiState, actions: InsightActions) {
-    val top = remember(data, card.mode) { topTrades(data.trades, card.mode) }
+    // A day lists all of its trades; a month or year its largest.
+    val top = remember(data, card.mode) {
+        topTrades(data.trades, card.mode, if (card.type == ChartType.DAY_TRADE_TOP) Int.MAX_VALUE else TOP_TRADE_COUNT)
+    }
     val height = listHeight(TopRowHeight * TOP_ROWS_SHOWN)
     if (top.isEmpty()) return Empty(height = height)
-    TradeList(top, state, actions, TopDate, ranked = true, modifier = Modifier.height(height))
+    TradeList(top, state, actions, if (card.type == ChartType.DAY_TRADE_TOP) TimeOnly else TopDate, ranked = true, modifier = Modifier.height(height))
 }
 
 private fun Modifier.fillMaxSize() = fillMaxWidth().fillMaxHeight()
@@ -587,6 +593,38 @@ private fun FrequencyCard(card: ChartCard, data: TradesInsightUi, animate: Boole
         )
         Legend(barColor to stringResource(R.string.analysis_legend_trades), lineColor to averageLabel)
         if (full != null) FrequencyTable(data.activity, card.mode, Modifier.weight(1f))
+    }
+}
+
+/** The day's trades per hour in bars, and their money (expense plus income under All) as a line. */
+@Composable
+private fun HoursCard(card: ChartCard, data: TradesInsightUi, animate: Boolean) {
+    val counts = remember(data, card.mode) { data.hours.map { it.count(card.mode).toLong() } }
+    if (counts.all { it == 0L }) return Empty(height = listHeight(BalanceHeight))
+    // Money moved, never the net: the line shares the bars' 0 baseline.
+    val amounts = remember(data, card.mode) {
+        data.hours.map { if (card.mode == AnalysisMode.ALL) it.expense + it.income else it.value(card.mode) }
+    }
+    // Every 6th hour named, or 24 labels crowd each other.
+    val labels = remember { (0 until HOURS_PER_DAY).map { if (it % 6 == 0) "${it}h" else "" } }
+    val unitNames = units()
+    val tradesFormat = LocalTrades.current
+    val totalLabel = stringResource(R.string.analysis_col_total)
+    val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+    val lineColor = modeColor(if (card.mode == AnalysisMode.ALL) AnalysisMode.EXPENSE else card.mode)
+    Column(verticalArrangement = Arrangement.spacedBy(GapDp)) {
+        BarLineChart(
+            labels,
+            counts,
+            amounts,
+            barColor,
+            lineColor,
+            barText = { if (it == 0L) "" else it.toString() },
+            describe = { i -> listOf("${i}h: " + tradesFormat(counts[i].toInt()), totalLabel + ": " + compactAmount(amounts[i], unitNames)) },
+            progress = introProgress(animate),
+            modifier = Modifier.fillMaxWidth().height(BalanceHeight),
+        )
+        Legend(barColor to stringResource(R.string.analysis_legend_trades), lineColor to totalLabel)
     }
 }
 

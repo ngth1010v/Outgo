@@ -1,5 +1,6 @@
 package io.github.ngth1010v.outgo.ui.analysis
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,8 +127,6 @@ class AnalysisSelection {
     }
 }
 
-@Composable
-fun monthName(monthKey: Int): String = stringArrayResource(R.array.month_full)[(monthKey % 100) - 1]
 
 /** More of a kind is red for expense and green for income; less is the other way round. */
 @Composable
@@ -316,10 +315,25 @@ fun SummarySection(
     modifier: Modifier = Modifier,
     /** The year page's: against the same months of last year. */
     yearly: Boolean = false,
+    /** The day page's: against the day before. */
+    daily: Boolean = false,
 ) {
-    val title = stringResource(if (yearly) R.string.analysis_year_summary_title else R.string.analysis_summary_title)
+    val title = stringResource(
+        when {
+            daily -> R.string.analysis_day_summary_title
+            yearly -> R.string.analysis_year_summary_title
+            else -> R.string.analysis_summary_title
+        },
+    )
     val net = Money.formatSigned(summary.net)
-    val comparison = comparisonText(summary.net - summary.prevNet, yearly)
+    val comparison = comparisonText(
+        summary.net - summary.prevNet,
+        when {
+            daily -> R.string.analysis_cmp_day_before
+            yearly -> R.string.analysis_cmp_last_year
+            else -> R.string.analysis_cmp_last_month
+        },
+    )
     // Each of the last three lines: its label on the left, the amount and its change on the right.
     val income = stringResource(R.string.analysis_summary_income) to withPercent(Money.format(summary.income.total), summary.income.deltaPercent)
     val expense = stringResource(R.string.analysis_summary_expense) to withPercent(Money.format(summary.expense.total), summary.expense.deltaPercent)
@@ -370,8 +384,8 @@ private fun signedPercent(percent: Int?): String = when {
 
 /** "Kept 50$ more than last month", in words so its sign can't be misread against the headline's. */
 @Composable
-private fun comparisonText(delta: Long, yearly: Boolean): String {
-    val period = stringResource(if (yearly) R.string.analysis_cmp_last_year else R.string.analysis_cmp_last_month)
+private fun comparisonText(delta: Long, @StringRes before: Int): String {
+    val period = stringResource(before)
     if (delta == 0L) return stringResource(R.string.analysis_cmp_same, period)
     return stringResource(if (delta > 0) R.string.analysis_cmp_net_more else R.string.analysis_cmp_net_less, Money.format(kotlin.math.abs(delta)), period)
 }

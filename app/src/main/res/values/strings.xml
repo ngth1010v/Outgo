@@ -19,11 +19,6 @@
     </string-array>
 
     <!-- Month picker label, index 0 = January -->
-    <string-array name="month_full">
-        <item>January</item><item>February</item><item>March</item><item>April</item>
-        <item>May</item><item>June</item><item>July</item><item>August</item>
-        <item>September</item><item>October</item><item>November</item><item>December</item>
-    </string-array>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
@@ -106,18 +101,27 @@
     <string name="home_show_balance">Show %1$s</string>
     <string name="home_hide_balance">Hide %1$s</string>
     <string name="home_balance_info">About %1$s</string>
+    <string name="home_balance_info_what">What it is</string>
+    <string name="home_balance_info_use">What it\'s for</string>
+    <string name="home_balance_info_how">How it\'s calculated</string>
+    <string name="home_balance_reorder_note">Tip: touch and hold a row, then drag it up or down to change its position. The top row is shown largest.</string>
+    <string name="home_free_use">Check it before an unplanned purchase. Spending within it won\'t touch your savings or the money your budgets need.</string>
+    <string name="home_budgets_use">See how much of this month\'s planned spending is still to come, so you don\'t count that money as free.</string>
+    <string name="home_savings_use">Follow how your savings grow over time, kept apart from the money you spend.</string>
+    <string name="home_available_use">See how much you can reach for daily spending, before setting anything aside for budgets.</string>
+    <string name="home_total_use">Follow your overall wealth: how everything you have changes from month to month.</string>
     <string name="home_budgets_short_title">Not enough for your budgets</string>
     <string name="home_budgets_short_message">Your budgets still need %1$s this month, but your available balance is %2$s. You are short %3$s.</string>
     <string name="home_budgets_short_warning">Not enough available money to cover your budgets</string>
-    <string name="home_free_info">Money you can spend freely: what you have, minus your savings and what your budgets still need this month. Never below 0.</string>
+    <string name="home_free_info">The money you can spend freely right now: what you have, minus your savings and what your budgets still need this month. It never goes below 0.</string>
     <string name="home_free_formula">Free = Total − Savings − Budgets\n= %1$s − %2$s − %3$s\n= %4$s</string>
-    <string name="home_budgets_info">Money set aside for what your active budgets still have left this month. An overspent budget counts as 0. It can\'t be more than your available balance.</string>
+    <string name="home_budgets_info">The money set aside for what your active budgets still have left this month. An overspent budget counts as 0, and the total can\'t be more than your available balance.</string>
     <string name="home_budgets_formula">Budgets = min(Budgets left, Available)\n= min(%1$s, %2$s)\n= %3$s</string>
-    <string name="home_savings_info">The combined balance of all your savings accounts.</string>
+    <string name="home_savings_info">The combined balance of all your savings accounts: money you keep aside and don\'t spend day to day.</string>
     <string name="home_savings_formula">Savings = sum of savings accounts\n= %1$s</string>
-    <string name="home_available_info">The combined balance of all your accounts except savings accounts.</string>
+    <string name="home_available_info">The combined balance of all your accounts except savings accounts: cash, bank, e-wallets and the like.</string>
     <string name="home_available_formula">Available = sum of non-savings accounts\n= %1$s</string>
-    <string name="home_total_info">Everything you have, across all accounts.</string>
+    <string name="home_total_info">Everything you have, across all your accounts, savings included.</string>
     <string name="home_total_formula">Total = Available + Savings\n= %1$s + %2$s\n= %3$s</string>
     <string name="home_income">Income</string>
     <string name="home_expense">Expense</string>
@@ -227,9 +231,45 @@
     <string name="analysis_mode_all">All</string>
     <string name="analysis_previous_year">Previous year</string>
     <string name="analysis_next_year">Next year</string>
-    <string name="analysis_period_month">%1$s %2$d</string>
+    <string name="analysis_this_month">This month</string>
+    <string name="analysis_this_year">This year</string>
     <string name="analysis_mode_month">Month</string>
     <string name="analysis_mode_year">Year</string>
+    <string name="analysis_mode_day">Day</string>
+    <string name="analysis_mode_day_short">Da</string>
+    <string name="analysis_mode_month_short">Mo</string>
+    <string name="analysis_mode_year_short">Ye</string>
+    <string name="analysis_previous_day">Previous day</string>
+    <string name="analysis_next_day">Next day</string>
+    <string name="analysis_today">Today</string>
+    <string name="analysis_day_summary_title">Day summary</string>
+    <string name="analysis_cmp_day_before">the day before</string>
+    <string name="analysis_day_overview_running_title">Income, expense, net, by hour</string>
+    <string name="analysis_day_expense_category_share_title">Day expense by category breakdown</string>
+    <string name="analysis_day_expense_subcategory_share_title">Day expense by subcategory breakdown</string>
+    <string name="analysis_day_income_category_share_title">Day income by category breakdown</string>
+    <string name="analysis_day_income_subcategory_share_title">Day income by subcategory breakdown</string>
+    <string name="analysis_day_expense_category_count_share_title">Day expense transactions by category breakdown</string>
+    <string name="analysis_day_expense_subcategory_count_share_title">Day expense transactions by subcategory breakdown</string>
+    <string name="analysis_day_income_category_count_share_title">Day income transactions by category breakdown</string>
+    <string name="analysis_day_income_subcategory_count_share_title">Day income transactions by subcategory breakdown</string>
+    <string name="analysis_day_trade_top_title">Transactions of the day</string>
+    <string name="analysis_day_trade_hours_title">Transactions by hour</string>
+    <string name="analysis_info_day_summary_about">The day in five lines: what it left you (net), whether that is more or less than the day before, then its income, its expense and the money moved between your accounts.</string>
+    <string name="analysis_info_day_summary_meaning">Net = income - expense of the day. Income and expense are the totals of your income and expense categories. Balance adjustments are not counted. Transfers only move money between your own accounts, so they are not income or expense: they get their own line.</string>
+    <string name="analysis_info_day_summary_how">The percent after each line is its change against the day before: (this day - day before) ÷ day before. With nothing the day before there is no percent (—). Income is always green and expense red; the net is green above 0 and red below.</string>
+    <string name="analysis_info_day_overview_running_about">The day\'s income, expense and net, each added up hour by hour from midnight.</string>
+    <string name="analysis_info_day_overview_running_meaning">Each point is the total so far: from midnight up to the end of that hour. Net = income - expense so far: above 0 you have kept money, below 0 you have spent more than came in. Transfers and balance adjustments are left out.</string>
+    <string name="analysis_info_day_overview_running_how">Today stops at the current hour. Tap a line to pick it out and read its latest value on the axis; slide a finger across to read any hour.</string>
+    <string name="analysis_info_day_category_share_about">The day\'s %1$s split across %2$s as a pie, each with its change since the day before.</string>
+    <string name="analysis_info_day_category_share_meaning">Shows which categories took the biggest share of your %1$s that day, and which grew or shrank since the day before.</string>
+    <string name="analysis_info_day_category_count_share_about">The day\'s %1$s transactions counted across %2$s as a pie, each with its change since the day before.</string>
+    <string name="analysis_info_day_category_count_share_meaning">Shows where you made the most %1$s transactions that day, whatever their size, and which categories got busier or quieter since the day before.</string>
+    <string name="analysis_info_day_trade_top_about">Every transaction of the day, largest first.</string>
+    <string name="analysis_info_day_trade_top_meaning">The whole day at a glance, with what weighed most on it at the top.</string>
+    <string name="analysis_info_day_trade_hours_about">The day\'s transactions per hour as bars, and their money as a line.</string>
+    <string name="analysis_info_day_trade_hours_meaning">Shows when in the day you spend or earn: the bars count transactions, the line adds up their amount (under All, income and expense together).</string>
+    <string name="analysis_info_day_trade_hours_how">Slide a finger across the chart to read an hour. Pick the kind in the settings (gear).</string>
     <string name="analysis_summary_title">Month summary</string>
     <string name="analysis_summary_income">Income</string>
     <string name="analysis_summary_expense">Expense</string>

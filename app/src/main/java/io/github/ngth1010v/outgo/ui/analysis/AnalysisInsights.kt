@@ -68,6 +68,8 @@ data class TradesInsightUi(
     val transfers: List<TransferTotal>,
     /** Every trade of the period summed per parent account and parent category, for the cash flow chart. */
     val cashFlow: List<CashFlowRow> = emptyList(),
+    /** Day pages only: the day's trades per hour, 0h first, see [buildHours]. */
+    val hours: List<DayTotals> = emptyList(),
 )
 
 /** Which kinds a [AnalysisMode] chip takes in. */
@@ -215,8 +217,8 @@ fun sizeBuckets(trades: List<TradeSlim>, mode: AnalysisMode): SizeBucketsUi? {
 const val TOP_TRADE_COUNT = 10
 
 /** The [TOP_TRADE_COUNT] largest trades of [mode]'s kinds; [trades] is already largest first. */
-fun topTrades(trades: List<TradeSlim>, mode: AnalysisMode): List<TradeSlim> =
-    trades.asSequence().filter { mode.takes(it.type) }.take(TOP_TRADE_COUNT).toList()
+fun topTrades(trades: List<TradeSlim>, mode: AnalysisMode, limit: Int = TOP_TRADE_COUNT): List<TradeSlim> =
+    trades.asSequence().filter { mode.takes(it.type) }.take(limit).toList()
 
 /** One month's bar and line values for the count + average chart. */
 fun MonthActivity.count(mode: AnalysisMode): Int = when (mode) {

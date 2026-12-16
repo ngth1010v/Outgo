@@ -56,6 +56,10 @@ private val YearCategoryMonthly = ChartTexts(R.string.analysis_info_year_categor
 private val YearCategoryShare = ChartTexts(R.string.analysis_info_year_category_share_about, R.string.analysis_info_year_category_share_meaning, R.string.analysis_info_year_category_share_how)
 private val YearCategoryYears = ChartTexts(R.string.analysis_info_year_category_years_about, R.string.analysis_info_year_category_years_meaning, R.string.analysis_info_year_category_years_how)
 
+/** The day page's category pies: read like the month's. */
+private val DayCategoryShare = ChartTexts(R.string.analysis_info_day_category_share_about, R.string.analysis_info_day_category_share_meaning, R.string.analysis_info_category_share_how)
+private val DayCategoryCountShare = ChartTexts(R.string.analysis_info_day_category_count_share_about, R.string.analysis_info_day_category_count_share_meaning, R.string.analysis_info_category_share_how)
+
 /** A chart's own texts, named analysis_info_<key>_about / _meaning / _how. */
 private fun own(about: Int, meaning: Int, how: Int) = ChartTexts(about, meaning, how, templated = false)
 
@@ -130,6 +134,14 @@ private fun textsOf(type: ChartType): ChartTexts = when (type) {
     ChartType.YEAR_BUDGET_HISTORY -> own(R.string.analysis_info_year_budget_history_about, R.string.analysis_info_budget_history_meaning, R.string.analysis_info_budget_history_how)
     ChartType.YEAR_BUDGET_COVERAGE -> own(R.string.analysis_info_year_budget_coverage_about, R.string.analysis_info_year_budget_coverage_meaning, R.string.analysis_info_budget_coverage_how)
     ChartType.YEAR_BUDGET_REACHED -> own(R.string.analysis_info_year_budget_reached_about, R.string.analysis_info_budget_reached_meaning, R.string.analysis_info_budget_reached_how)
+    ChartType.DAY_SUMMARY -> own(R.string.analysis_info_day_summary_about, R.string.analysis_info_day_summary_meaning, R.string.analysis_info_day_summary_how)
+    ChartType.DAY_OVERVIEW_RUNNING -> own(R.string.analysis_info_day_overview_running_about, R.string.analysis_info_day_overview_running_meaning, R.string.analysis_info_day_overview_running_how)
+    ChartType.DAY_EXPENSE_CATEGORY_SHARE, ChartType.DAY_EXPENSE_SUBCATEGORY_SHARE,
+    ChartType.DAY_INCOME_CATEGORY_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_SHARE -> DayCategoryShare
+    ChartType.DAY_EXPENSE_CATEGORY_COUNT_SHARE, ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE,
+    ChartType.DAY_INCOME_CATEGORY_COUNT_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_COUNT_SHARE -> DayCategoryCountShare
+    ChartType.DAY_TRADE_TOP -> own(R.string.analysis_info_day_trade_top_about, R.string.analysis_info_day_trade_top_meaning, R.string.analysis_info_trade_top_how)
+    ChartType.DAY_TRADE_HOURS -> own(R.string.analysis_info_day_trade_hours_about, R.string.analysis_info_day_trade_hours_meaning, R.string.analysis_info_day_trade_hours_how)
 }
 
 /** Which accounts or categories an account/category chart draws, as its texts' first argument. */

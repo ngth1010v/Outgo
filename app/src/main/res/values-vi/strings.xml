@@ -17,11 +17,6 @@
         <item>T12</item>
     </string-array>
 
-    <string-array name="month_full">
-        <item>Tháng 1</item><item>Tháng 2</item><item>Tháng 3</item><item>Tháng 4</item>
-        <item>Tháng 5</item><item>Tháng 6</item><item>Tháng 7</item><item>Tháng 8</item>
-        <item>Tháng 9</item><item>Tháng 10</item><item>Tháng 11</item><item>Tháng 12</item>
-    </string-array>
 
     <string name="nav_home">Tổng quan</string>
     <string name="nav_trade">Thêm</string>
@@ -101,18 +96,27 @@
     <string name="home_show_balance">Hiện %1$s</string>
     <string name="home_hide_balance">Ẩn %1$s</string>
     <string name="home_balance_info">Giới thiệu về %1$s</string>
+    <string name="home_balance_info_what">Đây là gì</string>
+    <string name="home_balance_info_use">Dùng để làm gì</string>
+    <string name="home_balance_info_how">Cách tính</string>
+    <string name="home_balance_reorder_note">Mẹo: chạm và giữ một dòng, rồi kéo lên hoặc xuống để đổi vị trí. Dòng trên cùng được hiển thị lớn nhất.</string>
+    <string name="home_free_use">Xem trước khi mua sắm ngoài dự tính. Chi trong số này sẽ không đụng đến tiền tiết kiệm hay phần tiền ngân sách cần.</string>
+    <string name="home_budgets_use">Biết phần chi tiêu đã lên kế hoạch tháng này còn bao nhiêu, để không tính nhầm số tiền đó là tiền tự do.</string>
+    <string name="home_savings_use">Theo dõi tiền tiết kiệm tăng lên theo thời gian, tách riêng khỏi tiền chi tiêu.</string>
+    <string name="home_available_use">Biết bạn có bao nhiêu để chi tiêu hằng ngày, trước khi trừ phần dành cho ngân sách.</string>
+    <string name="home_total_use">Theo dõi toàn bộ tài sản: tổng số tiền bạn có thay đổi thế nào qua từng tháng.</string>
     <string name="home_budgets_short_title">Không đủ tiền cho ngân sách</string>
     <string name="home_budgets_short_message">Các ngân sách tháng này còn cần %1$s, nhưng số dư khả dụng chỉ có %2$s. Bạn đang thiếu %3$s.</string>
     <string name="home_budgets_short_warning">Số dư khả dụng không đủ cho các ngân sách</string>
-    <string name="home_free_info">Tiền bạn có thể tiêu thoải mái: số tiền bạn có, trừ tiền tiết kiệm và phần ngân sách tháng này còn cần. Không bao giờ nhỏ hơn 0.</string>
+    <string name="home_free_info">Số tiền bạn có thể tiêu thoải mái ngay lúc này: số tiền bạn có, trừ tiền tiết kiệm và phần ngân sách tháng này còn cần. Không bao giờ nhỏ hơn 0.</string>
     <string name="home_free_formula">Tự do = Tổng − Tiết kiệm − Ngân sách\n= %1$s − %2$s − %3$s\n= %4$s</string>
-    <string name="home_budgets_info">Tiền dành riêng cho phần còn lại của các ngân sách đang áp dụng trong tháng này. Ngân sách đã chi lố được tính là 0. Không vượt quá số dư khả dụng.</string>
+    <string name="home_budgets_info">Số tiền dành riêng cho phần còn lại của các ngân sách đang áp dụng trong tháng này. Ngân sách đã chi lố được tính là 0, và tổng không vượt quá số dư khả dụng.</string>
     <string name="home_budgets_formula">Ngân sách = min(Ngân sách còn lại, Khả dụng)\n= min(%1$s, %2$s)\n= %3$s</string>
-    <string name="home_savings_info">Tổng số dư của tất cả tài khoản tiết kiệm.</string>
+    <string name="home_savings_info">Tổng số dư của tất cả tài khoản tiết kiệm: tiền bạn để dành, không dùng cho chi tiêu hằng ngày.</string>
     <string name="home_savings_formula">Tiết kiệm = tổng các tài khoản tiết kiệm\n= %1$s</string>
-    <string name="home_available_info">Tổng số dư của tất cả tài khoản, trừ tài khoản tiết kiệm.</string>
+    <string name="home_available_info">Tổng số dư của tất cả tài khoản, trừ tài khoản tiết kiệm: tiền mặt, ngân hàng, ví điện tử…</string>
     <string name="home_available_formula">Khả dụng = tổng các tài khoản không phải tiết kiệm\n= %1$s</string>
-    <string name="home_total_info">Tất cả tiền bạn có, trên mọi tài khoản.</string>
+    <string name="home_total_info">Tất cả tiền bạn có, trên mọi tài khoản, kể cả tiết kiệm.</string>
     <string name="home_total_formula">Tổng = Khả dụng + Tiết kiệm\n= %1$s + %2$s\n= %3$s</string>
     <string name="home_income">Thu</string>
     <string name="home_expense">Chi</string>
@@ -219,9 +223,45 @@
     <string name="analysis_mode_all">Tất cả</string>
     <string name="analysis_previous_year">Năm trước</string>
     <string name="analysis_next_year">Năm sau</string>
-    <string name="analysis_period_month">%1$s, %2$d</string>
+    <string name="analysis_this_month">Tháng này</string>
+    <string name="analysis_this_year">Năm nay</string>
     <string name="analysis_mode_month">Tháng</string>
     <string name="analysis_mode_year">Năm</string>
+    <string name="analysis_mode_day">Ngày</string>
+    <string name="analysis_mode_day_short">Ng</string>
+    <string name="analysis_mode_month_short">Th</string>
+    <string name="analysis_mode_year_short">Na</string>
+    <string name="analysis_previous_day">Ngày trước</string>
+    <string name="analysis_next_day">Ngày sau</string>
+    <string name="analysis_today">Hôm nay</string>
+    <string name="analysis_day_summary_title">Tổng quan ngày</string>
+    <string name="analysis_cmp_day_before">hôm trước</string>
+    <string name="analysis_day_overview_running_title">Thu, chi, còn lại theo giờ</string>
+    <string name="analysis_day_expense_category_share_title">Cơ cấu chi tiêu ngày theo danh mục</string>
+    <string name="analysis_day_expense_subcategory_share_title">Cơ cấu chi tiêu ngày theo danh mục con</string>
+    <string name="analysis_day_income_category_share_title">Cơ cấu thu nhập ngày theo danh mục</string>
+    <string name="analysis_day_income_subcategory_share_title">Cơ cấu thu nhập ngày theo danh mục con</string>
+    <string name="analysis_day_expense_category_count_share_title">Cơ cấu số giao dịch chi tiêu ngày theo danh mục</string>
+    <string name="analysis_day_expense_subcategory_count_share_title">Cơ cấu số giao dịch chi tiêu ngày theo danh mục con</string>
+    <string name="analysis_day_income_category_count_share_title">Cơ cấu số giao dịch thu nhập ngày theo danh mục</string>
+    <string name="analysis_day_income_subcategory_count_share_title">Cơ cấu số giao dịch thu nhập ngày theo danh mục con</string>
+    <string name="analysis_day_trade_top_title">Giao dịch trong ngày</string>
+    <string name="analysis_day_trade_hours_title">Giao dịch theo giờ</string>
+    <string name="analysis_info_day_summary_about">Ngày này trong năm dòng: số tiền còn lại (net), nhiều hay ít hơn hôm trước, rồi tổng thu, tổng chi và số tiền đã chuyển giữa các tài khoản của bạn.</string>
+    <string name="analysis_info_day_summary_meaning">Còn lại = thu - chi của ngày. Thu và chi là tổng các danh mục thu và chi của bạn. Điều chỉnh số dư không được tính. Chuyển khoản chỉ di chuyển tiền giữa các tài khoản của bạn nên không phải thu hay chi: nó có dòng riêng.</string>
+    <string name="analysis_info_day_summary_how">Phần trăm sau mỗi dòng là mức thay đổi so với hôm trước: (hôm nay - hôm trước) ÷ hôm trước. Hôm trước không có gì thì không có phần trăm (—). Thu luôn màu xanh, chi luôn màu đỏ; còn lại màu xanh khi trên 0 và đỏ khi dưới 0.</string>
+    <string name="analysis_info_day_overview_running_about">Thu, chi và còn lại của ngày, mỗi đường cộng dồn theo giờ từ nửa đêm.</string>
+    <string name="analysis_info_day_overview_running_meaning">Mỗi điểm là tổng tính đến hết giờ đó, từ nửa đêm. Còn lại = thu - chi tính đến lúc đó: trên 0 là bạn đang giữ được tiền, dưới 0 là đã chi nhiều hơn số tiền vào. Chuyển khoản và điều chỉnh số dư không được tính.</string>
+    <string name="analysis_info_day_overview_running_how">Hôm nay dừng ở giờ hiện tại. Chạm một đường để làm nổi nó và xem giá trị mới nhất trên trục; vuốt ngang để đọc từng giờ.</string>
+    <string name="analysis_info_day_category_share_about">Tổng %1$s của ngày chia theo %2$s dưới dạng biểu đồ tròn, kèm mức thay đổi so với hôm trước.</string>
+    <string name="analysis_info_day_category_share_meaning">Cho thấy danh mục nào chiếm phần lớn nhất trong %1$s của bạn ngày hôm đó, và danh mục nào tăng hay giảm so với hôm trước.</string>
+    <string name="analysis_info_day_category_count_share_about">Số giao dịch %1$s của ngày chia theo %2$s dưới dạng biểu đồ tròn, kèm mức thay đổi so với hôm trước.</string>
+    <string name="analysis_info_day_category_count_share_meaning">Cho thấy ngày hôm đó bạn có nhiều giao dịch %1$s nhất ở danh mục nào, bất kể số tiền, và danh mục nào nhiều hay ít giao dịch hơn so với hôm trước.</string>
+    <string name="analysis_info_day_trade_top_about">Mọi giao dịch trong ngày, lớn nhất ở trên cùng.</string>
+    <string name="analysis_info_day_trade_top_meaning">Cả ngày trong một danh sách, giao dịch ảnh hưởng nhiều nhất nằm trên cùng.</string>
+    <string name="analysis_info_day_trade_hours_about">Số giao dịch mỗi giờ trong ngày dạng cột, và số tiền của chúng dạng đường.</string>
+    <string name="analysis_info_day_trade_hours_meaning">Cho thấy bạn chi hay thu vào giờ nào trong ngày: cột đếm số giao dịch, đường cộng số tiền (với Tất cả là thu và chi cộng lại).</string>
+    <string name="analysis_info_day_trade_hours_how">Vuốt ngang biểu đồ để đọc từng giờ. Chọn loại trong cài đặt (bánh răng).</string>
     <string name="analysis_summary_title">Tổng quan tháng</string>
     <string name="analysis_summary_income">Thu</string>
     <string name="analysis_summary_expense">Chi</string>
