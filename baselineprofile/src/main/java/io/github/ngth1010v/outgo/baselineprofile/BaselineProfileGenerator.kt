@@ -114,6 +114,11 @@ internal fun MacrobenchmarkScope.animationJourney() {
     flingDownAndUp()
     tap(By.text("Year"))
     flingDownAndUp()
+    // Day mode: its own pager and chart list (hourly charts).
+    tap(By.text("Day"))
+    flingDownAndUp()
+    tap(By.desc("Previous day"))
+    flingDownAndUp()
 
     // Settings' how-to list and one of its guides.
     tap(By.desc("Settings"))
