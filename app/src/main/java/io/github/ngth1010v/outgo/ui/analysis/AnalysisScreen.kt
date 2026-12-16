@@ -129,6 +129,9 @@ fun AnalysisScreen(
     visible: Boolean = true,
     onOpenTrade: (Long) -> Unit = {},
     onOpenDay: (HistoryType, Long) -> Unit = { _, _ -> },
+    /** A day (`yyyyMMdd`) to show in Day mode, asked for by History; [onDayOpened] clears it. */
+    openDay: Int? = null,
+    onDayOpened: () -> Unit = {},
 ) {
     val container = LocalAppContainer.current
     val viewModel: AnalysisViewModel = viewModel(
@@ -186,6 +189,14 @@ fun AnalysisScreen(
     LaunchedEffect(pages) {
         val index = pages.indexOf(state.selected)
         if (index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
+    }
+
+    // Same as the header's Day switch: in Day mode jump there, else switch modes onto that day.
+    LaunchedEffect(openDay) {
+        val target = AnalysisPage.Day(openDay ?: return@LaunchedEffect)
+        onDayOpened()
+        val at = pages.indexOf(target)
+        if (dayMode && at >= 0) scope.launch { pagerState.scrollToPage(at) } else viewModel.selectPage(target)
     }
 
     LaunchedEffect(pagerState) {

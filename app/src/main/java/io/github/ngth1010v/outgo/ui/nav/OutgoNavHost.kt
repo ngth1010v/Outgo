@@ -75,7 +75,8 @@ fun OutgoRoot(openSetting: Boolean = false) {
     val focusManager = LocalFocusManager.current
     // An editor pushed on top with unsaved changes (or History's selection) asks before a tab takes the user away from it.
     val leaveGuard = remember { LeaveGuard() }
-    fun selectTab(route: String) {
+    /** [then] runs once the tab is switched (not if the user stays on an unsaved editor). */
+    fun selectTab(route: String, then: () -> Unit = {}) {
         // Read now, not as composed: the bottom bar can hold on to an older copy of this function,
         // and a stale "on the tabs" would change the tab under a pushed screen without closing it.
         val pushed = navController.currentBackStackEntry?.destination?.route.let { it != null && it != Routes.TABS }
@@ -84,11 +85,15 @@ fun OutgoRoot(openSetting: Boolean = false) {
             if (route !in composedTabs) composedTabs += route
             tab = route
             if (pushed) navController.popBackStack(Routes.TABS, inclusive = false)
+            then()
         }
         if (!pushed && route == tab) return
         // Asks first while a pushed editor has unsaved changes, or History has trades selected to delete.
         leaveGuard.leave(::go)
     }
+
+    // A day (`yyyyMMdd`) History asked Analysis to open; Analysis clears it once shown.
+    var analysisDay by remember { mutableStateOf<Int?>(null) }
 
     BackHandler(enabled = onTabs && tab != Routes.TRADE) { selectTab(Routes.TRADE) }
 
@@ -136,7 +141,7 @@ fun OutgoRoot(openSetting: Boolean = false) {
         bottomBar = {
             OutgoBottomBar(
                 selectedRoute = if (onTabs) tab else null,
-                onSelect = ::selectTab,
+                onSelect = { selectTab(it) },
                 warnedRoutes = if (negativeBalance) setOf(Routes.BALANCE) else emptySet(),
             )
         },
@@ -157,7 +162,13 @@ fun OutgoRoot(openSetting: Boolean = false) {
                         Modifier.fillMaxSize().placedIf(onTabs && page != null).swipeStep(tabSwipe)
                             .swipeShift(tabSwipe, page ?: 0),
                     ) {
-                        CompositionLocalProvider(LocalSwipeParent provides tabSwipe) { TabContent(route, shown, navController) }
+                        CompositionLocalProvider(LocalSwipeParent provides tabSwipe) { TabContent(
+                            route, shown, navController,
+                            analysisDay = analysisDay,
+                            onAnalysisDayShown = { analysisDay = null },
+                            onOpenDayAnalysis = { day -> selectTab(Routes.ANALYSIS) { analysisDay = day } },
+                        )
+                    }
                     }
                 }
             }
@@ -263,7 +274,14 @@ fun OutgoRoot(openSetting: Boolean = false) {
 }
 
 @Composable
-private fun TabContent(route: String, shown: Boolean, navController: NavHostController) {
+private fun TabContent(
+    route: String,
+    shown: Boolean,
+    navController: NavHostController,
+    analysisDay: Int?,
+    onAnalysisDayShown: () -> Unit,
+    onOpenDayAnalysis: (Int) -> Unit,
+) {
     when (route) {
         Routes.TRADE -> TradeScreen(
             editingTradeId = null,
@@ -283,10 +301,13 @@ private fun TabContent(route: String, shown: Boolean, navController: NavHostCont
             visible = shown,
             onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
             onOpenDay = { type, day -> navController.navigate(Routes.history(type, day)) },
+            openDay = analysisDay,
+            onDayOpened = onAnalysisDayShown,
         )
         Routes.HISTORY -> HistoryTabScreen(
             visible = shown,
             onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
+            onOpenDay = onOpenDayAnalysis,
         )
         Routes.SETTING -> SettingScreen(onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } })
     }

@@ -142,7 +142,7 @@ fun HistoryScreen(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
+fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit, onOpenDay: (Int) -> Unit = {}) {
     val container = LocalAppContainer.current
     val viewModel = viewModel<HistoryViewModel>(
         key = "tab-history",
@@ -242,6 +242,7 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit) {
                     historyItems(
                         state.items, state.categoriesById, state.accountsById, onOpenTrade,
                         onRetry = onRetry, openingIds = state.openingIds, actions = actions,
+                        onOpenDay = onOpenDay,
                     )
                 }
             }

@@ -50,11 +50,17 @@ import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.formatDayHeader
 import io.github.ngth1010v.outgo.util.formatTime
+import io.github.ngth1010v.outgo.ui.analysis.dayKeyOf
+import java.time.Instant
+import java.time.ZoneId
 
 /** Day-grouped history list, shared by the History screen and the Home screen's inline section. */
 sealed interface HistoryListItem {
-    /** [type] is the day's one trade type, or [MIXED]: then [total] is what came in minus what went out. */
-    data class Header(val dayLabel: String, val total: Long, val type: Int) : HistoryListItem
+    /**
+     * [type] is the day's one trade type, or [MIXED]: then [total] is what came in minus what went out.
+     * [dayKey] is the day, `yyyyMMdd` local time (Analysis' day page).
+     */
+    data class Header(val dayLabel: String, val total: Long, val type: Int, val dayKey: Int) : HistoryListItem
     data class Row(val trade: TradeEntity) : HistoryListItem
 
     companion object {
@@ -71,8 +77,9 @@ internal fun buildHistoryItems(trades: List<TradeEntity>): List<HistoryListItem>
         while (end < trades.size && days[end] == days[start]) end++
         val day = trades.subList(start, end)
         val type = day.first().type
+        val dayKey = dayKeyOf(Instant.ofEpochMilli(day.first().occurredAt).atZone(ZoneId.systemDefault()).toLocalDate())
         out += if (day.all { it.type == type }) {
-            HistoryListItem.Header(days[start], day.sumOf { it.amount }, type)
+            HistoryListItem.Header(days[start], day.sumOf { it.amount }, type, dayKey)
         } else {
             // Transfers only move money between accounts: they leave the day's net alone.
             val net = day.sumOf {
@@ -82,7 +89,7 @@ internal fun buildHistoryItems(trades: List<TradeEntity>): List<HistoryListItem>
                     else -> -it.amount
                 }
             }
-            HistoryListItem.Header(days[start], net, HistoryListItem.MIXED)
+            HistoryListItem.Header(days[start], net, HistoryListItem.MIXED, dayKey)
         }
         day.forEach { out += HistoryListItem.Row(it) }
         start = end
@@ -113,6 +120,8 @@ internal fun LazyListScope.historyItems(
     warnings: Map<Long, String> = emptyMap(),
     /** The History tab's swipe, long-press menu and delete mode; null: a row only opens on a tap. */
     actions: HistoryRowActions? = null,
+    /** A tap on a day header opens that day in Analysis (`yyyyMMdd`); null: headers do nothing. */
+    onOpenDay: ((Int) -> Unit)? = null,
 ) {
     items(
         items = items,
@@ -125,7 +134,7 @@ internal fun LazyListScope.historyItems(
                 is HistoryListItem.Row -> "history_row"
             }
         },
-    ) { item -> HistoryItem(item, categoriesById, accountsById, onOpenTrade, rowModifier, onRetry, openingIds, onRemove, warnings, actions) }
+    ) { item -> HistoryItem(item, categoriesById, accountsById, onOpenTrade, rowModifier, onRetry, openingIds, onRemove, warnings, actions, onOpenDay) }
 }
 
 internal fun historyItemKey(item: HistoryListItem): String = when (item) {
@@ -150,11 +159,17 @@ internal fun HistoryItem(
     onRemove: ((Long) -> Unit)? = null,
     warnings: Map<Long, String> = emptyMap(),
     actions: HistoryRowActions? = null,
+    onOpenDay: ((Int) -> Unit)? = null,
 ) {
     when (item) {
         is HistoryListItem.Header -> Row(
             // Faded with the other rows while one row's long-press menu is open.
-            modifier = modifier.fillMaxWidth().alpha(if (actions?.menuId != null) 0.35f else 1f).padding(top = 8.dp, bottom = 2.dp),
+            modifier = modifier.fillMaxWidth().alpha(if (actions?.menuId != null) 0.35f else 1f)
+                .then(
+                    if (onOpenDay == null) Modifier
+                    else Modifier.clickable(onClickLabel = stringResource(R.string.history_open_day_analysis)) { onOpenDay(item.dayKey) },
+                )
+                .padding(top = 8.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

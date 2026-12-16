@@ -395,6 +395,7 @@
     <string name="common_ok">Đồng ý</string>
 
     <string name="history_empty">Chưa có giao dịch nào</string>
+    <string name="history_open_day_analysis">Phân tích ngày này</string>
     <string name="history_opening_balance">Số dư đầu kỳ</string>
     <string name="history_type_adjustment">Điều chỉnh</string>
     <string name="history_adjustment_note">Điều chỉnh số dư</string>

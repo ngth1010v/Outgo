@@ -407,6 +407,7 @@
 
     <!-- History -->
     <string name="history_empty">No transactions yet</string>
+    <string name="history_open_day_analysis">Analyze this day</string>
     <string name="history_adjustment_note">Balance adjustment</string>
     <string name="history_opening_balance">Opening balance</string>
     <string name="history_type_adjustment">Adjustment</string>
