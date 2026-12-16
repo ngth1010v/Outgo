@@ -399,9 +399,8 @@ private fun AnalysisHeader(
                 rotation = 0f,
                 onGoTo = onGoTo,
                 icon = R.drawable.ph_caret_double_right,
-                // Narrower and smaller than the single carets, and pulled in beside the right one.
+                // Narrower than the single carets (same icon size), and pulled in beside the right one.
                 width = JumpButtonWidth,
-                iconSize = JumpIconSize,
                 modifier = Modifier.offset(x = (-4).dp),
             )
         }
@@ -497,7 +496,6 @@ private val ModeSwitchHeight = 28.dp
 private val HeaderRowHeight = 40.dp
 private val HeaderIconSize = 20.dp
 private val JumpButtonWidth = 28.dp
-private val JumpIconSize = 16.dp
 
 @Composable
 private fun ArrowButton(
@@ -507,7 +505,6 @@ private fun ArrowButton(
     onGoTo: (Int) -> Unit,
     @DrawableRes icon: Int = R.drawable.ph_caret_right,
     width: Dp = HeaderRowHeight,
-    iconSize: Dp = HeaderIconSize,
     modifier: Modifier = Modifier,
 ) {
     IconButton(
@@ -518,7 +515,7 @@ private fun ArrowButton(
         Icon(
             painter = painterResource(icon),
             contentDescription = description,
-            modifier = Modifier.size(iconSize).rotate(rotation),
+            modifier = Modifier.size(HeaderIconSize).rotate(rotation),
         )
     }
 }
