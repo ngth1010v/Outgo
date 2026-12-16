@@ -216,6 +216,15 @@ enum class ChartType(
     DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_slices_expense, EXPENSE_SUBCATEGORY_COUNT_SHARE),
     DAY_INCOME_CATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_pie_income, INCOME_CATEGORY_COUNT_SHARE),
     DAY_INCOME_SUBCATEGORY_COUNT_SHARE(R.drawable.ic_chart_count_slices_income, INCOME_SUBCATEGORY_COUNT_SHARE),
+    /** One line per category, its money (or trade count) added up hour by hour from midnight. */
+    DAY_EXPENSE_CATEGORY_HOURLY(R.drawable.ph_shopping_cart, EXPENSE_CATEGORY_DAILY),
+    DAY_EXPENSE_SUBCATEGORY_HOURLY(R.drawable.ph_shopping_cart_simple, EXPENSE_SUBCATEGORY_DAILY),
+    DAY_INCOME_CATEGORY_HOURLY(R.drawable.ph_hand_coins, INCOME_CATEGORY_DAILY),
+    DAY_INCOME_SUBCATEGORY_HOURLY(R.drawable.ph_hand_deposit, INCOME_SUBCATEGORY_DAILY),
+    DAY_EXPENSE_CATEGORY_COUNT_HOURLY(R.drawable.ic_chart_count_line_expense, EXPENSE_CATEGORY_COUNT_DAILY),
+    DAY_EXPENSE_SUBCATEGORY_COUNT_HOURLY(R.drawable.ic_chart_count_lines_expense, EXPENSE_SUBCATEGORY_COUNT_DAILY),
+    DAY_INCOME_CATEGORY_COUNT_HOURLY(R.drawable.ic_chart_count_line_income, INCOME_CATEGORY_COUNT_DAILY),
+    DAY_INCOME_SUBCATEGORY_COUNT_HOURLY(R.drawable.ic_chart_count_lines_income, INCOME_SUBCATEGORY_COUNT_DAILY),
     /** Every trade of the day, largest first; a tap opens one. */
     DAY_TRADE_TOP(R.drawable.ic_chart_top, TRADE_TOP),
     /** The day's trades per hour in bars, their money as a line. */
@@ -354,14 +363,18 @@ enum class LayoutSlot(
                     ChartGroup(
                         R.string.analysis_sub_category,
                         listOf(
+                            ChartType.DAY_EXPENSE_CATEGORY_HOURLY, ChartType.DAY_INCOME_CATEGORY_HOURLY,
                             ChartType.DAY_EXPENSE_CATEGORY_SHARE, ChartType.DAY_INCOME_CATEGORY_SHARE,
+                            ChartType.DAY_EXPENSE_CATEGORY_COUNT_HOURLY, ChartType.DAY_INCOME_CATEGORY_COUNT_HOURLY,
                             ChartType.DAY_EXPENSE_CATEGORY_COUNT_SHARE, ChartType.DAY_INCOME_CATEGORY_COUNT_SHARE,
                         ),
                     ),
                     ChartGroup(
                         R.string.analysis_sub_subcategory,
                         listOf(
+                            ChartType.DAY_EXPENSE_SUBCATEGORY_HOURLY, ChartType.DAY_INCOME_SUBCATEGORY_HOURLY,
                             ChartType.DAY_EXPENSE_SUBCATEGORY_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_SHARE,
+                            ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_HOURLY, ChartType.DAY_INCOME_SUBCATEGORY_COUNT_HOURLY,
                             ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_COUNT_SHARE,
                         ),
                     ),

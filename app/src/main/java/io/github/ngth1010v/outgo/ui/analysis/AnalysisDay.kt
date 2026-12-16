@@ -23,7 +23,10 @@ data class DayUi(
     val transfers: KindSummary,
     /** Income and expense added up hour by hour (up to the current hour today). */
     val running: RunningTotalsUi?,
-    /** Category totals as two points, the day before and the day, in [YearLinesUi.share] only. */
+    /**
+     * Per category: in [YearLinesUi.share] two points, the day before and the day; in
+     * [YearLinesUi.monthly] the day added up hour by hour, one point per hour of [YearLinesUi.months].
+     */
     val categories: YearLinesUi?,
     /** [categories] counting trades instead of money. */
     val categoryCounts: YearLinesUi?,
@@ -60,18 +63,27 @@ fun buildDay(rows: List<TradeSlim>, transfers: Long, prevTransfers: Long, dayKey
         summary,
         KindSummary(transfers, prevTransfers),
         running,
-        dayShare(current, previous) { it.amount },
-        dayShare(current, previous) { 1L },
+        dayLines(current, previous, hours, zone) { it.amount },
+        dayLines(current, previous, hours, zone) { 1L },
     )
 }
 
-/** Per category, what [value] adds up to the day before and on the day; null when the day has none. */
-private fun dayShare(current: List<TradeSlim>, previous: List<TradeSlim>, value: (TradeSlim) -> Long): YearLinesUi? {
+/**
+ * Per category, what [value] adds up to the day before and on the day, and on the day hour by hour
+ * up to [hours]; null when the day has none.
+ */
+private fun dayLines(current: List<TradeSlim>, previous: List<TradeSlim>, hours: Int, zone: ZoneId, value: (TradeSlim) -> Long): YearLinesUi? {
     if (current.none { it.categoryId != null }) return null
     val before = previous.filter { it.categoryId != null }.groupBy { it.categoryId!! }.mapValues { (_, r) -> r.sumOf(value) }
     val now = current.filter { it.categoryId != null }.groupBy { it.categoryId!! }.mapValues { (_, r) -> r.sumOf(value) }
     val share = (before.keys + now.keys).map { id -> BalanceLine(id, "", OTHER_COLOR, listOf(before[id] ?: 0L, now[id] ?: 0L)) }
-    return YearLinesUi(emptyList(), emptyList(), share, emptyList(), emptyList())
+    val points = hours.coerceIn(1, HOURS_PER_DAY)
+    val hourly = current.filter { it.categoryId != null }.groupBy { it.categoryId!! }.map { (id, rows) ->
+        val perHour = LongArray(HOURS_PER_DAY)
+        rows.forEach { perHour[hourOf(it, zone)] += value(it) }
+        BalanceLine(id, "", OTHER_COLOR, runningSum(perHour, points))
+    }
+    return YearLinesUi((0 until points).toList(), hourly, share, emptyList(), emptyList())
 }
 
 private fun hourOf(trade: TradeSlim, zone: ZoneId): Int = Instant.ofEpochMilli(trade.occurredAt).atZone(zone).hour

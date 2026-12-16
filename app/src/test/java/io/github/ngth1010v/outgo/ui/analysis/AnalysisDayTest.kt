@@ -63,12 +63,21 @@ class AnalysisDayTest {
         assertEquals(listOf(100L, 300L), share[1L])
         assertEquals(listOf(0L, 200L), share[2L])
         assertEquals(listOf(0L, 1L), day.categoryCounts!!.share.first { it.accountId == 2L }.values)
+        // Hour by hour: only the day's own categories, added up from midnight.
+        val hourly = day.categories!!.monthly.associate { it.accountId to it.values }
+        assertEquals(setOf(1L, 2L, 3L), hourly.keys)
+        assertEquals(0L, hourly[2L]!![17])
+        assertEquals(200L, hourly[2L]!![18])
+        assertEquals(1L, day.categoryCounts!!.monthly.first { it.accountId == 1L }.values[23])
     }
 
     @Test
     fun todayStopsAtTheCurrentHourAndAnEmptyDayHasNoCharts() {
         val rows = listOf(trade(1, TradeType.EXPENSE, 300, "2026-12-16T09:15"))
-        assertEquals(11, buildDay(rows, 0, 0, 20261216, zone, hours = 11).running!!.expense.size)
+        val today = buildDay(rows, 0, 0, 20261216, zone, hours = 11)
+        assertEquals(11, today.running!!.expense.size)
+        assertEquals(11, today.categories!!.months.size)
+        assertEquals(300L, today.categories!!.monthly.single().values.last())
         val empty = buildDay(rows, 0, 0, 20261217, zone)
         assertNull(empty.summary)
         assertNull(empty.running)

@@ -848,9 +848,11 @@ private fun shortChartName(type: ChartType): String {
         type.isAverage && type.count -> R.string.analysis_short_count_avg_share
         type.isAverage -> R.string.analysis_short_avg_share
         type.count && name.endsWith("_DAILY") -> R.string.analysis_short_count_daily
+        type.count && name.endsWith("_HOURLY") -> R.string.analysis_short_count_hourly
         type.count && name.endsWith("_MONTHLY") -> R.string.analysis_short_count_monthly
         type.count -> R.string.analysis_short_count_share
         name.endsWith("_DAILY") -> R.string.analysis_short_daily
+        name.endsWith("_HOURLY") -> R.string.analysis_short_hourly
         name.endsWith("_MONTHLY") -> R.string.analysis_short_monthly
         name.endsWith("_SHARE") -> R.string.analysis_short_share
         name.endsWith("_YEARS") -> R.string.analysis_short_years
@@ -941,6 +943,14 @@ fun chartName(type: ChartType): String = if (type.insight != null) insightChartN
         ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE -> R.string.analysis_day_expense_subcategory_count_share_title
         ChartType.DAY_INCOME_CATEGORY_COUNT_SHARE -> R.string.analysis_day_income_category_count_share_title
         ChartType.DAY_INCOME_SUBCATEGORY_COUNT_SHARE -> R.string.analysis_day_income_subcategory_count_share_title
+        ChartType.DAY_EXPENSE_CATEGORY_HOURLY -> R.string.analysis_day_expense_category_hourly_title
+        ChartType.DAY_EXPENSE_SUBCATEGORY_HOURLY -> R.string.analysis_day_expense_subcategory_hourly_title
+        ChartType.DAY_INCOME_CATEGORY_HOURLY -> R.string.analysis_day_income_category_hourly_title
+        ChartType.DAY_INCOME_SUBCATEGORY_HOURLY -> R.string.analysis_day_income_subcategory_hourly_title
+        ChartType.DAY_EXPENSE_CATEGORY_COUNT_HOURLY -> R.string.analysis_day_expense_category_count_hourly_title
+        ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_HOURLY -> R.string.analysis_day_expense_subcategory_count_hourly_title
+        ChartType.DAY_INCOME_CATEGORY_COUNT_HOURLY -> R.string.analysis_day_income_category_count_hourly_title
+        ChartType.DAY_INCOME_SUBCATEGORY_COUNT_HOURLY -> R.string.analysis_day_income_subcategory_count_hourly_title
         else -> 0
     },
 )
@@ -1126,7 +1136,15 @@ private inline fun <T, R> Stage<T>.map(inner: (T) -> R?): Stage<R> = when (this)
  * the year, the year's pie, or a bar per year. Categories without money in the window are left out.
  */
 @Composable
-private fun YearLinesCard(card: ChartCard, height: Dp, data: Stage<YearLinesUi>, tree: List<AccountNode>, key: Int, animate: Boolean) {
+private fun YearLinesCard(
+    card: ChartCard,
+    height: Dp,
+    data: Stage<YearLinesUi>,
+    tree: List<AccountNode>,
+    key: Int,
+    animate: Boolean,
+    hourLabels: List<String> = emptyList(),
+) {
     val title = chartName(card.type)
     val category = card.type.categoryKind != null
     val groups = remember(tree, card.accountId, card.type, card.hidden) {
@@ -1142,6 +1160,13 @@ private fun YearLinesCard(card: ChartCard, height: Dp, data: Stage<YearLinesUi>,
                     if (year.months.isEmpty()) emptyList() else sumLines(year.monthly, groups, year.months.size).kept()
                 }
                 BalanceDaysSection(title, lines, MONTHS_IN_YEAR, animate, xLabels = months, counts = card.type.count)
+            }
+            // A day page's lines: one point per hour so far (see buildDay).
+            name.endsWith("_HOURLY") -> {
+                val lines = remember(year, groups) {
+                    if (year.months.isEmpty()) emptyList() else sumLines(year.monthly, groups, year.months.size).kept()
+                }
+                BalanceDaysSection(title, lines, HOURS_PER_DAY, animate, xLabels = hourLabels, counts = card.type.count)
             }
             card.type.isAverage -> {
                 val selection = remember(key, card.id) { AnalysisSelection() }
@@ -1213,8 +1238,8 @@ private fun DayPage(
                 val title = chartName(card.type)
                 StageSection(data.map { it.running }, title, height) { OverviewRunningSection(title, it, animate, hours) }
             }
-            base in MonthCategoryGroupCharts -> YearLinesCard(card, height, data.map { it.categories }, treeOf(card.type, state), page.key, animate)
-            base in MonthCategoryCountCharts -> YearLinesCard(card, height, data.map { it.categoryCounts }, treeOf(card.type, state), page.key, animate)
+            base in MonthCategoryGroupCharts -> YearLinesCard(card, height, data.map { it.categories }, treeOf(card.type, state), page.key, animate, hours)
+            base in MonthCategoryCountCharts -> YearLinesCard(card, height, data.map { it.categoryCounts }, treeOf(card.type, state), page.key, animate, hours)
             card.type.insight != null -> InsightCard(card, height, state, page.key, animate, actions)
         }
     }

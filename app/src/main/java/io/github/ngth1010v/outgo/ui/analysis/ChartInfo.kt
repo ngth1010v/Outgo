@@ -59,6 +59,8 @@ private val YearCategoryYears = ChartTexts(R.string.analysis_info_year_category_
 /** The day page's category pies: read like the month's. */
 private val DayCategoryShare = ChartTexts(R.string.analysis_info_day_category_share_about, R.string.analysis_info_day_category_share_meaning, R.string.analysis_info_category_share_how)
 private val DayCategoryCountShare = ChartTexts(R.string.analysis_info_day_category_count_share_about, R.string.analysis_info_day_category_count_share_meaning, R.string.analysis_info_category_share_how)
+private val DayCategoryHourly = ChartTexts(R.string.analysis_info_day_category_hourly_about, R.string.analysis_info_day_category_hourly_meaning, R.string.analysis_info_day_category_hourly_how)
+private val DayCategoryCountHourly = ChartTexts(R.string.analysis_info_day_category_count_hourly_about, R.string.analysis_info_day_category_count_hourly_meaning, R.string.analysis_info_day_category_count_hourly_how)
 
 /** A chart's own texts, named analysis_info_<key>_about / _meaning / _how. */
 private fun own(about: Int, meaning: Int, how: Int) = ChartTexts(about, meaning, how, templated = false)
@@ -140,6 +142,10 @@ private fun textsOf(type: ChartType): ChartTexts = when (type) {
     ChartType.DAY_INCOME_CATEGORY_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_SHARE -> DayCategoryShare
     ChartType.DAY_EXPENSE_CATEGORY_COUNT_SHARE, ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_SHARE,
     ChartType.DAY_INCOME_CATEGORY_COUNT_SHARE, ChartType.DAY_INCOME_SUBCATEGORY_COUNT_SHARE -> DayCategoryCountShare
+    ChartType.DAY_EXPENSE_CATEGORY_HOURLY, ChartType.DAY_EXPENSE_SUBCATEGORY_HOURLY,
+    ChartType.DAY_INCOME_CATEGORY_HOURLY, ChartType.DAY_INCOME_SUBCATEGORY_HOURLY -> DayCategoryHourly
+    ChartType.DAY_EXPENSE_CATEGORY_COUNT_HOURLY, ChartType.DAY_EXPENSE_SUBCATEGORY_COUNT_HOURLY,
+    ChartType.DAY_INCOME_CATEGORY_COUNT_HOURLY, ChartType.DAY_INCOME_SUBCATEGORY_COUNT_HOURLY -> DayCategoryCountHourly
     ChartType.DAY_TRADE_TOP -> own(R.string.analysis_info_day_trade_top_about, R.string.analysis_info_day_trade_top_meaning, R.string.analysis_info_trade_top_how)
     ChartType.DAY_TRADE_HOURS -> own(R.string.analysis_info_day_trade_hours_about, R.string.analysis_info_day_trade_hours_meaning, R.string.analysis_info_day_trade_hours_how)
 }
