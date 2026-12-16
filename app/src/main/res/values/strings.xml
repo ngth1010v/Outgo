@@ -157,6 +157,7 @@
     <string name="category_add_sub">Add subcategory</string>
     <string name="category_add">Add category</string>
     <string name="balance_delete_confirm_title">Delete account?</string>
+    <string name="balance_delete_drop">Drop here to delete the account</string>
     <string name="balance_delete_confirm_message">This account has no transactions and will be removed permanently.</string>
     <string name="balance_archive_confirm_title">Archive account?</string>
     <string name="balance_archive_confirm_message">This account has transactions, so it can\'t be deleted. It will be hidden from Accounts and your total balance instead, and its history is kept.</string>
@@ -217,6 +218,7 @@
         <item quantity="other">%1$d unfinished transfers</item>
     </plurals>
     <string name="category_delete_confirm_title">Delete category?</string>
+    <string name="category_delete_drop">Drop here to delete the category</string>
     <string name="category_delete_parent_confirm_message">This will also delete its %1$d subcategories.</string>
     <string name="category_delete_child_confirm_message">This category has no transactions and will be removed permanently.</string>
     <string name="category_archive_confirm_message">This category has transactions, so it can\'t be deleted. It will be hidden instead, and its history is kept.</string>

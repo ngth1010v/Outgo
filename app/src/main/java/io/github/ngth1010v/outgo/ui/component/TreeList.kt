@@ -7,7 +7,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clipToBounds
@@ -70,7 +73,8 @@ private const val HOVER_EXPAND_MS = 500L
  * that adds one, with a plus row adding a parent at the end. A long press lifts a row to reorder
  * it: a parent among parents (every parent folds for the drag), a child among the children of any
  * unfolded parent. A parent's only child can't leave it. [onReorder] gets each changed list's ids
- * by its parent id (null: the parents). [addParentKey] keys the last plus row; a different key per
+ * by its parent id (null: the parents). Dropped into the red zone on the right edge, a row goes to
+ * [onDelete] instead, put back in its place. [addParentKey] keys the last plus row; a different key per
  * list makes a list switch replace it instead of sliding it to the other list's end.
  */
 @Composable
@@ -90,6 +94,10 @@ fun <T> TreeList(
     addChildLabel: String,
     addParentLabel: String,
     onReorder: (Map<Long?, List<Long>>) -> Unit,
+    /** A row dropped into the delete zone; the caller confirms before deleting. */
+    onDelete: (T) -> Unit,
+    /** What the delete zone says, e.g. "Drop here to delete the account". */
+    deleteLabel: String,
     row: @Composable (item: T, onClick: () -> Unit, modifier: Modifier, trailing: (@Composable () -> Unit)?) -> Unit,
     modifier: Modifier = Modifier,
     addParentKey: Any = "add",
@@ -98,6 +106,7 @@ fun <T> TreeList(
     var shownParents by remember(parents) { mutableStateOf(parents) }
     var children by remember(childrenByParent) { mutableStateOf(childrenByParent) }
     val reorder = rememberReorderState(listState)
+    val deleteZone = rememberDeleteZone(reorder)
     val context = LocalContext.current
     val dragged = reorder.draggingKey
     val draggingParent = dragged != null && shownParents.any { id(it) == dragged }
@@ -182,6 +191,14 @@ fun <T> TreeList(
             }
         },
         onDrop = { key ->
+            if (deleteZone.isActive()) {
+                val item = (parents + childrenByParent.values.flatten()).firstOrNull { id(it) == key }
+                // Back where it was: the row leaves only once the delete is confirmed.
+                shownParents = parents
+                children = childrenByParent
+                if (item != null) onDelete(item)
+                return@update
+            }
             if (shownParents.any { id(it) == key }) {
                 onReorder(mapOf(null to shownParents.map(id)))
             } else {
@@ -222,75 +239,78 @@ fun <T> TreeList(
     val slide = folding.isEmpty()
     // Margins as content padding, not a padding modifier: a row's warning badge hangs past its
     // top-left corner and would be clipped at the list's edge.
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, top = 6.dp, end = 16.dp),
-    ) {
-        itemsIndexed(entries, key = { _, it -> it.key }, contentType = { _, it -> it::class }) { index, entry ->
-            val gap = Modifier.padding(top = if (index == 0) 0.dp else 8.dp)
-            // A child row (or plus row) of [parentId]: always measured, clipped while its panel folds.
-            // The list measures rows top down, so an opening panel's first frame (at 0) records them all.
-            fun nested(parentId: Long): Modifier {
-                val open = folding[parentId]
-                val panel = children[parentId].orEmpty().map(id) + "add-$parentId"
-                // Clipped only while folding: a lifted row draws outside its bounds.
-                return (if (open == null) Modifier else Modifier.clipToBounds()).layout { measurable, constraints ->
-                    val placeable = measurable.measure(constraints)
-                    heights[entry.key] = placeable.height
-                    val shown = if (open == null) {
-                        placeable.height
-                    } else {
-                        val top = panel.takeWhile { it != entry.key }.sumOf { heights[it] ?: 0 }
-                        (panel.sumOf { heights[it] ?: 0 } * open.value - top).roundToInt().coerceIn(0, placeable.height)
+    Box(modifier.fillMaxWidth().then(deleteZone.edge)) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 6.dp, end = 16.dp),
+        ) {
+            itemsIndexed(entries, key = { _, it -> it.key }, contentType = { _, it -> it::class }) { index, entry ->
+                val gap = Modifier.padding(top = if (index == 0) 0.dp else 8.dp)
+                // A child row (or plus row) of [parentId]: always measured, clipped while its panel folds.
+                // The list measures rows top down, so an opening panel's first frame (at 0) records them all.
+                fun nested(parentId: Long): Modifier {
+                    val open = folding[parentId]
+                    val panel = children[parentId].orEmpty().map(id) + "add-$parentId"
+                    // Clipped only while folding: a lifted row draws outside its bounds.
+                    return (if (open == null) Modifier else Modifier.clipToBounds()).layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        heights[entry.key] = placeable.height
+                        val shown = if (open == null) {
+                            placeable.height
+                        } else {
+                            val top = panel.takeWhile { it != entry.key }.sumOf { heights[it] ?: 0 }
+                            (panel.sumOf { heights[it] ?: 0 } * open.value - top).roundToInt().coerceIn(0, placeable.height)
+                        }
+                        layout(placeable.width, shown) { placeable.place(0, 0) }
                     }
-                    layout(placeable.width, shown) { placeable.place(0, 0) }
                 }
-            }
-            @Suppress("UNCHECKED_CAST")
-            when (entry) {
-                is ParentEntry<*> -> {
-                    val parent = entry.item as T
-                    val parentId = id(parent)
-                    row(parent, guarded { onOpen(parent) }, gap.then(reorderableItem(reorder, entry.key, slide))) {
-                        Icon(
-                            painter = painterResource(
-                                if (parentId in shownExpanded) R.drawable.ph_caret_down else R.drawable.ph_caret_right,
-                            ),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .clickable { toggle(parentId) }
-                                .padding(8.dp),
+                @Suppress("UNCHECKED_CAST")
+                when (entry) {
+                    is ParentEntry<*> -> {
+                        val parent = entry.item as T
+                        val parentId = id(parent)
+                        row(parent, guarded { onOpen(parent) }, gap.then(reorderableItem(reorder, entry.key, slide))) {
+                            Icon(
+                                painter = painterResource(
+                                    if (parentId in shownExpanded) R.drawable.ph_caret_down else R.drawable.ph_caret_right,
+                                ),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .clickable { toggle(parentId) }
+                                    .padding(8.dp),
+                            )
+                        }
+                    }
+                    is ChildEntry<*> -> {
+                        val child = entry.item as T
+                        row(
+                            child,
+                            guarded { onOpen(child) },
+                            nested(entry.parentId).then(gap).padding(start = 20.dp).then(reorderableItem(reorder, entry.key, slide)),
+                            null,
                         )
                     }
-                }
-                is ChildEntry<*> -> {
-                    val child = entry.item as T
-                    row(
-                        child,
-                        guarded { onOpen(child) },
-                        nested(entry.parentId).then(gap).padding(start = 20.dp).then(reorderableItem(reorder, entry.key, slide)),
-                        null,
+                    is AddChildEntry<*> -> PlusRow(
+                        label = addChildLabel,
+                        onClick = guarded { onAddChild(entry.parent as T) },
+                        modifier = nested(entry.parentId)
+                            .then(slideItem(slide = slide))
+                            .then(gap)
+                            .padding(start = 20.dp)
+                            .background(CardColor, RoundedCornerShape(12.dp)),
+                    )
+                    is AddParentEntry -> PlusRow(
+                        label = addParentLabel,
+                        onClick = guarded(onAddParent),
+                        modifier = Modifier
+                            .then(slideItem(slide = slide))
+                            .then(gap)
+                            .background(CardColor, RoundedCornerShape(12.dp)),
                     )
                 }
-                is AddChildEntry<*> -> PlusRow(
-                    label = addChildLabel,
-                    onClick = guarded { onAddChild(entry.parent as T) },
-                    modifier = nested(entry.parentId)
-                        .then(slideItem(slide = slide))
-                        .then(gap)
-                        .padding(start = 20.dp)
-                        .background(CardColor, RoundedCornerShape(12.dp)),
-                )
-                is AddParentEntry -> PlusRow(
-                    label = addParentLabel,
-                    onClick = guarded(onAddParent),
-                    modifier = Modifier
-                        .then(slideItem(slide = slide))
-                        .then(gap)
-                        .background(CardColor, RoundedCornerShape(12.dp)),
-                )
             }
         }
+        DeleteZone(deleteZone, deleteLabel, Modifier.align(Alignment.CenterEnd))
     }
 }

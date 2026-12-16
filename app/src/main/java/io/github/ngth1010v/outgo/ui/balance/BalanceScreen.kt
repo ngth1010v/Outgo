@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -116,6 +117,8 @@ fun BalanceScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
     var pendingMove by remember { mutableStateOf<Pair<Map<Long?, List<Long>>, List<AccountEntity>>?>(null) }
     // Bumped when such a drop is cancelled: rebuilds the list, putting the lifted row back.
     var listVersion by remember { mutableIntStateOf(0) }
+    // A row dropped into the delete zone, waiting for its confirm dialog.
+    var deleting by remember { mutableStateOf<AccountEntity?>(null) }
     fun onReorder(lists: Map<Long?, List<Long>>) {
         val byId = accounts.associateBy { it.account.id }
         val converted = lists.filterKeys { byId[it]?.account?.accountType == AccountType.SAVINGS }
@@ -138,6 +141,8 @@ fun BalanceScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
             addChildLabel = stringResource(R.string.balance_add_sub),
             addParentLabel = stringResource(R.string.balance_add),
             onReorder = ::onReorder,
+            onDelete = { deleting = it.account },
+            deleteLabel = stringResource(R.string.balance_delete_drop),
             row = { row, onClick, modifier, trailing ->
                 AccountRow(row, privacy[row.account.id] ?: AccountPrivacy(), row.account.id in warned, onClick, modifier, trailing)
             },
@@ -159,6 +164,34 @@ fun BalanceScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
             },
         )
     }
+
+    deleting?.let { account ->
+        // Read first, so the dialog opens with the right message (delete or archive).
+        val facts by produceState<Pair<Boolean, Int>?>(null, account.id) {
+            value = viewModel.hasTrades(account.id) to (if (account.isParent) viewModel.childCount(account.id) else 0)
+        }
+        facts?.let { (hasTrades, childCount) ->
+            AccountDeleteDialog(account, hasTrades, childCount, viewModel, onDone = { deleting = null })
+        }
+    }
+}
+
+/** Confirms deleting [account], or archiving it when it has trades, from its editor or the delete zone. */
+@Composable
+private fun AccountDeleteDialog(account: AccountEntity, hasTrades: Boolean, childCount: Int, viewModel: BalanceViewModel, onDone: (deleted: Boolean) -> Unit) {
+    ConfirmDialog(
+        title = if (hasTrades) stringResource(R.string.balance_archive_confirm_title) else stringResource(R.string.balance_delete_confirm_title),
+        message = when {
+            account.isParent && childCount > 0 -> stringResource(R.string.balance_delete_parent_confirm_message, childCount)
+            hasTrades -> stringResource(R.string.balance_archive_confirm_message)
+            else -> stringResource(R.string.balance_delete_confirm_message)
+        },
+        onConfirm = {
+            viewModel.deleteOrArchive(account)
+            onDone(true)
+        },
+        onDismiss = { onDone(false) },
+    )
 }
 
 @Composable
@@ -571,20 +604,10 @@ private fun EditAccountScreen(
     }
 
     if (showDeleteConfirm && account != null) {
-        ConfirmDialog(
-            title = if (hasTrades) stringResource(R.string.balance_archive_confirm_title) else stringResource(R.string.balance_delete_confirm_title),
-            message = when {
-                editingParent && childCount > 0 -> stringResource(R.string.balance_delete_parent_confirm_message, childCount)
-                hasTrades -> stringResource(R.string.balance_archive_confirm_message)
-                else -> stringResource(R.string.balance_delete_confirm_message)
-            },
-            onConfirm = {
-                viewModel.deleteOrArchive(account)
-                showDeleteConfirm = false
-                onDismiss()
-            },
-            onDismiss = { showDeleteConfirm = false },
-        )
+        AccountDeleteDialog(account, hasTrades, childCount, viewModel) { deleted ->
+            showDeleteConfirm = false
+            if (deleted) onDismiss()
+        }
     }
 }
 

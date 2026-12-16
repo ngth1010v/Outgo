@@ -2,7 +2,6 @@ package io.github.ngth1010v.outgo.ui.analysis
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import io.github.ngth1010v.outgo.ui.component.DayCalendarDialog
@@ -16,13 +15,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -39,7 +35,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -105,11 +100,12 @@ import io.github.ngth1010v.outgo.R
 import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.component.reorderableItem
+import io.github.ngth1010v.outgo.ui.component.DeleteZone
+import io.github.ngth1010v.outgo.ui.component.rememberDeleteZone
 import io.github.ngth1010v.outgo.ui.component.rememberReorderState
 import io.github.ngth1010v.outgo.ui.nav.HistoryType
 import io.github.ngth1010v.outgo.ui.theme.BudgetWarningYellow
 import io.github.ngth1010v.outgo.ui.theme.CardColor
-import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
@@ -527,15 +523,6 @@ private val PageGutter = 8.dp
 private val CardPadding = 8.dp
 private val CardShape = RoundedCornerShape(12.dp)
 
-/** The delete zone opens once the finger is this close to the right edge… */
-private val DeleteZoneReach = 120.dp
-
-/** …and is this wide when open; dropping inside it deletes. */
-private val DeleteZoneWidth = 45.dp
-
-/** A thin hint of the zone while the finger is still far from it. */
-private val DeleteZoneCollapsed = 6.dp
-
 /** Shared with the budget, savings, category and account rows. */
 @Composable
 private fun cardColor(): Color = CardColor
@@ -558,12 +545,7 @@ private fun ChartList(
 ) {
     val reorder = rememberReorderState(listState)
     val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    var pageRight by remember { mutableFloatStateOf(0f) }
-    // Both in root space, read on demand so a drag step recomposes the zone alone.
-    fun distanceToEdge() = pageRight - reorder.fingerX
-    val isNear = { distanceToEdge() < with(density) { DeleteZoneReach.toPx() } }
-    val isActive = { distanceToEdge() < with(density) { DeleteZoneWidth.toPx() } }
+    val deleteZone = rememberDeleteZone(reorder)
     var showAdd by remember { mutableStateOf(false) }
     // The card shown full screen, by id: chip changes made there replace the card, so it is looked up again.
     var expandedId by rememberSaveable(slot) { mutableStateOf<Long?>(null) }
@@ -574,7 +556,7 @@ private fun ChartList(
         onMove = { key, to -> viewModel.moveCard(slot, key as Long, to) },
         onDrop = { key ->
             val card = cards.firstOrNull { it.id == key }
-            if (card != null && isActive()) {
+            if (card != null && deleteZone.isActive()) {
                 onDeleted(slot, viewModel.removeCard(slot, card.id), card)
             } else {
                 viewModel.saveLayout(slot)
@@ -582,7 +564,7 @@ private fun ChartList(
         },
     )
 
-    Box(modifier = Modifier.fillMaxSize().onGloballyPositioned { pageRight = it.boundsInRoot().right }) {
+    Box(modifier = Modifier.fillMaxSize().then(deleteZone.edge)) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -618,7 +600,7 @@ private fun ChartList(
                 }
             }
         }
-        if (reorder.draggingKey != null) DeleteZone(isNear, isActive, Modifier.align(Alignment.CenterEnd))
+        DeleteZone(deleteZone, stringResource(R.string.analysis_delete_chart), Modifier.align(Alignment.CenterEnd))
     }
 
     val expanded = cards.firstOrNull { it.id == expandedId }
@@ -749,29 +731,6 @@ private fun treeOf(type: ChartType, state: AnalysisUiState): List<AccountNode> =
     CategoryKind.EXPENSE -> state.expenseTree
     CategoryKind.INCOME -> state.incomeTree
     else -> state.accountTree
-}
-
-/** A thin red edge while dragging; it opens as the finger nears it and turns solid when a drop would delete. */
-@Composable
-private fun DeleteZone(isNear: () -> Boolean, isActive: () -> Boolean, modifier: Modifier = Modifier) {
-    val near = isNear()
-    val active = isActive()
-    val width by animateDpAsState(if (near) DeleteZoneWidth else DeleteZoneCollapsed, label = "deleteZone")
-    Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .width(width)
-            .background(ExpenseRed.copy(alpha = if (active) 0.5f else 0.2f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (near) {
-            Icon(
-                painter = painterResource(R.drawable.ph_trash),
-                contentDescription = stringResource(R.string.analysis_delete_chart),
-                tint = if (active) Color.White else ExpenseRed,
-            )
-        }
-    }
 }
 
 /** Every chart this page offers, grouped, as icon cells — the same shape as the Trade screen's category sheet. */

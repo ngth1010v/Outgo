@@ -59,6 +59,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -125,6 +126,8 @@ fun CategoryScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
         if (type == state.type) null else { { viewModel.setType(type) } }
     }
     val listState = rememberLazyListState()
+    // A row dropped into the delete zone, waiting for its confirm dialog.
+    var deleting by remember { mutableStateOf<CategoryEntity?>(null) }
 
     Scaffold(topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.nav_category)) }) }) { padding ->
         Column(
@@ -160,6 +163,7 @@ fun CategoryScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
                         }
                     },
                     onReorder = viewModel::reorder,
+                    onDelete = { deleting = it },
                     modifier = modifier,
                 )
                 list(state, listState, Modifier.swipeShift(typeSwipe))
@@ -174,6 +178,15 @@ fun CategoryScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
         }
     }
 
+    deleting?.let { category ->
+        // Read first, so the dialog opens with the right message (delete or archive).
+        val facts by produceState<Pair<Boolean, Int>?>(null, category.id) {
+            value = viewModel.hasTrades(category.id) to (if (category.isParent) viewModel.childCount(category.id) else 0)
+        }
+        facts?.let { (hasTrades, childCount) ->
+            CategoryDeleteDialog(category, hasTrades, childCount, viewModel, onDone = { deleting = null })
+        }
+    }
 }
 
 /**
@@ -213,6 +226,7 @@ private fun CategoryList(
     onToggle: (Long) -> Unit,
     onEdit: (EditTarget) -> Unit,
     onReorder: (Map<Long?, List<Long>>) -> Unit,
+    onDelete: (CategoryEntity) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TreeList(
@@ -229,6 +243,8 @@ private fun CategoryList(
         addChildLabel = stringResource(R.string.category_add_sub),
         addParentLabel = stringResource(R.string.category_add),
         onReorder = onReorder,
+        onDelete = onDelete,
+        deleteLabel = stringResource(R.string.category_delete_drop),
         row = { category, onClick, rowModifier, trailing ->
             CategoryRow(category, state.budgetsByCategory[category.id]?.takeIf { it.enabled }, onClick, rowModifier, trailing)
         },
@@ -572,22 +588,29 @@ private fun EditCategoryScreen(
     }
 
     if (showDeleteConfirm && existing != null) {
-        val message = when {
-            existing.isParent && childCount > 0 -> stringResource(R.string.category_delete_parent_confirm_message, childCount)
+        CategoryDeleteDialog(existing, hasTrades, childCount, viewModel) { deleted ->
+            showDeleteConfirm = false
+            if (deleted) onDismiss()
+        }
+    }
+}
+
+/** Confirms deleting [category], or archiving it when it has trades, from its editor or the delete zone. */
+@Composable
+private fun CategoryDeleteDialog(category: CategoryEntity, hasTrades: Boolean, childCount: Int, viewModel: CategoryViewModel, onDone: (deleted: Boolean) -> Unit) {
+    ConfirmDialog(
+        title = stringResource(R.string.category_delete_confirm_title),
+        message = when {
+            category.isParent && childCount > 0 -> stringResource(R.string.category_delete_parent_confirm_message, childCount)
             hasTrades -> stringResource(R.string.category_archive_confirm_message)
             else -> stringResource(R.string.category_delete_child_confirm_message)
-        }
-        ConfirmDialog(
-            title = stringResource(R.string.category_delete_confirm_title),
-            message = message,
-            onConfirm = {
-                viewModel.deleteOrArchive(existing)
-                showDeleteConfirm = false
-                onDismiss()
-            },
-            onDismiss = { showDeleteConfirm = false },
-        )
-    }
+        },
+        onConfirm = {
+            viewModel.deleteOrArchive(category)
+            onDone(true)
+        },
+        onDismiss = { onDone(false) },
+    )
 }
 
 /**

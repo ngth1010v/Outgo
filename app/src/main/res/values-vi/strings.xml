@@ -151,6 +151,7 @@
     <string name="category_add_sub">Thêm danh mục con</string>
     <string name="category_add">Thêm danh mục</string>
     <string name="balance_delete_confirm_title">Xoá tài khoản?</string>
+    <string name="balance_delete_drop">Thả vào đây để xoá tài khoản</string>
     <string name="balance_delete_confirm_message">Tài khoản chưa có giao dịch nào và sẽ bị xoá vĩnh viễn.</string>
     <string name="balance_archive_confirm_title">Lưu trữ tài khoản?</string>
     <string name="balance_archive_confirm_message">Tài khoản đã có giao dịch nên không thể xoá. Tài khoản sẽ được ẩn khỏi danh sách và tổng tài sản, lịch sử vẫn được giữ lại.</string>
@@ -209,6 +210,7 @@
         <item quantity="other">%1$d giao dịch chuyển chưa xong</item>
     </plurals>
     <string name="category_delete_confirm_title">Xoá danh mục?</string>
+    <string name="category_delete_drop">Thả vào đây để xoá danh mục</string>
     <string name="category_delete_parent_confirm_message">Thao tác này sẽ xoá luôn %1$d danh mục con.</string>
     <string name="category_delete_child_confirm_message">Danh mục chưa có giao dịch nào và sẽ bị xoá vĩnh viễn.</string>
     <string name="category_archive_confirm_message">Danh mục đã có giao dịch nên không thể xoá. Danh mục sẽ được ẩn đi, lịch sử vẫn được giữ lại.</string>
