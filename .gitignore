@@ -43,3 +43,6 @@ __pycache__/
 
 # Third-party QA reports (confidential, per the report itself)
 /docs/qa-reports/
+
+# Play production-access answers (summarize the confidential QA reports)
+/docs/production-appling-answer.md
