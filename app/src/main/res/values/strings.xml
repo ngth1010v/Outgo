@@ -306,7 +306,14 @@
     <string name="analysis_cmp_same">Same as %1$s</string>
 
     <!-- Settings -->
-    <string name="setting_section_general">General</string>
+    <string name="setting_section_display">Display</string>
+    <string name="setting_section_numbers">Currency and numbers</string>
+    <string name="setting_font_size">Font size</string>
+    <string name="setting_text_overflow">Long names and notes</string>
+    <string name="setting_text_overflow_cut">Cut with “…”</string>
+    <string name="setting_text_overflow_wrap">Continue on a new line</string>
+    <string name="setting_max_lines">Maximum lines</string>
+    <string name="setting_max_lines_unlimited">Unlimited</string>
     <string name="setting_language">Language</string>
     <string name="setting_currency">Currency</string>
     <string name="setting_number_format">Number format</string>

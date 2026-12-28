@@ -43,6 +43,16 @@ class SettingViewModel(
     val themeColor: StateFlow<Int?> = settingRepository.observeThemeColor()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePrefs.color)
 
+    /** One of [ThemePrefs.FONT_PERCENTS]. */
+    fun setFontPercent(percent: Int) {
+        viewModelScope.launch { settingRepository.setFontPercent(percent) }
+    }
+
+    /** See [ThemePrefs.nameLines]. */
+    fun setNameLines(lines: Int) {
+        viewModelScope.launch { settingRepository.setNameLines(lines) }
+    }
+
     fun setThemeColor(color: Int?) {
         viewModelScope.launch { settingRepository.setThemeColor(color) }
     }

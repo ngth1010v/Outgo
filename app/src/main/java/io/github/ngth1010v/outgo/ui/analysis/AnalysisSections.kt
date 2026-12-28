@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -64,6 +66,7 @@ import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import io.github.ngth1010v.outgo.ui.theme.IncomeGreen
 import io.github.ngth1010v.outgo.util.Money
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import java.util.Locale
 
 /**
@@ -522,7 +525,7 @@ private fun LegendRows(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(LegendRowHeight)
+                    .heightIn(min = LegendRowHeight)
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                     .then(if (onFocus == null) Modifier else Modifier.clickable { onFocus(line.accountId) })
@@ -539,7 +542,7 @@ private fun LegendRows(
                 Text(
                     line.name,
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
+                    maxLines = ThemePrefs.nameLines,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -635,15 +638,16 @@ fun BalanceShareSection(
     val description = stringResource(R.string.analysis_cd_daily_lines, title, rows.size)
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val rowPx = with(LocalDensity.current) { ShareRowHeight.toPx() }
+    // Each row's top in the list: rows grow with the font and with names that wrap.
+    val tops = remember { mutableMapOf<Long, Float>() }
     Section(title, modifier.semantics { contentDescription = description }) {
         if (rows.isEmpty()) {
             EmptyBox(listHeight(ShareHeight))
         } else {
             val onSelect: (Long?) -> Unit = { id ->
                 selection.toggle(id)
-                val index = rows.indexOfFirst { it.id == id }
-                if (index >= 0 && selection.rootId == id) scope.launch { scroll.animateScrollTo((index * rowPx).toInt()) }
+                val top = tops[id]
+                if (top != null && selection.rootId == id) scope.launch { scroll.animateScrollTo(top.toInt()) }
             }
             val full = LocalFullscreenChart.current
             if (full != null) {
@@ -652,7 +656,7 @@ fun BalanceShareSection(
                 Column(modifier = Modifier.fillMaxWidth().height(full.height), verticalArrangement = Arrangement.spacedBy(SectionGap)) {
                     SharePie(rows, selection, onSelect, animate, emptyNote, Modifier.fillMaxWidth().height(pie))
                     Column(modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll)) {
-                        rows.forEach { ShareRowItem(it, selection, kind, counts, tenths) }
+                        rows.forEach { row -> ShareRowItem(row, selection, kind, counts, tenths, Modifier.onPlaced { tops[row.id] = it.positionInParent().y }) }
                     }
                 }
             } else {
@@ -661,7 +665,7 @@ fun BalanceShareSection(
                     SharePie(rows, selection, onSelect, animate, emptyNote, Modifier.fillMaxWidth(0.4f).fillMaxHeight())
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll)) {
-                        rows.forEach { ShareRowItem(it, selection, kind, counts, tenths) }
+                        rows.forEach { row -> ShareRowItem(row, selection, kind, counts, tenths, Modifier.onPlaced { tops[row.id] = it.positionInParent().y }) }
                     }
                 }
             }
@@ -697,7 +701,7 @@ private fun SharePie(
 private val EmptyNoteWidth = 104.dp
 
 @Composable
-private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int, counts: Boolean, tenths: Boolean) {
+private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int, counts: Boolean, tenths: Boolean, modifier: Modifier) {
     // Only the row whose selected-ness actually flips recomposes on a tap.
     val selected by remember(row.id) { derivedStateOf { selection.rootId == row.id } }
     val background by animateColorAsState(
@@ -705,10 +709,9 @@ private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int,
         label = "shareRow",
     )
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            // Grows with a large font, so the two lines are never cut. ponytail: the tap-to-scroll
-            // target still assumes ShareRowHeight, a little short of a grown row.
+            // Grows with a large font or a wrapped name, so the lines are never cut.
             .heightIn(min = ShareRowHeight)
             .clip(RoundedCornerShape(10.dp))
             .background(background)
@@ -725,7 +728,7 @@ private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int,
         }
         Spacer(Modifier.width(6.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(row.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(row.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
             Text(
                 // No share at or below 0: such a balance has no slice.
                 row.share?.let { String.format(Locale.US, "%.2f%%", it * 100f) } ?: "—",

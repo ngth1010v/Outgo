@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.ui.component.OutgoSegmentedButton
 import kotlin.math.roundToInt
@@ -187,7 +188,7 @@ private fun LazyListScope.sections(
                     Text(
                         node.name,
                         style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
+                        maxLines = ThemePrefs.nameLines,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )

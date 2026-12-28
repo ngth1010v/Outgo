@@ -297,7 +297,14 @@
     <string name="analysis_cmp_net_less">Còn lại ít hơn %2$s %1$s</string>
     <string name="analysis_cmp_same">Bằng %1$s</string>
 
-    <string name="setting_section_general">Chung</string>
+    <string name="setting_section_display">Hiển thị</string>
+    <string name="setting_section_numbers">Tiền tệ và số</string>
+    <string name="setting_font_size">Cỡ chữ</string>
+    <string name="setting_text_overflow">Tên và ghi chú dài</string>
+    <string name="setting_text_overflow_cut">Cắt bớt bằng “…”</string>
+    <string name="setting_text_overflow_wrap">Xuống dòng</string>
+    <string name="setting_max_lines">Số dòng tối đa</string>
+    <string name="setting_max_lines_unlimited">Không giới hạn</string>
     <string name="setting_language">Ngôn ngữ</string>
     <string name="setting_currency">Tiền tệ</string>
     <string name="setting_number_format">Định dạng số</string>

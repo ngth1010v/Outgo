@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
 import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.data.db.entity.CategoryEntity
@@ -224,7 +225,7 @@ private fun FilterChip(item: FilterItem) {
             IconView(iconId = item.iconId, size = 20.dp, color = item.color)
             Spacer(Modifier.width(5.dp))
         }
-        Text(item.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        Text(item.label, style = MaterialTheme.typography.bodyMedium, maxLines = ThemePrefs.nameLines)
     }
 }
 

@@ -25,6 +25,7 @@ import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.theme.CardColor
 import io.github.ngth1010v.outgo.ui.theme.WarningCardColor
 import io.github.ngth1010v.outgo.util.Money
+import io.github.ngth1010v.outgo.util.ThemePrefs
 
 /**
  * What unsaved drafts would do to a budget this month: its spend and limit (after "To budget"
@@ -73,7 +74,7 @@ fun BudgetRow(budget: BudgetWithProgress, modifier: Modifier = Modifier, draft: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconView(iconId = budget.displayIconId, size = 32.dp, color = budget.categoryColor)
             Spacer(Modifier.width(12.dp))
-            Text(budget.displayName, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(budget.displayName, style = MaterialTheme.typography.bodyLarge, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             MonthAmountBlock(spent, budget.prevSpent, greenWhenLower = true, draftDelta = draft?.let { spent - before })
         }
         BudgetProgressBlock(
@@ -108,7 +109,7 @@ fun SavingsAccountRow(row: AccountWithProgress, modifier: Modifier = Modifier, d
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconView(iconId = account.iconId, size = 32.dp, color = account.color)
             Spacer(Modifier.width(12.dp))
-            Text(account.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(account.name, style = MaterialTheme.typography.bodyLarge, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             MonthAmountBlock(saved, row.prevMonthlyIncome, greenWhenLower = false, draftDelta = draft?.let { saved - before })
         }
         val target = row.monthlyTarget

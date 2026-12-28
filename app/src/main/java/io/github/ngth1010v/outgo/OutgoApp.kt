@@ -50,6 +50,8 @@ class OutgoApp : Application() {
             // Also refreshes the mirror after a restore brings another theme color.
             launch { container.settingRepository.observeThemeColor().collect { ThemePrefs.save(this@OutgoApp, it) } }
             launch { container.settingRepository.observeThemeMode().collect { ThemePrefs.saveMode(this@OutgoApp, it) } }
+            launch { container.settingRepository.observeFontPercent().collect { ThemePrefs.saveFontPercent(this@OutgoApp, it) } }
+            launch { container.settingRepository.observeNameLines().collect { ThemePrefs.saveNameLines(this@OutgoApp, it) } }
             container.settingRepository.observeCurrency().collect { Money.symbol = it }
         }
     }

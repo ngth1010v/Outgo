@@ -84,6 +84,12 @@ object SettingKeys {
     /** "light", "dark", or absent/empty to follow the phone (see [io.github.ngth1010v.outgo.util.ThemePrefs]). */
     const val THEME_MODE = "theme_mode"
 
+    /** The app's font size in percent (100, 110, 120, 130). Absent or 0 follows the phone. */
+    const val FONT_PERCENT = "font_percent"
+
+    /** Most lines a name or note may take: 1 (cut with "…"), 2, 3, or 0 for no limit. Absent means 1. */
+    const val NAME_LINES = "name_lines"
+
     /** Colors picked in the color picker's Custom tab, newest first, as comma-separated signed ARGB ints. */
     const val CUSTOM_COLORS = "custom_colors"
 }

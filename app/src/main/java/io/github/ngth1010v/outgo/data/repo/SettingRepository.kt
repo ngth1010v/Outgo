@@ -65,6 +65,29 @@ class SettingRepository(private val context: Context, private val settingDao: Se
         settingDao.set(SettingEntity(SettingKeys.THEME_MODE, mode))
     }
 
+    /** The app's font size in percent, or [ThemePrefs.FONT_SYSTEM]. */
+    fun observeFontPercent(): Flow<Int> = settingDao.observe(SettingKeys.FONT_PERCENT)
+        .map { it?.toIntOrNull()?.takeIf(ThemePrefs.FONT_PERCENTS::contains) ?: ThemePrefs.FONT_SYSTEM }
+
+    suspend fun setFontPercent(percent: Int) {
+        ThemePrefs.fontPercent = percent
+        settingDao.set(SettingEntity(SettingKeys.FONT_PERCENT, percent.toString()))
+    }
+
+    /** Most lines a name or note may take; [Int.MAX_VALUE] for no limit (stored as 0). */
+    fun observeNameLines(): Flow<Int> = settingDao.observe(SettingKeys.NAME_LINES).map {
+        when (val n = it?.toIntOrNull()) {
+            0 -> Int.MAX_VALUE
+            2, 3 -> n
+            else -> 1
+        }
+    }
+
+    suspend fun setNameLines(lines: Int) {
+        ThemePrefs.nameLines = lines
+        settingDao.set(SettingEntity(SettingKeys.NAME_LINES, (if (lines == Int.MAX_VALUE) 0 else lines).toString()))
+    }
+
     suspend fun setLocale(languageTag: String) {
         settingDao.set(SettingEntity(SettingKeys.LOCALE, languageTag))
         // Mirrored to SharedPreferences so the next cold start can apply it in

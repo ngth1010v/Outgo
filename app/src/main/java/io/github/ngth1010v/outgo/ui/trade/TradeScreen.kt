@@ -88,6 +88,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -115,6 +116,7 @@ import io.github.ngth1010v.outgo.ui.component.rememberDiscardGuard
 import io.github.ngth1010v.outgo.ui.component.EditorButtons
 import io.github.ngth1010v.outgo.ui.component.EditorTitle
 import io.github.ngth1010v.outgo.ui.theme.CardColor
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.ui.theme.WarningDarkYellow
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -710,6 +712,9 @@ private fun TradeForm(
 private fun AddButtons(state: TradeUiState, viewModel: TradeViewModel, onOpenDrafts: () -> Unit, modifier: Modifier) {
     val drafting = state.drafting
     val enabled = !state.isSaving
+    val focusManager = LocalFocusManager.current
+    // Every button closes the keyboard first: it would cover the snackbar with Undo.
+    fun press(action: () -> Unit): () -> Unit = { focusManager.clearFocus(); action() }
     // As tall and as far apart as the fields above (24dp icon + 2 x 12dp padding), still pill-shaped.
     val buttonModifier = Modifier.heightIn(min = 48.dp)
     @Composable
@@ -719,7 +724,7 @@ private fun AddButtons(state: TradeUiState, viewModel: TradeViewModel, onOpenDra
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FIELD_GAP), verticalAlignment = Alignment.CenterVertically) {
         val error = MaterialTheme.colorScheme.error
         androidx.compose.material3.OutlinedIconButton(
-            onClick = viewModel::clean,
+            onClick = press(viewModel::clean),
             enabled = enabled,
             border = androidx.compose.foundation.BorderStroke(1.dp, error),
             modifier = Modifier.size(48.dp),
@@ -727,18 +732,18 @@ private fun AddButtons(state: TradeUiState, viewModel: TradeViewModel, onOpenDra
             Icon(painterResource(R.drawable.ph_broom), contentDescription = stringResource(R.string.trade_clean), tint = error, modifier = Modifier.size(20.dp))
         }
         if (drafting) {
-            OutlinedButton(onClick = onOpenDrafts, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+            OutlinedButton(onClick = press(onOpenDrafts), enabled = enabled, modifier = buttonModifier.weight(1f)) {
                 label(stringResource(R.string.draft_view, state.draftCount))
             }
             // Always tappable: a save with errors marks them and shakes the buttons instead.
-            androidx.compose.material3.Button(onClick = viewModel::addToDraft, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+            androidx.compose.material3.Button(onClick = press(viewModel::addToDraft), enabled = enabled, modifier = buttonModifier.weight(1f)) {
                 label(stringResource(R.string.draft_add), bold = true)
             }
         } else {
-            OutlinedButton(onClick = viewModel::addToDraft, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+            OutlinedButton(onClick = press(viewModel::addToDraft), enabled = enabled, modifier = buttonModifier.weight(1f)) {
                 label(stringResource(R.string.draft_add))
             }
-            androidx.compose.material3.Button(onClick = viewModel::save, enabled = enabled, modifier = buttonModifier.weight(1f)) {
+            androidx.compose.material3.Button(onClick = press(viewModel::save), enabled = enabled, modifier = buttonModifier.weight(1f)) {
                 label(stringResource(R.string.common_save), bold = true)
             }
         }
@@ -834,10 +839,12 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
             .predictedAlpha(predicted)
             .padding(top = 2.dp),
     ) {
+        // Names that wrap share the row: a long parent would else leave its subcategory no width.
+        val share = if (parent != null && ThemePrefs.nameLines > 1) Modifier.weight(1f, fill = false) else Modifier
         if (parent != null) {
             IconView(iconId = parent.iconId, size = 20.dp, color = parent.color)
             Spacer(Modifier.width(6.dp))
-            Text(parent.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(parent.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = share)
             Spacer(Modifier.width(6.dp))
             Text("/", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(6.dp))
@@ -847,7 +854,7 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
             if (category.isExempt) ExceptionBadge(20.dp)
         }
         Spacer(Modifier.width(6.dp))
-        Text(category.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(category.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = share)
     }
 }
 
@@ -885,7 +892,7 @@ private fun SelectedAccountsChip(state: TradeUiState, onDismiss: (PredictField) 
                 if (account.isExempt) ExceptionBadge(20.dp)
             }
             Spacer(Modifier.width(6.dp))
-            Text(account.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(account.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
         }
     }
     Row(
@@ -1079,7 +1086,7 @@ private fun AccountDropdown(
                 if (selectedAccount?.isExempt == true) ExceptionBadge(24.dp)
             }
             Spacer(Modifier.width(8.dp))
-            Text(selectedAccount?.name ?: "—", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).predictedAlpha(predicted))
+            Text(selectedAccount?.name ?: "—", maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).predictedAlpha(predicted))
             Icon(painterResource(R.drawable.ph_caret_down), contentDescription = null)
         }
         ErrorText(error)
@@ -1140,7 +1147,7 @@ private fun BudgetDropdown(
             Text(
                 budget?.displayName ?: selected?.name ?: stringResource(R.string.trade_no_budget),
                 color = if (selected == null) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                maxLines = 1,
+                maxLines = ThemePrefs.nameLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -1176,8 +1183,10 @@ private fun NoteField(state: TradeUiState, viewModel: TradeViewModel) {
     val value = if (predicted) "" else state.note
     BasicTextField(
         value = value,
-        onValueChange = viewModel::onNoteChange,
-        singleLine = true,
+        // Wrapping, the field shows more lines but a note stays one line of text.
+        onValueChange = { viewModel.onNoteChange(it.replace('\n', ' ')) },
+        singleLine = ThemePrefs.nameLines == 1,
+        maxLines = ThemePrefs.nameLines,
         textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         visualTransformation = if (state.noteSuffix.isEmpty()) VisualTransformation.None else GhostSuffix(state.noteSuffix, ghost),
@@ -1198,7 +1207,7 @@ private fun NoteField(state: TradeUiState, viewModel: TradeViewModel) {
                         Text(
                             if (predicted) state.note else stringResource(R.string.trade_note_hint),
                             color = if (predicted) ghost else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = ThemePrefs.nameLines,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }

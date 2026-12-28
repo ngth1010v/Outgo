@@ -173,7 +173,9 @@ that. On a debug emulator: `adb shell settings put system font_scale 1.3`.
   line grows (see the Month / Year switch in `AnalysisScreen.kt`).
 - The bottom bar (`ui/nav/BottomBar.kt`) is 40dp x the font scale (1-1.3), its icons scaled alike, with the system navigation
   inset added under it, never taken out of it.
-- Names (category, account, budget…) are one line: `maxLines = 1, overflow = TextOverflow.Ellipsis`.
+- Names (category, account, budget…) and notes: `maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis`
+  (Settings' "Long names and notes"; 1 by default). Their rows must be able to grow. Buttons, toggles,
+  tables and chart labels stay `maxLines = 1`.
 - A short label that may not fit falls back to a shorter string through `onTextLayout` +
   `hasVisualOverflow` (see `ExpenseIncomeToggle` in `TradeScreen.kt`, "Chuyển khoản" -> "CK", and
   the Analysis header, "Tháng 11, 2026" -> "11/2026").

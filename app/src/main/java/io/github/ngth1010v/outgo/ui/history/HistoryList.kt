@@ -48,6 +48,7 @@ import io.github.ngth1010v.outgo.domain.TradeType
 import io.github.ngth1010v.outgo.ui.component.ExceptionBadge
 import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.util.Money
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.util.formatDayHeader
 import io.github.ngth1010v.outgo.util.formatTime
 import io.github.ngth1010v.outgo.ui.analysis.dayKeyOf
@@ -377,11 +378,11 @@ internal fun TradeRowContent(
                         },
                     ),
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = ThemePrefs.nameLines,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!trade.note.isNullOrBlank()) {
-                Text(trade.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(trade.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
             }
         }
         Column(horizontalAlignment = Alignment.End) {

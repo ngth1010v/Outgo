@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
@@ -49,6 +51,7 @@ import io.github.ngth1010v.outgo.ui.theme.BudgetWarningYellow
 import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import io.github.ngth1010v.outgo.ui.theme.IncomeGreen
 import io.github.ngth1010v.outgo.util.Money
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.util.MonthKey
 import java.time.Instant
 import java.time.LocalDate
@@ -423,7 +426,7 @@ private fun WeekCard(card: ChartCard, data: TradesInsightUi, animate: Boolean) {
     }
 }
 
-/** A list row of [TopRowHeight]: its [rank], then [content], over a faint bar of [share] (0..1) in [color]; tinted when [selected]. */
+/** A list row, [TopRowHeight] or taller when a name wraps: its [rank], then [content], over a faint bar of [share] (0..1) in [color]; tinted when [selected]. */
 @Composable
 private fun BarRow(
     rank: Int?,
@@ -436,13 +439,12 @@ private fun BarRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(TopRowHeight)
             .clip(RoundedCornerShape(8.dp))
             .then(if (selected) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)) else Modifier)
+            .drawBehind { drawRect(color.copy(alpha = 0.08f), size = size.copy(width = size.width * share.coerceIn(0f, 1f))) }
             .clickable(onClick = onClick),
     ) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(share.coerceIn(0f, 1f)).background(color.copy(alpha = 0.08f)))
-        Row(modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth().heightIn(min = TopRowHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (rank != null) {
                 Text("$rank", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(24.dp))
             }
@@ -473,12 +475,12 @@ private fun TradeList(list: List<TradeSlim>, state: AnalysisUiState, actions: In
                 IconView(iconId = category?.iconId, size = 24.dp, color = category?.color)
                 Spacer(Modifier.width(6.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(category?.name.orEmpty(), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(category?.name.orEmpty(), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(Instant.ofEpochMilli(t.occurredAt).atZone(zone).format(time), t.note?.takeIf { it.isNotBlank() }).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = ThemePrefs.nameLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -558,8 +560,6 @@ private fun TopCard(card: ChartCard, data: TradesInsightUi, state: AnalysisUiSta
     if (top.isEmpty()) return Empty(height = height)
     TradeList(top, state, actions, if (card.type == ChartType.DAY_TRADE_TOP) TimeOnly else TopDate, ranked = true, modifier = Modifier.height(height))
 }
-
-private fun Modifier.fillMaxSize() = fillMaxWidth().fillMaxHeight()
 
 @Composable
 private fun monthLabels(months: List<Int>): List<String> {
@@ -771,12 +771,12 @@ private fun BulletRowItem(
     captionColor: Color,
     animate: Boolean,
 ) {
-    Row(modifier = Modifier.fillMaxWidth().height(bulletRowHeight()).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.fillMaxWidth().heightIn(min = bulletRowHeight()).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         IconView(iconId = ref.iconId, size = 28.dp, color = ref.color)
         Spacer(Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(ref.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(ref.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.analysis_amount_of, compact(value), compact(goal)), style = MaterialTheme.typography.bodySmall, maxLines = 1)
             }
             BulletBar(value, goal, pace, projected, fill, introProgress(animate), Modifier.fillMaxWidth().height(10.dp))
