@@ -17,7 +17,7 @@ Type the amount, tap a category, save. That's it.
 <img src="docs/analysis-categories.png" width="24%" alt="Analysis screen" />&nbsp;
 <img src="docs/history.png" width="24%" alt="History screen" />
 
-<img src="https://img.shields.io/badge/Google_Play-Coming_soon-414141?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play: coming soon" height="36" />&nbsp;
+<a href="https://play.google.com/store/apps/details?id=io.github.ngth1010v.outgo"><img src="https://img.shields.io/badge/Google_Play-Get_it_now-01875F?style=for-the-badge&logo=googleplay&logoColor=white" alt="Get Outgo on Google Play" height="36" /></a>&nbsp;
 <a href="https://github.com/ngth1010v/Outgo/releases/latest"><img src="https://img.shields.io/github/v/release/ngth1010v/Outgo?style=for-the-badge&logo=android&logoColor=white&label=Download%20beta&color=3DDC84" alt="Download the beta APK" height="36" /></a>&nbsp;
 <a href="https://outgo.ngth1010v.workers.dev/"><img src="https://img.shields.io/badge/Website-Visit-0A84FF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" height="36" /></a>
 
@@ -151,12 +151,16 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 ## Download
 
+**[Get Outgo on Google Play](https://play.google.com/store/apps/details?id=io.github.ngth1010v.outgo)**, the recommended way to install it. Google Play also keeps it up to date.
+
 Outgo comes in two editions. They are separate apps, so you can install both side by side:
 
 | Edition | Where | App id |
 | --- | --- | --- |
-| Outgo | Google Play: coming soon | `io.github.ngth1010v.outgo` |
+| Outgo | [Google Play](https://play.google.com/store/apps/details?id=io.github.ngth1010v.outgo) | `io.github.ngth1010v.outgo` |
 | Outgo beta | APK on [GitHub Releases](https://github.com/ngth1010v/Outgo/releases/latest) | `io.github.ngth1010v.outgo.beta` |
+
+New versions usually reach the beta first, so Google Play can be a version behind.
 
 To install the beta APK:
 
@@ -166,9 +170,9 @@ To install the beta APK:
 4. Open **Outgo** from your app drawer.
 
 Requires Android 11 (API 30) or newer. New beta versions install over the old one and keep your data.
-To move your data between the two editions, use **Settings → Export backup** in one and **Settings → Restore from backup** in the other.
+To move your data between the two editions, use **Settings → Export backup** in one and **Settings → Restore from backup** in the other. A backup from a newer version may need the same or a newer version to restore.
 
-> **Installed v5.1.1 from GitHub?** That release used the Google Play app id, and has been withdrawn. The beta is a different app, so it installs next to it instead of updating it. Export a backup in the old app, restore it in the beta, then uninstall the old app.
+> **Installed v5.1.1 from GitHub?** That release used the Google Play app id, and has been withdrawn. The beta is a different app, so it installs next to it instead of updating it. Export a backup in the old app, restore it in the beta, then uninstall the old app. To move to the Google Play edition instead, export the backup, uninstall the old app, install Outgo from Google Play, then restore.
 
 > **Updating from v1.5.1 or older?** Starting with v1.6.0, releases are signed with a new key, so Android will not install them over an older version. First export a backup in **Settings → Export backup**. Then uninstall the old app, install the new one, and use **Settings → Restore from backup**.
 

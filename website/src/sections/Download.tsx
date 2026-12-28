@@ -1,4 +1,4 @@
-import { version } from 'virtual:outgo'
+import { PLAY_URL } from '../i18n'
 import { usePrefs } from '../prefs'
 import { DownloadButtons } from '../components/DownloadButtons'
 import { GoldRosette, goldTile, usePointerShift } from '../components/GoldPattern'
@@ -6,7 +6,7 @@ import { Check, Play, Star } from '../components/Icons'
 import { Phone } from '../components/Phone'
 import { Footer } from '../components/Footer'
 
-/** Placeholder screen for the phone: where the Google Play reviews will go once the app is listed. */
+/** Placeholder screen for the phone: invites reviews, and is where real Google Play ones can go later. */
 function ReviewsScreen() {
   const { t } = usePrefs()
   return (
@@ -15,7 +15,7 @@ function ReviewsScreen() {
         <img src="/icon.svg" width={56} height={56} alt="" />
         <div>
           <strong>{t.download.appName}</strong>
-          <span>ngth1010v · v{version}</span>
+          <span>ngth1010v</span>
         </div>
       </div>
       <div className="rs-badge">
@@ -37,7 +37,9 @@ function ReviewsScreen() {
           </span>
         </div>
       ))}
-      <p className="rs-note">{t.download.phoneSoon}</p>
+      <a className="rs-note" href={PLAY_URL} target="_blank" rel="noopener">
+        {t.download.phoneReview}
+      </a>
     </div>
   )
 }

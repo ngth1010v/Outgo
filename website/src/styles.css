@@ -370,29 +370,13 @@ p {
   transform: translateY(-2px);
   box-shadow: 0 16px 30px -12px rgb(23 105 76 / 0.8);
 }
-.dl-btn.disabled {
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent);
+.dl-btn.secondary {
+  border: 1.5px solid color-mix(in srgb, var(--muted) 55%, transparent);
   background: color-mix(in srgb, var(--surface) 70%, transparent);
-  color: var(--muted);
-  cursor: not-allowed;
+  color: var(--text);
 }
-.dl-btn.disabled svg {
-  filter: grayscale(0.85);
-  opacity: 0.7;
-}
-.soon {
-  position: absolute;
-  top: -10px;
-  right: -8px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: #2b2004;
-  font-style: normal;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.35);
+.dl-btn.secondary:hover {
+  transform: translateY(-2px);
 }
 
 /* ---------- Phone ---------- */

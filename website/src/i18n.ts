@@ -10,6 +10,7 @@ export const LANGS: { code: Lang; name: string }[] = [
 ]
 
 export const GITHUB_URL = 'https://github.com/ngth1010v/Outgo'
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.ngth1010v.outgo'
 export const RELEASES_URL = 'https://github.com/ngth1010v/Outgo/releases/latest'
 
 const en = {
@@ -26,7 +27,6 @@ const en = {
     githubSub: 'APK on GitHub',
     play: 'Google Play',
     playPre: 'Get it on',
-    playSub: 'Coming soon',
     scroll: 'Why Outgo',
   },
   phones: { add: 'Outgo add screen', analysis: 'Outgo analysis screen', home: 'Outgo home screen' },
@@ -85,7 +85,7 @@ const en = {
   download: {
     kicker: 'Download',
     title: 'Start tracking in a minute',
-    text: 'Install the beta APK from GitHub today. The Google Play version is on its way; both can live on your phone side by side.',
+    text: 'Outgo is now on Google Play. Want new versions earlier? Install the beta APK from GitHub; both can live on your phone side by side.',
     notes: [
       'Requires Android 11 or newer.',
       'New beta versions install over the old one and keep your data.',
@@ -93,8 +93,8 @@ const en = {
     ],
     appName: 'Outgo: Expense Tracker',
     phoneTitle: 'Reviews',
-    phoneSoon: 'Google Play reviews will appear here once Outgo is published.',
-    phoneBadge: 'Coming soon to Google Play',
+    phoneReview: 'Using Outgo? Leave a review on Google Play.',
+    phoneBadge: 'Now on Google Play',
   },
   footer: { made: 'Made by ngth1010v', source: 'Source code', privacy: 'Privacy policy' },
   legal: {
@@ -122,7 +122,6 @@ const vi: Strings = {
     githubSub: 'APK trên GitHub',
     play: 'Google Play',
     playPre: 'Tải trên',
-    playSub: 'Sắp ra mắt',
     scroll: 'Vì sao chọn Outgo',
   },
   phones: { add: 'Màn hình ghi giao dịch', analysis: 'Màn hình phân tích', home: 'Màn hình tổng quan' },
@@ -181,7 +180,7 @@ const vi: Strings = {
   download: {
     kicker: 'Tải về',
     title: 'Bắt đầu ghi chép trong một phút',
-    text: 'Cài bản beta (APK) từ GitHub ngay hôm nay. Bản Google Play đang được chuẩn bị; hai bản có thể cài song song trên cùng một máy.',
+    text: 'Outgo đã có trên Google Play. Muốn dùng phiên bản mới sớm hơn? Cài bản beta (APK) từ GitHub; hai bản có thể cài song song trên cùng một máy.',
     notes: [
       'Cần Android 11 trở lên.',
       'Bản beta mới cài đè lên bản cũ và giữ nguyên dữ liệu.',
@@ -189,8 +188,8 @@ const vi: Strings = {
     ],
     appName: 'Outgo: Quản lý chi tiêu',
     phoneTitle: 'Đánh giá',
-    phoneSoon: 'Đánh giá trên Google Play sẽ hiện ở đây khi Outgo được phát hành.',
-    phoneBadge: 'Sắp có trên Google Play',
+    phoneReview: 'Bạn đang dùng Outgo? Hãy để lại đánh giá trên Google Play.',
+    phoneBadge: 'Đã có trên Google Play',
   },
   footer: { made: 'Phát triển bởi ngth1010v', source: 'Mã nguồn', privacy: 'Chính sách quyền riêng tư' },
   legal: {
