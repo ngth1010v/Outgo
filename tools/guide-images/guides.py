@@ -78,6 +78,12 @@ def arrow(d, label):
     return (942, (b[1] + b[3]) // 2)
 
 
+def filled(b):
+    """A filled text field, from its label, which then sits on the top border."""
+    y = (b[1] + b[3]) // 2
+    return (42, y, 1038, y + 147)
+
+
 def name_field(d, label, text, n, g):
     """Type a name into an editor's name field and mark it."""
     b = d.find(label)
@@ -262,7 +268,7 @@ def accounts(d):
     d.tab("accounts")
     d.tab("accounts")  # the first tap after launch is sometimes lost
     d.tap(arrow(d, "Bank"))
-    marks = [("box", 0, findp(d, "Add subaccount", "Thêm tài khoản con")), ("box", 0, findp(d, "Add account", "Thêm tài khoản"))]
+    marks = [("box", 0, findp(d, "Add subaccount", "Thêm tài khoản con")), ("box", 0, findp(d, "Add account", "Thêm tài khoản", -1))]
     g.frame(0, marks)
     g.save(0)
 
@@ -344,7 +350,7 @@ def savings(d):
     hide_keyboard(d)
     d.scroll(1600, 1100)
     b = d.find("Monthly savings target", exact=False)
-    g.frame(1300, [("box", 5, (42, b[1] - 50, 1038, b[3] + 50))])
+    g.frame(1300, [("box", 5, filled(b))])
     g.tap(6, "Save", after=1.5)
     g.frame()
     g.save()
@@ -435,7 +441,7 @@ def budget(d):
     d.type(T(d, "1200", "8000000"))
     hide_keyboard(d)
     b = d.find("Monthly budget limit", exact=False)
-    g.frame(1300, [("box", 4, (42, b[1] - 50, 1038, b[3] + 50))])
+    g.frame(1300, [("box", 4, filled(b))])
     g.tap(5, "Save", after=1.5)
     g.frame()
     g.save()
@@ -524,7 +530,7 @@ def review(d):
     g.frame()
     g.tab(1, "analysis", after=3)
     g.frame()
-    g.tap(2, (75, 232), after=2.5)
+    g.tap(2, "Previous month", after=2.5)
     g.frame()
     g.tap(3, "Year", after=2.5)
     g.frame()
@@ -548,7 +554,7 @@ def filter_guide(d):
     d.type_word("logo")
     hide_keyboard(d)
     b = d.find("Note contains")
-    g.frame(1300, [("box", 3, (42, b[1] - 40, 1038, b[3] + 40))])
+    g.frame(1300, [("box", 3, filled(b))])
     g.tap(4, (540, 400), after=1.5)
     g.frame()
     g.save()
@@ -617,7 +623,7 @@ def charts(d):
 
 def settings_until(d, text):
     """Settings, scrolled until the text is in the upper part of the screen."""
-    for _ in range(6):
+    for _ in range(12):
         try:
             b = d.find(text)
             if b[1] < 1500:

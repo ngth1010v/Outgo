@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app/src/main/res"
@@ -112,9 +112,23 @@ class Device:
         return any(tx == t or cd == t for tx, cd, _ in self.dump())
 
     # ----- input -----
+    def look(self):
+        """The screen, small and grey: enough to tell a change from a blinking cursor."""
+        return self.shot().crop((0, 110, 1080, 2400)).convert("L").resize((108, 229))
+
+    def settle(self, limit=8):
+        """Wait until two looks in a row are the same: a slow emulator outlasts a fixed wait."""
+        last, same, end = self.look(), 0, time.time() + limit
+        while same < 1 and time.time() < end:
+            wait(0.4)
+            now = self.look()
+            same = same + 1 if changed(last, now) < 16 else 0
+            last = now
+
     def tap(self, xy, after=1.2):
         sh(f"input tap {xy[0]} {xy[1]}")
         wait(after)
+        self.settle()
 
     def press(self, xy, ms=900):
         sh(f"input swipe {xy[0]} {xy[1]} {xy[0]} {xy[1]} {ms}")
@@ -145,7 +159,10 @@ class Device:
         wait(after)
 
     def tab(self, name, after=1.5):
+        before = self.look()
         self.tap((TAB[name], BAR_Y), after)
+        if changed(before, self.look()) < 16:  # already there, or the tap was lost
+            self.tap((TAB[name], BAR_Y), after)
 
     def scroll(self, y1, y2, ms=1500, after=1.5, x=540):
         sh(f"input swipe {x} {y1} {x} {y2} {ms}")
@@ -156,6 +173,11 @@ class Device:
 
     def shot(self):
         return Image.open(io.BytesIO(adb("exec-out", "screencap -p", out=True))).convert("RGB")
+
+
+def changed(a, b):
+    """How many pixels of two looks differ."""
+    return sum(ImageChops.difference(a, b).histogram()[12:])
 
 
 def center(b):
@@ -238,7 +260,8 @@ class Guide:
         return xy
 
     def tab(self, n, name, ms=1300, after=1.5):
-        return self.tap(n, (TAB[name], BAR_Y), ms, after)
+        self.frame(ms, [("tap", n, (TAB[name], BAR_Y))])
+        self.dev.tab(name, after)
 
     def save(self, last_ms=2200):
         assert self.frames, self.name
@@ -300,3 +323,4 @@ def seed(dev, extra_sql=()):
     dev.clock()
     sh(f"am start -W -n {PKG}/io.github.ngth1010v.outgo.MainActivity")
     wait(4)
+    dev.settle()
