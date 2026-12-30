@@ -990,6 +990,12 @@
     <string name="system_account_description">Made by Outgo for simple mode: the expenses you add there are counted here. If you edit this account it becomes your own, and simple mode makes a new one the next time you switch to it.</string>
     <string name="home_spent_month">Spent this month</string>
     <string name="home_budgets_left">Left in budgets</string>
+    <string name="home_spent_info">Everything you have spent since the first day of this month, in every category.</string>
+    <string name="home_spent_use">See at a glance how much this month has cost you so far.</string>
+    <string name="home_spent_formula">Spent = sum of this month\'s expenses\n= %1$s</string>
+    <string name="home_left_info">What your active budgets still have left this month, added together. An overspent budget counts as 0, so it doesn\'t reduce what the others have left.</string>
+    <string name="home_left_use">See how much of your planned spending is still to come this month.</string>
+    <string name="home_left_formula">Left = sum of (budget − spent), each at least 0\n= %1$s</string>
     <string name="category_budget_info_account">With Account, it is moved as real money instead: a transfer From one account To another, made the first time you open the app next month.</string>
     <string name="analysis_info_pick_kind">Pick the kind in the settings (gear).</string>
     <string name="analysis_cmp_spent_more">Spent %1$s more than %2$s</string>

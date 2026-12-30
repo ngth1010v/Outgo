@@ -968,6 +968,7 @@ Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Ri�
 - **Cài mới:** `OutgoCallback.seed` ghi `mode_pending = "1"`, app hỏi chọn chế độ (`ModeDialog`) trước khi mở tour. Đổi lại lúc nào cũng được ở đầu màn Setting.
 - **Chế độ đơn giản chỉ ẩn, không xoá:** ẩn tab Tài khoản, khoản thu, chuyển khoản, tiết kiệm và mọi số dư. Schema giống nhau ở cả hai chế độ, một file backup dùng được cho cả hai. Chuyển khoản tự động của ngân sách vẫn chạy.
 - **Tài khoản hệ thống:** khoản chi mới ở chế độ đơn giản vào tài khoản `Tiền mặt` do app tạo; id tài khoản con của nó nằm trong `system_account_id`. Sửa tài khoản này ở chế độ chuyên sâu sẽ xoá dấu, lần chuyển sang đơn giản sau đó tạo tài khoản mới. Cài mới chọn đơn giản thì dùng luôn tài khoản khởi tạo còn trống. Khoản chi cũ giữ tài khoản của nó.
+- **Home** ở chế độ đơn giản có hai dòng "Đã chi tháng này" và "Ngân sách còn lại" (chỉ hiện khi có ngân sách), dùng chung `BalanceRow` với chế độ chuyên sâu: nút ẩn, (i), giữ và kéo để đổi chỗ. Thứ tự của cả hai chế độ nằm chung trong `home_balance_order`; đổi thứ tự ở chế độ này không ảnh hưởng chế độ kia.
 - **Analysis** lưu bố cục riêng (`<key>_simple`), nên sắp xếp ở chế độ này không ảnh hưởng chế độ kia.
 
 #### Hướng dẫn sử dụng

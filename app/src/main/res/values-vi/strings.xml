@@ -970,6 +970,12 @@
     <string name="system_account_description">Do Outgo tạo cho chế độ đơn giản: các khoản chi bạn thêm ở đó được tính vào đây. Nếu bạn sửa tài khoản này, nó trở thành của bạn và lần tới chuyển sang chế độ đơn giản, ứng dụng sẽ tạo tài khoản mới.</string>
     <string name="home_spent_month">Đã chi tháng này</string>
     <string name="home_budgets_left">Ngân sách còn lại</string>
+    <string name="home_spent_info">Tất cả số tiền bạn đã chi từ ngày đầu tháng này, ở mọi danh mục.</string>
+    <string name="home_spent_use">Biết ngay tháng này bạn đã chi bao nhiêu.</string>
+    <string name="home_spent_formula">Đã chi = tổng các khoản chi trong tháng này\n= %1$s</string>
+    <string name="home_left_info">Tổng số tiền còn lại trong tháng này của các ngân sách đang áp dụng. Ngân sách đã chi lố được tính là 0, nên không làm giảm phần còn lại của ngân sách khác.</string>
+    <string name="home_left_use">Biết phần chi tiêu đã lên kế hoạch tháng này còn bao nhiêu.</string>
+    <string name="home_left_formula">Còn lại = tổng (ngân sách − đã chi), mỗi ngân sách ít nhất là 0\n= %1$s</string>
     <string name="category_budget_info_account">Nếu chọn Tài khoản, số tiền được chuyển thật: một giao dịch chuyển Từ tài khoản này Đến tài khoản khác, thực hiện lần đầu bạn mở ứng dụng vào tháng sau.</string>
     <string name="analysis_info_pick_kind">Chọn loại trong cài đặt (bánh răng).</string>
     <string name="analysis_cmp_spent_more">Chi nhiều hơn %2$s %1$s</string>

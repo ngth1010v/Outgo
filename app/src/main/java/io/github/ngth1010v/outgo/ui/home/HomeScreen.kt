@@ -87,12 +87,17 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
+    // Read here, not inside the list: the list would see a new mode before it is recomposed, and crash
+    // ("measure is called on a deactivated node").
+    val simple = AppMode.simple
+    val rows = state.rows(simple)
+
     // The balance rows' order while a drag works on it; the saved order's next emission replaces it.
-    var balanceOrder by remember(state.order) {
+    var balanceOrder by remember(rows) {
         // Rows arriving or reordered from the database keep the list at the same index, not with
         // its first visible row's key: opening Home at its top must show the new first row.
         listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
-        mutableStateOf(state.order)
+        mutableStateOf(rows)
     }
     val reorder = rememberReorderState(listState)
     reorder.update(
@@ -110,9 +115,6 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
     var pickBudget by rememberSaveable { mutableStateOf(false) }
     var pickSaving by rememberSaveable { mutableStateOf(false) }
 
-    // Read here, not inside the list: the list would see a new mode before it is recomposed, and crash
-    // ("measure is called on a deactivated node").
-    val simple = AppMode.simple
     Scaffold { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(
@@ -122,14 +124,13 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = LIST_TOP_PADDING, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(LIST_SPACING),
             ) {
-                if (simple) item(key = "simple") { SimpleTotals(state) }
-                else items(balanceOrder, key = { it }) { balance ->
+                items(balanceOrder, key = { it }) { balance ->
                     BalanceRow(
                         balance,
                         state,
                         // The first of the saved order, not of the one being dragged: the rows
                         // keep their size while a finger moves them, then morph after the drop.
-                        large = balance == state.order.firstOrNull(),
+                        large = balance == rows.firstOrNull(),
                         onToggle = viewModel::toggleHidden,
                         onInfo = { info = it },
                         onWarning = { shortfallOpen = true },
@@ -190,30 +191,6 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
                     onDismiss = { pickSaving = false },
                 )
             }
-        }
-    }
-}
-
-/** Simple mode's figures, drawn like the balance rows: what this month cost, and what its budgets still have left. */
-@Composable
-private fun SimpleTotals(state: HomeUiState) {
-    val spent = state.spentThisMonth ?: return
-    @Composable
-    fun figure(label: Int, amount: Long, large: Boolean) {
-        val labelStyle = MaterialTheme.typography.labelLarge.scaled(if (large) 1.2f else 0.96f)
-        Text(stringResource(label), style = labelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            Money.format(amount),
-            style = if (large) MaterialTheme.typography.headlineMedium.scaled(1.2f).copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleMedium.scaled(1.2f),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-        )
-    }
-    Column(Modifier.fillMaxWidth().padding(horizontal = ROW_PADDING_H, vertical = ROW_PADDING_V)) {
-        figure(R.string.home_spent_month, spent, large = true)
-        if (state.budgets.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            figure(R.string.home_budgets_left, state.budgetRemaining, large = false)
         }
     }
 }
@@ -460,6 +437,10 @@ private fun BalanceInfoDialog(balance: HomeBalance, state: HomeUiState, onDismis
             stringResource(R.string.home_available_formula, available)
         HomeBalance.TOTAL -> (R.string.home_total_info to R.string.home_total_use) to
             stringResource(R.string.home_total_formula, available, savings, total)
+        HomeBalance.SPENT -> (R.string.home_spent_info to R.string.home_spent_use) to
+            stringResource(R.string.home_spent_formula, fig(HomeBalance.SPENT))
+        HomeBalance.LEFT -> (R.string.home_left_info to R.string.home_left_use) to
+            stringResource(R.string.home_left_formula, fig(HomeBalance.LEFT))
     }
     val (explain, use) = texts
     AlertDialog(
@@ -499,6 +480,8 @@ private val HomeBalance.label: Int
         HomeBalance.SAVINGS -> R.string.home_savings_balance
         HomeBalance.AVAILABLE -> R.string.home_available_balance
         HomeBalance.TOTAL -> R.string.home_total_balance
+        HomeBalance.SPENT -> R.string.home_spent_month
+        HomeBalance.LEFT -> R.string.home_budgets_left
     }
 
 /** Touch target of the eye buttons. */

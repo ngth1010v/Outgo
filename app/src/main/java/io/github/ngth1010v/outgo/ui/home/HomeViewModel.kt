@@ -19,13 +19,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** The five figures at the top of Home, in default display order, each with its own persisted mask. */
-enum class HomeBalance(val hiddenKey: String, val legacyHiddenKey: String? = null) {
+/**
+ * The figures at the top of Home, in default display order, each with its own persisted mask.
+ * [simple] ones show in simple mode only, the others in expert mode only. The names are stored
+ * ([SettingKeys.HOME_BALANCE_ORDER]): never rename one.
+ */
+enum class HomeBalance(val hiddenKey: String, val legacyHiddenKey: String? = null, val simple: Boolean = false) {
     FREE(SettingKeys.FREE_BALANCE_HIDDEN),
     BUDGETS(SettingKeys.BUDGETS_BALANCE_HIDDEN),
     SAVINGS(SettingKeys.SAVINGS_BALANCE_HIDDEN, SettingKeys.OTHER_BALANCES_HIDDEN),
     AVAILABLE(SettingKeys.AVAILABLE_BALANCE_HIDDEN),
     TOTAL(SettingKeys.TOTAL_BALANCE_HIDDEN, SettingKeys.OTHER_BALANCES_HIDDEN),
+    SPENT(SettingKeys.SPENT_MONTH_HIDDEN, simple = true),
+    LEFT(SettingKeys.BUDGETS_LEFT_HIDDEN, simple = true),
 }
 
 data class HomeUiState(
@@ -35,12 +41,12 @@ data class HomeUiState(
     val savingsAccounts: List<AccountWithProgress> = emptyList(),
     val hidden: Set<HomeBalance> = emptySet(),
     /**
-     * The balance rows in the user's order; the first is drawn large. Empty until the saved order
+     * Both modes' balance rows in the user's order (see [rows]). Empty until the saved order
      * has loaded, so Home never draws a default order that then reshuffles and morphs on open.
      */
     val order: List<HomeBalance> = emptyList(),
-    /** This month's expenses, as Analysis adds them up; simple mode's figure. Null until loaded. */
-    val spentThisMonth: Long? = null,
+    /** This month's expenses, as Analysis adds them up; simple mode's figure. */
+    val spentThisMonth: Long = 0,
 ) {
     val totalBalance: Long get() = availableBalance + savingsBalance
 
@@ -61,12 +67,18 @@ data class HomeUiState(
     /** Total - savings - budgets, i.e. available money no budget has a claim on. */
     val freeBalance: Long get() = (totalBalance - savingsBalance - budgetsBalance).coerceAtLeast(0)
 
+    /** The rows one mode shows, in order; the first is drawn large. Without a budget nothing can be left in one. */
+    fun rows(simple: Boolean): List<HomeBalance> =
+        order.filter { it.simple == simple && (it != HomeBalance.LEFT || budgets.isNotEmpty()) }
+
     fun amount(balance: HomeBalance): Long = when (balance) {
         HomeBalance.FREE -> freeBalance
         HomeBalance.BUDGETS -> budgetsBalance
         HomeBalance.SAVINGS -> savingsBalance
         HomeBalance.AVAILABLE -> availableBalance
         HomeBalance.TOTAL -> totalBalance
+        HomeBalance.SPENT -> spentThisMonth
+        HomeBalance.LEFT -> budgetRemaining
     }
 }
 
@@ -114,7 +126,9 @@ class HomeViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    fun setOrder(order: List<HomeBalance>) {
+    /** Saves the new order of the [rows] on screen; the rows not shown keep their places. */
+    fun setOrder(rows: List<HomeBalance>) {
+        val order = mergeOrder(state.value.order, rows)
         viewModelScope.launch { settingRepository.setHomeBalanceOrder(order.joinToString(",") { it.name }) }
     }
 
@@ -122,6 +136,12 @@ class HomeViewModel(
         val hidden = balance in state.value.hidden
         viewModelScope.launch { settingRepository.setBalanceHidden(balance.hiddenKey, !hidden) }
     }
+}
+
+/** [all] with the places of [rows] refilled in the order of [rows]. */
+internal fun mergeOrder(all: List<HomeBalance>, rows: List<HomeBalance>): List<HomeBalance> {
+    val next = rows.iterator()
+    return all.map { if (it in rows) next.next() else it }
 }
 
 /** Stored names in order, skipping unknown ones, then any balance the stored value lacks. */

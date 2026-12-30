@@ -65,9 +65,15 @@ object SettingKeys {
     /** "1" while Home's total-balance figure is masked. Absent row falls back to [OTHER_BALANCES_HIDDEN]. */
     const val TOTAL_BALANCE_HIDDEN = "total_balance_hidden"
 
+    /** "1" while simple mode's "Spent this month" on Home is masked. Absent row means shown. */
+    const val SPENT_MONTH_HIDDEN = "spent_month_hidden"
+
+    /** "1" while simple mode's "Left in budgets" on Home is masked. Absent row means shown. */
+    const val BUDGETS_LEFT_HIDDEN = "budgets_left_hidden"
+
     /**
-     * Comma-separated order of Home's balance rows, by name (e.g. "FREE,BUDGETS,SAVINGS,AVAILABLE,TOTAL").
-     * The first is drawn large. Absent row means the default order; unknown names are skipped and
+     * Comma-separated order of Home's balance rows, by name (e.g. "FREE,BUDGETS,SAVINGS,AVAILABLE,TOTAL,SPENT,LEFT").
+     * Holds both modes' rows; each mode shows only its own, the first of them drawn large. Absent row means the default order; unknown names are skipped and
      * missing ones appended, so a renamed or added balance never breaks an older value.
      */
     const val HOME_BALANCE_ORDER = "home_balance_order"
