@@ -1,6 +1,8 @@
 package io.github.ngth1010v.outgo.ui.analysis
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
+import io.github.ngth1010v.outgo.util.AppMode
 import androidx.lifecycle.viewModelScope
 import io.github.ngth1010v.outgo.data.db.dao.MonthCategoryTotal
 import io.github.ngth1010v.outgo.data.db.dao.StatDao
@@ -140,6 +142,9 @@ class AnalysisViewModel(
     /** Layout writes chain onto the previous one, so the last edit is always the one saved. */
     private var saveJob: Job? = null
 
+    /** The loaded layouts are simple mode's, and are saved under its keys. */
+    private var simpleLayouts = false
+
     init {
         viewModelScope.launch {
             val earliest = statDao.earliestMonth() ?: currentMonth
@@ -207,9 +212,16 @@ class AnalysisViewModel(
                 settingRepository.set(LayoutSlot.MONTH.settingKey, encodeLayout(month))
                 settingRepository.set(MONTH_CATEGORY_ADDED_KEY, "1")
             }
-            val layouts = decoded.mapValues { (_, cards) -> cards.withIds(nextCardId).also { nextCardId += it.size } }
-            _state.update { it.copy(layouts = layouts) }
-            window(selected.value).forEach { loadInsights(it) }
+            snapshotFlow { AppMode.simple }.collect { simple ->
+                saveJob?.join()
+                val lists = LayoutSlot.entries.associateWith { slot ->
+                    if (simple) decodeSimpleSlot(slot) { settingRepository.get(it) } else decodeSlot(slot) { settingRepository.get(it) }
+                }
+                simpleLayouts = simple
+                val layouts = lists.mapValues { (_, cards) -> cards.withIds(nextCardId).also { nextCardId += it.size } }
+                _state.update { it.copy(layouts = layouts) }
+                window(selected.value).forEach { loadInsights(it) }
+            }
         }
         viewModelScope.launch { observeSummary() }
         viewModelScope.launch {
@@ -638,7 +650,7 @@ class AnalysisViewModel(
     fun saveLayout(slot: LayoutSlot) = editLayout(slot) { it }
 
     fun addCard(slot: LayoutSlot, type: ChartType) {
-        editLayout(slot) { it + ChartCard(nextCardId++, type) }
+        editLayout(slot) { it + ChartCard(nextCardId++, type, if (simpleLayouts) AnalysisMode.EXPENSE else AnalysisMode.ALL) }
         // A chart of a group not loaded yet brings its data in.
         if (type.insight != null) window(selected.value).forEach { loadInsights(it) }
     }
@@ -661,9 +673,10 @@ class AnalysisViewModel(
         _state.update { it.copy(layouts = it.layouts + (slot to cards)) }
         if (!save) return
         val previous = saveJob
+        val key = if (simpleLayouts) slot.simpleKey else slot.settingKey
         saveJob = viewModelScope.launch {
             previous?.join()
-            settingRepository.set(slot.settingKey, encodeLayout(cards))
+            settingRepository.set(key, encodeLayout(cards))
         }
     }
 

@@ -65,6 +65,7 @@ import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import io.github.ngth1010v.outgo.ui.theme.IncomeGreen
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.ThemePrefs
 import java.util.Locale
@@ -98,7 +99,8 @@ fun chartContentHeight(type: ChartType): Dp {
     // A year chart is drawn like its month chart, at its height.
     return when (type.base ?: type) {
         // Net, the comparison, then income, expense and transfers, all three in the small style.
-        ChartType.SUMMARY -> measured(typography.headlineMedium) + measured(typography.bodySmall) * 4 + SummaryLineGap * 4
+        ChartType.SUMMARY -> if (AppMode.simple) measured(typography.headlineMedium) + measured(typography.bodySmall) + SummaryLineGap
+        else measured(typography.headlineMedium) + measured(typography.bodySmall) * 4 + SummaryLineGap * 4
         ChartType.ACCOUNT_DAILY, ChartType.SUBACCOUNT_DAILY, ChartType.ACCOUNT_MONTHS, ChartType.SUBACCOUNT_MONTHS,
         ChartType.EXPENSE_CATEGORY_DAILY, ChartType.EXPENSE_SUBCATEGORY_DAILY, ChartType.EXPENSE_CATEGORY_MONTHS,
         ChartType.EXPENSE_SUBCATEGORY_MONTHS, ChartType.INCOME_CATEGORY_DAILY, ChartType.INCOME_SUBCATEGORY_DAILY,
@@ -329,14 +331,13 @@ fun SummarySection(
         },
     )
     val net = Money.formatSigned(summary.net)
-    val comparison = comparisonText(
-        summary.net - summary.prevNet,
-        when {
-            daily -> R.string.analysis_cmp_day_before
-            yearly -> R.string.analysis_cmp_last_year
-            else -> R.string.analysis_cmp_last_month
-        },
-    )
+    val before = when {
+        daily -> R.string.analysis_cmp_day_before
+        yearly -> R.string.analysis_cmp_last_year
+        else -> R.string.analysis_cmp_last_month
+    }
+    if (AppMode.simple) return SpentSection(title, summary.expense, before, modifier)
+    val comparison = comparisonText(summary.net - summary.prevNet, before)
     // Each of the last three lines: its label on the left, the amount and its change on the right.
     val income = stringResource(R.string.analysis_summary_income) to withPercent(Money.format(summary.income.total), summary.income.deltaPercent)
     val expense = stringResource(R.string.analysis_summary_expense) to withPercent(Money.format(summary.expense.total), summary.expense.deltaPercent)
@@ -356,6 +357,22 @@ fun SummarySection(
             SummaryAmount(income, IncomeGreen)
             SummaryAmount(expense, ExpenseRed)
             SummaryAmount(moved, MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+/** Simple mode's summary: what the period cost, and whether that is more or less than the period before. */
+@Composable
+private fun SpentSection(title: String, expense: KindSummary, @StringRes before: Int, modifier: Modifier) {
+    val total = Money.format(expense.total)
+    val comparison = withPercent(
+        comparisonText(expense.total - expense.prevTotal, before, R.string.analysis_cmp_spent_more, R.string.analysis_cmp_spent_less),
+        expense.deltaPercent,
+    )
+    Section(title, modifier.semantics { contentDescription = "$total. $comparison" }) {
+        Column(verticalArrangement = Arrangement.spacedBy(SummaryLineGap)) {
+            Text(total, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = ExpenseRed)
+            SummaryLine(comparison, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -387,10 +404,15 @@ private fun signedPercent(percent: Int?): String = when {
 
 /** "Kept 50$ more than last month", in words so its sign can't be misread against the headline's. */
 @Composable
-private fun comparisonText(delta: Long, @StringRes before: Int): String {
+private fun comparisonText(
+    delta: Long,
+    @StringRes before: Int,
+    @StringRes more: Int = R.string.analysis_cmp_net_more,
+    @StringRes less: Int = R.string.analysis_cmp_net_less,
+): String {
     val period = stringResource(before)
     if (delta == 0L) return stringResource(R.string.analysis_cmp_same, period)
-    return stringResource(if (delta > 0) R.string.analysis_cmp_net_more else R.string.analysis_cmp_net_less, Money.format(kotlin.math.abs(delta)), period)
+    return stringResource(if (delta > 0) more else less, Money.format(kotlin.math.abs(delta)), period)
 }
 
 // ------------------------------------------------------------- daily lines

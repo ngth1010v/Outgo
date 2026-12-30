@@ -105,6 +105,7 @@ import io.github.ngth1010v.outgo.ui.component.budgetRemainingText
 import io.github.ngth1010v.outgo.ui.component.rememberSwipeLevel
 import io.github.ngth1010v.outgo.ui.component.swipeShift
 import io.github.ngth1010v.outgo.ui.component.swipeStep
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.Money
 import kotlinx.coroutines.launch
 
@@ -123,8 +124,9 @@ fun CategoryScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
     // Expense <-> Income; past either end the tab level takes the swipe.
     val typeSwipe = rememberSwipeLevel { next, _ ->
         val type = if (next) CategoryKind.INCOME else CategoryKind.EXPENSE
-        if (type == state.type) null else { { viewModel.setType(type) } }
+        if (type == state.type || AppMode.simple) null else { { viewModel.setType(type) } }
     }
+    LaunchedEffect(AppMode.simple) { if (AppMode.simple) viewModel.setType(CategoryKind.EXPENSE) }
     val listState = rememberLazyListState()
     // A row dropped into the delete zone, waiting for its confirm dialog.
     var deleting by remember { mutableStateOf<CategoryEntity?>(null) }
@@ -133,7 +135,7 @@ fun CategoryScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).swipeStep(typeSwipe),
         ) {
-            SingleChoiceSegmentedButtonRow(
+            if (!AppMode.simple) SingleChoiceSegmentedButtonRow(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
             ) {
                 OutgoSegmentedButton(
@@ -493,7 +495,7 @@ private fun EditCategoryScreen(
         // Only spending categories have a budget.
         if (effectiveType == CategoryKind.EXPENSE) {
             Spacer(Modifier.height(24.dp))
-            SectionHeader(stringResource(R.string.category_section_budget), stringResource(R.string.category_budget_info)) {
+            SectionHeader(stringResource(R.string.category_section_budget), stringResource(R.string.category_budget_info) + if (AppMode.simple) "" else " " + stringResource(R.string.category_budget_info_account)) {
                 MonthPicker(month, ::showMonth)
                 SectionSwitch(checked = form.enabled, onCheckedChange = { form = form.copy(enabled = it) })
             }
@@ -556,17 +558,19 @@ private fun EditCategoryScreen(
                         OffsetPicker(
                             stringResource(R.string.budget_under_action),
                             form.underMode,
-                            listOf(
+                            listOfNotNull(
                                 PickOption(UnderMode.NONE, none),
                                 PickOption(UnderMode.BUDGET, budgetLabel),
-                                PickOption(UnderMode.ACCOUNT, stringResource(R.string.budget_offset_account)),
+                                // Simple mode shows no accounts: a choice made in expert mode stays, a new one isn't offered.
+                                PickOption(UnderMode.ACCOUNT, stringResource(R.string.budget_offset_account))
+                                    .takeIf { !AppMode.simple || form.underMode == UnderMode.ACCOUNT },
                             ),
                         ) { form = form.copy(underMode = it) }
                         when (form.underMode) {
                             UnderMode.NONE -> Unit
                             UnderMode.BUDGET ->
                                 OffsetPicker(to, form.underTarget, budgetTargets, indent = true, sheet = budgetSheet(form.underTarget) { form = form.copy(underTarget = it) }) {}
-                            UnderMode.ACCOUNT -> {
+                            UnderMode.ACCOUNT -> if (!AppMode.simple) {
                                 OffsetPicker(
                                     stringResource(R.string.budget_offset_from_account), form.fromAccount, accountOptions, indent = true,
                                     sheet = accountSheet(form.fromAccount, accounts) { form = form.copy(fromAccount = it, toAccount = form.toAccount.takeIf { a -> a != it }) },

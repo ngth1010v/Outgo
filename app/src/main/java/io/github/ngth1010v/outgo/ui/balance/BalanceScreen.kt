@@ -107,9 +107,12 @@ fun BalanceScreen(onOpenEditor: (id: Long?, parentId: Long?) -> Unit) {
     val parents = remember(accounts) { accounts.filter { it.account.isParent } }
     val childrenByParent = remember(accounts) { accounts.filter { !it.account.isParent }.groupBy { it.account.parentId!! } }
     val privacy = remember(accounts) { resolvePrivacy(accounts.map { it.account }) }
-    // Negative subaccounts and their parents: each row gets the warning.
-    val warned = remember(accounts) {
-        accounts.map { it.account }.filter { !it.isParent && it.balance < 0 }.flatMap { listOf(it.id, it.parentId!!) }.toSet()
+    // Negative subaccounts and their parents: each row gets the warning. The system account doesn't: it
+    // only ever gets expenses.
+    val modes = LocalAppContainer.current.appModeRepository
+    val systemId by remember { modes.observeSystemAccountId() }.collectAsStateWithLifecycle(null)
+    val warned = remember(accounts, systemId) {
+        accounts.map { it.account }.filter { !it.isParent && it.balance < 0 && it.id != systemId }.flatMap { listOf(it.id, it.parentId!!) }.toSet()
     }
     var expanded by remember { mutableStateOf(setOf<Long>()) }
     val listState = rememberLazyListState()

@@ -3,6 +3,7 @@ package io.github.ngth1010v.outgo
 import android.app.Application
 import android.content.Context
 import io.github.ngth1010v.outgo.di.AppContainer
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.LocalePrefs
 import io.github.ngth1010v.outgo.util.CurrencyPrefs
 import io.github.ngth1010v.outgo.util.Money
@@ -33,6 +34,7 @@ class OutgoApp : Application() {
         Money.style = CurrencyPrefs.getNumberStyle(this)
         Money.decimals = CurrencyPrefs.getDecimals(this)
         ThemePrefs.load(this)
+        AppMode.load(this)
 
         // Kick off opening the database on a background thread right away so it's
         // usually already open by the time the Trade screen asks for data — but
@@ -43,6 +45,8 @@ class OutgoApp : Application() {
             launch { container.iconStore.warmUp() }
             // A new month's budget-offset transfers, made once per month on the first start in it.
             launch { container.budgetRepository.settleAccountOffsets() }
+            launch { container.appModeRepository.repair() }
+            launch { container.appModeRepository.observeSimple().collect { AppMode.save(this@OutgoApp, it) } }
             // Keeps the currency symbol every screen formats with in sync with the setting
             // row. Money.symbol is snapshot state, so this also covers changing it at runtime.
             launch { container.settingRepository.observeNumberStyle().collect { Money.style = it } }

@@ -35,6 +35,12 @@ Type the amount, tap a category, save. That's it.
 
 ## Features
 
+### Simple or expert mode
+
+- **Simple mode** is for tracking spending only: add expenses, set budgets, see where the money goes. Accounts, income, transfers and savings are hidden.
+- **Expert mode** has everything below.
+- A new install asks which one you want. Switch at any time in **Settings → App mode**: nothing is deleted, and the same backup file works in both.
+
 ### Quick entry
 
 <img src="docs/add-expense.gif" align="right" width="240" alt="Logging a coffee in a few taps" />

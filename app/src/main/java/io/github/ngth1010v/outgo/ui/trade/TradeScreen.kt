@@ -106,6 +106,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.ui.nav.placedIf
 import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
 import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.data.db.entity.CategoryEntity
@@ -166,6 +167,7 @@ fun TradeScreen(
                     container.budgetRepository,
                     container.settingRepository,
                     container.draftStore,
+                    container.appModeRepository,
                     editingTradeId,
                     editingDraftId,
                 )
@@ -218,7 +220,7 @@ fun TradeScreen(
     // Expense <-> Income <-> Transfer; past either end the tab level takes the swipe.
     val typeSwipe = rememberSwipeLevel { next, _ ->
         val type = TRADE_TYPES.getOrNull(TRADE_TYPES.indexOf(state.type) + if (next) 1 else -1)
-        if (state.isEditing || type == null) null else { { viewModel.onTypeChange(type) } }
+        if (state.isEditing || state.simple || type == null) null else { { viewModel.onTypeChange(type) } }
     }
     // Editing only: the loaded trade's fields, to tell whether leaving would drop changes.
     val fields = listOf(state.type, state.amount, state.selectedCategory?.id, state.selectedAccountId, state.selectedToAccountId, state.occurredAt, state.note, state.effectiveToBudget?.id)
@@ -327,7 +329,10 @@ fun TradeScreen(
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
-                ExpenseIncomeToggle(type = state.type, onTypeChange = viewModel::onTypeChange, enabled = !state.locked)
+                // Simple mode has no toggle; the Add screen keeps its room, so the rest sits as in expert mode.
+                if (!state.simple || !state.isEditing) Box(Modifier.placedIf(!state.simple)) {
+                    ExpenseIncomeToggle(type = state.type, onTypeChange = viewModel::onTypeChange, enabled = !state.locked)
+                }
             }
             // Passes on the height left under the toggle as each form's minimum.
             Box(propagateMinConstraints = true) {
@@ -394,7 +399,7 @@ fun TradeScreen(
         ConfirmDialog(
             title = stringResource(R.string.history_delete_confirm_title),
             // Allowed, but said first: deleting (an income, say) takes this account below 0.
-            message = state.overdrawnByDelete?.let { stringResource(R.string.trade_delete_negative_warning, it.name) }.orEmpty(),
+            message = state.overdrawnByDelete?.takeIf { !state.simple }?.let { stringResource(R.string.trade_delete_negative_warning, it.name) }.orEmpty(),
             onConfirm = {
                 showDeleteConfirm = false
                 viewModel.deleteEditingTrade()
@@ -425,6 +430,9 @@ private val TOGGLE_SLACK = 4.dp
 /** About how far a line of text's glyphs sit below its top: taken off a gap above text to make it look even. */
 private val TEXT_INSET = 4.dp
 
+/** Simple mode's Add screen: the amount goes up this far into the room of the hidden type toggle, or it looks low. */
+private val SIMPLE_AMOUNT_LIFT = 20.dp
+
 /** How far the amount's digits sit above the bottom of their line. */
 private val AMOUNT_BOTTOM_INSET = 6.dp
 
@@ -434,6 +442,7 @@ private val EXEMPT_ROW_LIFT = 4.dp
 /**
  * The usual height of what sits under the quick-pick panel: the exception row, a labelled field
  * (account, or the budgets), date/time, note, and the buttons. Text lines follow the font size.
+ * The same in simple mode, which has no account field: the panel stays put, what is under it moves up.
  * ponytail: mirrors those composables' sizes by hand; update it when they change.
  */
 private fun Density.restReference(): Int {
@@ -604,7 +613,7 @@ private fun TradeForm(
                                 }
                                 ErrorText(selfTransferBudgetError)
                                 Spacer(Modifier.height(FIELD_GAP))
-                            } else {
+                            } else if (!state.simple) {
                                 AccountDropdown(
                                     label = stringResource(R.string.trade_account_label),
                                     accounts = state.accounts,
@@ -694,7 +703,8 @@ private fun TradeForm(
             constraints.minHeight - restReference() - messages - panelPlaced.height,
         )
         // The amount section in the middle of the room it has.
-        val amountTop = above + (panelTop - above - below - amountPlaced.height) / 2
+        val lift = if (state.simple && !state.isEditing) SIMPLE_AMOUNT_LIFT.roundToPx() else 0
+        val amountTop = above + (panelTop - above - below - amountPlaced.height) / 2 - lift
         val height = maxOf(constraints.minHeight, panelTop + panelPlaced.height + restPlaced.height)
         layout(constraints.maxWidth, height) {
             amountPlaced.place(0, amountTop)

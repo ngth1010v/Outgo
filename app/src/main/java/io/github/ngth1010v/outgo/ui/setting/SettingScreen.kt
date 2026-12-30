@@ -51,6 +51,8 @@ import io.github.ngth1010v.outgo.ui.component.ColorField
 import io.github.ngth1010v.outgo.ui.component.ConfirmDialog
 import io.github.ngth1010v.outgo.util.LocalePrefs
 import io.github.ngth1010v.outgo.util.ThemePrefs
+import io.github.ngth1010v.outgo.util.AppMode
+import io.github.ngth1010v.outgo.ui.mode.ModeDialog
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.NumberStyle
 import kotlinx.coroutines.launch
@@ -68,7 +70,7 @@ private const val GITHUB_URL = "https://github.com/ngth1010v/Outgo"
 fun SettingScreen(onOpenGuide: () -> Unit) {
     val container = LocalAppContainer.current
     val viewModel: SettingViewModel = viewModel(
-        factory = viewModelFactory { initializer { SettingViewModel(container.backupManager, container.settingRepository) } },
+        factory = viewModelFactory { initializer { SettingViewModel(container.backupManager, container.settingRepository, container.appModeRepository) } },
     )
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -79,6 +81,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
 
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var pendingRestore by remember { mutableStateOf<File?>(null) }
+    var showModePicker by remember { mutableStateOf(false) }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var showNumberStylePicker by remember { mutableStateOf(false) }
@@ -136,6 +139,14 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
         ) {
+            SettingRow(
+                title = stringResource(R.string.setting_mode),
+                subtitle = stringResource(if (AppMode.simple) R.string.mode_simple else R.string.mode_expert),
+                onClick = { showModePicker = true },
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
             SectionLabel(stringResource(R.string.setting_section_display))
             SettingRow(
                 title = stringResource(R.string.setting_language),
@@ -235,6 +246,17 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 onClick = { runCatching { uriHandler.openUri(GITHUB_URL) } },
             )
         }
+    }
+
+    if (showModePicker) {
+        ModeDialog(
+            current = AppMode.simple,
+            onPick = { simple ->
+                showModePicker = false
+                if (simple != AppMode.simple) viewModel.setSimpleMode(simple)
+            },
+            onDismiss = { showModePicker = false },
+        )
     }
 
     pendingThemeColor?.let { color ->

@@ -48,6 +48,7 @@ import io.github.ngth1010v.outgo.domain.TradeType
 import io.github.ngth1010v.outgo.ui.component.ExceptionBadge
 import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.util.Money
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.util.formatDayHeader
 import io.github.ngth1010v.outgo.util.formatTime
@@ -425,7 +426,7 @@ internal fun TradeRowContent(
                 Text(budgets, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
-                "$fromPath · " + formatTime(trade.occurredAt),
+                (if (AppMode.simple) "" else "$fromPath · ") + formatTime(trade.occurredAt),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

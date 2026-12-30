@@ -156,6 +156,8 @@ for key, value in {
     "decimals": t("0", "2"),
     "number_style": t("dot_comma", "comma_dot"),
     "locale": lang,
+    "app_mode": "expert",
+    "mode_pending": "0",
     "tour_pending": "0",
     "analysis_layout_month": ";".join(f"{c}.ALL.........." for c in cards),
     # Without these, the app puts its Accounts and Categories charts on top of the layout above.

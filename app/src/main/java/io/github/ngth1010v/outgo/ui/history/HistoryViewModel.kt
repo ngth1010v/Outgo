@@ -2,6 +2,9 @@ package io.github.ngth1010v.outgo.ui.history
 
 import kotlinx.coroutines.flow.combine
 import io.github.ngth1010v.outgo.data.repo.HistoryQuery
+import androidx.compose.runtime.snapshotFlow
+import io.github.ngth1010v.outgo.util.AppMode
+import kotlinx.coroutines.flow.drop
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
@@ -166,9 +169,21 @@ class HistoryViewModel(
         refresh()
     }
 
+    init {
+        // Simple mode lists expenses only and hides the type and account filters: a filter of the other mode goes.
+        viewModelScope.launch {
+            snapshotFlow { AppMode.simple }.drop(1).collect {
+                setFilter(HistoryFilter())
+                refresh()
+            }
+        }
+    }
+
     /** A page after [before] (null: the first), through the filtered query when a filter is set. */
     private suspend fun page(filter: HistoryFilter, before: TradeEntity?): List<TradeEntity> = when {
-        tradeType == null -> tradeRepository.historyPage(filter.toQuery(), before, PAGE_SIZE)
+        tradeType == null -> tradeRepository.historyPage(
+            (if (AppMode.simple) filter.copy(type = TradeType.EXPENSE) else filter).toQuery(), before, PAGE_SIZE,
+        )
         !filter.isEmpty -> tradeRepository.filteredPage(
             tradeType, before,
             accountId = filter.fromAccount,

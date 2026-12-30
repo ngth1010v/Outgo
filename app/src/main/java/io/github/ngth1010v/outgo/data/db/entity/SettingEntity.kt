@@ -78,6 +78,15 @@ object SettingKeys {
      */
     const val TOUR_PENDING = "tour_pending"
 
+    /** "simple" or "expert" (see [io.github.ngth1010v.outgo.util.AppMode]). Absent, as in every older install and backup, means expert. */
+    const val APP_MODE = "app_mode"
+
+    /** "1" until the user of a new install picks a mode. Only a new database gets the row, like [TOUR_PENDING]. */
+    const val MODE_PENDING = "mode_pending"
+
+    /** The subaccount simple mode's expenses go to, by id; empty once the user edited that account. */
+    const val SYSTEM_ACCOUNT_ID = "system_account_id"
+
     /** The app's theme color as a signed ARGB int. Absent or empty means the phone's own colors. */
     const val THEME_COLOR = "theme_color"
 

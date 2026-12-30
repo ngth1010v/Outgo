@@ -147,6 +147,25 @@ The category picker also offers Tabler Icons as VectorDrawables (`res/drawable/i
 rewrites `data/icon/TablerIcons.kt`. Never remove or rename a shipped icon key: it is stored in users'
 databases and backups.
 
+### Simple and expert mode
+
+`util/AppMode.simple` (snapshot state, mirrored in SharedPreferences like the theme) says which mode the
+app is in; `data/repo/AppModeRepository.kt` owns the switch. The mode is the `app_mode` setting: no row
+means expert, so updates and older backups stay in it. Only `OutgoCallback`'s seed writes `mode_pending`,
+which makes a new install ask first (`ui/mode/ModeDialog.kt`), before the tour.
+
+- Simple mode only **hides** things (Accounts tab, income, transfers, savings, balances). Never delete or
+  rewrite data because of the mode, and keep the schema the same in both: one backup must open in either.
+- New expenses in simple mode go to the system account, "Cash", an ordinary account whose subaccount id is
+  in `system_account_id`. The first real edit of it in expert mode clears the mark
+  (`AccountRepository.releaseSystemAccount`), and the next switch to simple mode makes a new one. A new way
+  to edit an account must call `releaseSystemAccount` too. Old expenses keep their own account.
+- Analysis saves simple mode's layout under `<key>_simple`. A new chart about accounts, income, transfers
+  or savings must be left out in `ChartType.inSimpleMode`.
+- Read `AppMode.simple` in composition, not inside a `LazyColumn`'s content lambda: the mode is written
+  from a background thread, and the list would re-measure before it is recomposed and crash.
+- `guide_simple_*` images and strings are the guides' simple-mode versions (`Guide.shownPages`).
+
 ### Guides
 
 `ui/guide/Guide.kt` lists every guide: the first-launch tour (`Guide.TOUR`) and the questions on

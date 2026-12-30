@@ -7,8 +7,11 @@ import io.github.ngth1010v.outgo.data.db.entity.CategoryEntity
 import io.github.ngth1010v.outgo.data.db.entity.TradeEntity
 import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
 import io.github.ngth1010v.outgo.data.draft.DraftStore
+import io.github.ngth1010v.outgo.data.draft.shownIn
 import io.github.ngth1010v.outgo.data.draft.DraftTrade
 import io.github.ngth1010v.outgo.data.repo.AccountRepository
+import io.github.ngth1010v.outgo.data.repo.AppModeRepository
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.data.repo.BudgetRepository
 import io.github.ngth1010v.outgo.data.repo.CategoryRepository
 import io.github.ngth1010v.outgo.data.repo.SettingRepository
@@ -76,6 +79,9 @@ data class TradeUiState(
     /** Accounts transfers came from / went to, most recent first: the transfer form's quick picks. */
     val transferFromIds: List<Long> = emptyList(),
     val transferToIds: List<Long> = emptyList(),
+    /** Simple mode (see AppMode): expenses only, no account shown; a new one goes to [systemAccountId]. */
+    val simple: Boolean = false,
+    val systemAccountId: Long? = null,
 ) {
     val isEditing: Boolean get() = editingTradeId != null || editingDraftId != null
     val isDraftEdit: Boolean get() = editingDraftId != null
@@ -115,10 +121,10 @@ data class TradeUiState(
 
     /**
      * The first account [change] (balance change by account id) takes below 0. One already below 0
-     * may still gain: only a loss counts.
+     * may still gain: only a loss counts. The system account only ever gets expenses: no warning.
      */
     private fun overdrawn(change: Map<Long, Long>): AccountEntity? = change.entries.firstNotNullOfOrNull { (id, delta) ->
-        accounts.find { it.id == id }?.takeIf { delta < 0 && it.balance + delta < 0 }
+        accounts.find { it.id == id }?.takeIf { delta < 0 && it.balance + delta < 0 && id != systemAccountId }
     }
     val isValid: Boolean get() = errors.isEmpty()
 
@@ -228,12 +234,13 @@ class TradeViewModel(
     private val budgetRepository: BudgetRepository,
     private val settingRepository: SettingRepository,
     private val draftStore: DraftStore,
+    appModeRepository: AppModeRepository,
     editingTradeId: Long? = null,
     editingDraftId: Long? = null,
 ) : ViewModel() {
 
     /** The form as the user filled it; [state] is it with the predictions filled in. */
-    private var raw = TradeUiState(editingTradeId = editingTradeId, editingDraftId = editingDraftId)
+    private var raw = TradeUiState(editingTradeId = editingTradeId, editingDraftId = editingDraftId, simple = AppMode.simple)
     private val _state = MutableStateFlow(raw)
     val state: StateFlow<TradeUiState> = _state.asStateFlow()
 
@@ -259,9 +266,19 @@ class TradeViewModel(
             accountRepository.observeActive().collect { accounts -> edit { it.copy(accounts = accounts) } }
         }
 
+        viewModelScope.launch {
+            combine(appModeRepository.observeSimple(), appModeRepository.observeSystemAccountId(), ::Pair).collect { (simple, account) ->
+                edit {
+                    val s = it.copy(simple = simple, systemAccountId = account)
+                    if (simple && !s.isEditing && s.type != CategoryKind.EXPENSE) s.asType(CategoryKind.EXPENSE) else s
+                }
+            }
+        }
+
         if (editingTradeId == null && editingDraftId == null) {
             viewModelScope.launch {
-                draftStore.drafts.collect { list -> edit { it.copy(draftCount = list.size) } }
+                combine(draftStore.drafts, appModeRepository.observeSimple()) { list, simple -> list.shownIn(simple).size }
+                    .collect { count -> edit { it.copy(draftCount = count) } }
             }
             viewModelScope.launch {
                 // Drafts count in the quick picks and predictions like saved trades (the first
@@ -399,13 +416,14 @@ class TradeViewModel(
      */
     private fun withPrediction(form: TradeUiState): TradeUiState {
         if (form.isEditing) return form
-        val s = withAccountDefault(form)
+        val s = if (form.simple) form.copy(selectedAccountId = form.systemAccountId) else withAccountDefault(form)
         if (!predictEnabled || history.isEmpty()) return withLastAccount(s)
         val transfer = s.isTransfer
         val exempt = if (s.type == CategoryKind.EXPENSE) s.budgetExempt else s.savingExempt
         val known = TradeFields(
             categoryId = s.selectedCategory?.id,
-            accountId = s.selectedAccountId,
+            // Not picked by the user in simple mode: expenses of every account teach it.
+            accountId = s.selectedAccountId.takeIf { !s.simple },
             toAccountId = s.selectedToAccountId.takeIf { transfer },
             toCategoryId = s.toBudget?.id.takeIf { transfer },
             exempt = exempt.takeIf { PredictField.EXEMPT in s.touched },

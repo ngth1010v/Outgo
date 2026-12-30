@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
 import io.github.ngth1010v.outgo.ui.theme.WarningDarkYellow
+import io.github.ngth1010v.outgo.util.AppMode
 
 internal data class BottomItem(
     val route: String,
@@ -39,7 +40,7 @@ internal data class BottomItem(
     val iconSelected: Int,
 )
 
-internal val bottomItems = listOf(
+private val allItems = listOf(
     BottomItem(Routes.HOME, R.string.nav_home, R.drawable.ph_house, R.drawable.ph_house_fill),
     BottomItem(Routes.BALANCE, R.string.nav_balance, R.drawable.ph_wallet, R.drawable.ph_wallet_fill),
     BottomItem(Routes.CATEGORY, R.string.nav_category, R.drawable.ph_squares_four, R.drawable.ph_squares_four_fill),
@@ -48,6 +49,10 @@ internal val bottomItems = listOf(
     BottomItem(Routes.HISTORY, R.string.nav_history, R.drawable.ph_clock_counter_clockwise, R.drawable.ph_clock_counter_clockwise_fill),
     BottomItem(Routes.SETTING, R.string.nav_setting, R.drawable.ph_gear_six, R.drawable.ph_gear_six_fill),
 )
+private val simpleItems = allItems.filter { it.route != Routes.BALANCE }
+
+/** The tabs, left to right. Simple mode has no Accounts tab. */
+internal val bottomItems: List<BottomItem> get() = if (AppMode.simple) simpleItems else allItems
 
 @Composable
 fun OutgoBottomBar(selectedRoute: String?, onSelect: (String) -> Unit, warnedRoutes: Set<String> = emptySet()) {

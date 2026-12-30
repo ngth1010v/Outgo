@@ -79,7 +79,7 @@ fun DraftListScreen(onBack: () -> Unit, onOpenDraft: (Long) -> Unit) {
                 DraftListViewModel(
                     container.draftStore,
                     container.tradeRepository,
-                    container.accountRepository,
+                    container.accountRepository, container.appModeRepository,
                     container.categoryRepository,
                     container.budgetRepository,
                 )

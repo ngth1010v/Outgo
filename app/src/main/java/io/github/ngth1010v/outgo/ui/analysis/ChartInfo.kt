@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.domain.CategoryKind
 
 /**
@@ -164,8 +165,18 @@ private fun scopeOf(type: ChartType): String = stringResource(
 /** The three paragraphs of [type]'s description, filled in. */
 @Composable
 fun chartInfo(type: ChartType): Triple<String, String, String> {
+    if (AppMode.simple && (type.base ?: type) == ChartType.SUMMARY) {
+        return Triple(
+            stringResource(R.string.analysis_info_spent_about),
+            stringResource(R.string.analysis_info_spent_meaning),
+            stringResource(R.string.analysis_info_spent_how),
+        )
+    }
     val texts = textsOf(type)
-    if (!texts.templated) return Triple(stringResource(texts.about), stringResource(texts.meaning), stringResource(texts.how))
+    if (!texts.templated) {
+        val pickKind = if (type.hasMode && !AppMode.simple) " " + stringResource(R.string.analysis_info_pick_kind) else ""
+        return Triple(stringResource(texts.about), stringResource(texts.meaning), stringResource(texts.how) + pickKind)
+    }
     // Category texts take the kind first, then the scope; account texts take the scope only.
     val args: Array<Any> = when (type.categoryKind) {
         null -> arrayOf(scopeOf(type))

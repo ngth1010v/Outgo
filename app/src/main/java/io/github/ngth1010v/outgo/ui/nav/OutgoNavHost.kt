@@ -16,11 +16,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -28,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -57,7 +60,10 @@ import io.github.ngth1010v.outgo.ui.component.LocalOverlayHost
 import io.github.ngth1010v.outgo.ui.component.OverlayHost
 import io.github.ngth1010v.outgo.ui.component.OverlayHostContent
 import io.github.ngth1010v.outgo.ui.trade.TradeScreen
+import io.github.ngth1010v.outgo.ui.mode.ModeDialog
+import io.github.ngth1010v.outgo.util.AppMode
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Wait after launch before composing the not-yet-visited tabs, so cold start stays untouched. */
 private const val PREWARM_DELAY_MS = 800L
@@ -108,7 +114,12 @@ fun OutgoRoot(openSetting: Boolean = false) {
         if (moving) listOf(tabAt(-1), tabAt(1)).forEach { if (it !in composedTabs) composedTabs += it }
     }
 
-    LaunchedEffect(Unit) {
+    // Also when expert mode brings the Accounts tab back; simple mode drops it.
+    LaunchedEffect(AppMode.simple) {
+        if (AppMode.simple) {
+            composedTabs -= Routes.BALANCE
+            if (tab == Routes.BALANCE) selectTab(Routes.TRADE)
+        }
         delay(PREWARM_DELAY_MS)
         // One tab at a time so no single frame composes several screens.
         for (item in bottomItems) {
@@ -120,23 +131,29 @@ fun OutgoRoot(openSetting: Boolean = false) {
     }
 
     val accounts = LocalAppContainer.current.accountRepository
-    // A negative subaccount marks the Accounts tab.
-    val negativeBalance by remember { accounts.observeActive().map { all -> all.any { !it.isParent && it.balance < 0 } } }
-        .collectAsState(initial = false)
-
     // The guide popup on screen, if any: the tour on a fresh install, or one picked on GuideScreen.
     var guide by rememberSaveable { mutableStateOf<Guide?>(null) }
     val settings = LocalAppContainer.current.settingRepository
-    LaunchedEffect(Unit) {
+    val modes = LocalAppContainer.current.appModeRepository
+    // A negative subaccount marks the Accounts tab; not the system account, which only ever gets expenses.
+    val negativeBalance by remember {
+        combine(accounts.observeActive(), modes.observeSystemAccountId()) { all, system ->
+            all.any { !it.isParent && it.balance < 0 && it.id != system }
+        }
+    }.collectAsState(initial = false)
+    // A new install picks its mode first; the tour, which follows the mode, opens after that.
+    var pickMode by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(pickMode) {
         withFrameNanos { } // the first frame never waits for the database
-        if (settings.takeTourPending()) guide = Guide.TOUR
+        if (pickMode) return@LaunchedEffect
+        if (modes.isPickPending()) pickMode = true else if (settings.takeTourPending()) guide = Guide.TOUR
     }
 
     // A page over the whole app, bottom bar included (a chart shown full screen).
     val overlay = remember { OverlayHost() }
     CompositionLocalProvider(LocalOverlayHost provides overlay) {
     // Blurred behind a guide. Does nothing below Android 12, where the popup only dims the app.
-    Box(if (guide != null) Modifier.blur(12.dp) else Modifier) {
+    Box(if (guide != null || pickMode) Modifier.blur(12.dp) else Modifier) {
     Scaffold(
         bottomBar = {
             OutgoBottomBar(
@@ -148,7 +165,7 @@ fun OutgoRoot(openSetting: Boolean = false) {
     ) { padding ->
         CompositionLocalProvider(LocalLeaveGuard provides leaveGuard) {
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-            composedTabs.forEach { route ->
+            composedTabs.filter { it != Routes.BALANCE || !AppMode.simple }.forEach { route ->
                 key(route) {
                     val shown = onTabs && route == tab
                     // Neighbors are placed beside the current tab while it is dragged or settling.
@@ -271,6 +288,20 @@ fun OutgoRoot(openSetting: Boolean = false) {
     }
     }
     guide?.let { GuideDialog(it, onDismiss = { guide = null }) }
+    if (pickMode) {
+        val activity = LocalContext.current as? ComponentActivity
+        val scope = rememberCoroutineScope()
+        ModeDialog(
+            current = null,
+            onPick = { simple ->
+                scope.launch {
+                    modes.setSimple(simple)
+                    pickMode = false
+                }
+            },
+            onDismiss = { activity?.moveTaskToBack(true) },
+        )
+    }
 }
 
 @Composable

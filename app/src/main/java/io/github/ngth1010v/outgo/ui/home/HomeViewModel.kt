@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ngth1010v.outgo.data.db.dao.AccountWithProgress
 import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
+import io.github.ngth1010v.outgo.data.db.dao.StatDao
 import io.github.ngth1010v.outgo.data.db.entity.SettingKeys
 import io.github.ngth1010v.outgo.data.repo.AccountRepository
 import io.github.ngth1010v.outgo.data.repo.BudgetRepository
 import io.github.ngth1010v.outgo.data.repo.SettingRepository
 import io.github.ngth1010v.outgo.data.repo.resolvePrivacy
 import io.github.ngth1010v.outgo.domain.AccountType
+import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.util.MonthKey
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +39,8 @@ data class HomeUiState(
      * has loaded, so Home never draws a default order that then reshuffles and morphs on open.
      */
     val order: List<HomeBalance> = emptyList(),
+    /** This month's expenses, as Analysis adds them up; simple mode's figure. Null until loaded. */
+    val spentThisMonth: Long? = null,
 ) {
     val totalBalance: Long get() = availableBalance + savingsBalance
 
@@ -70,6 +74,7 @@ class HomeViewModel(
     accountRepository: AccountRepository,
     budgetRepository: BudgetRepository,
     private val settingRepository: SettingRepository,
+    statDao: StatDao,
 ) : ViewModel() {
 
     private val hidden = combine(
@@ -86,7 +91,8 @@ class HomeViewModel(
         accountRepository.observeActiveWithProgress(MonthKey.current()),
         hidden,
         settingRepository.observeHomeBalanceOrder(),
-    ) { budgets, accounts, hidden, order ->
+        statDao.observeMonthlyTotals(MonthKey.current(), MonthKey.current(), withoutTransfers = true),
+    ) { budgets, accounts, hidden, order, totals ->
         val (savings, normal) = accounts.partition { it.account.accountType == AccountType.SAVINGS }
         val privacy = resolvePrivacy(accounts.map { it.account })
         fun shown(row: AccountWithProgress) = privacy[row.account.id]?.hideBalance != true
@@ -104,6 +110,7 @@ class HomeViewModel(
             },
             hidden = hidden,
             order = parseOrder(order),
+            spentThisMonth = totals.filter { it.type == CategoryKind.EXPENSE }.sumOf { it.total },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

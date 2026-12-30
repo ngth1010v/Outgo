@@ -10,6 +10,7 @@ import io.github.ngth1010v.outgo.data.db.entity.TradeEntity
 import io.github.ngth1010v.outgo.data.draft.DraftStore
 import io.github.ngth1010v.outgo.data.draft.DraftTrade
 import io.github.ngth1010v.outgo.data.repo.AccountRepository
+import io.github.ngth1010v.outgo.data.repo.AppModeRepository
 import io.github.ngth1010v.outgo.data.repo.BudgetRepository
 import io.github.ngth1010v.outgo.data.repo.resolvePrivacy
 import io.github.ngth1010v.outgo.data.repo.CategoryRepository
@@ -27,6 +28,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
+import androidx.compose.runtime.snapshotFlow
+import io.github.ngth1010v.outgo.data.draft.shownIn
+import io.github.ngth1010v.outgo.util.AppMode
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -105,6 +109,7 @@ class DraftListViewModel(
     private val draftStore: DraftStore,
     private val tradeRepository: TradeRepository,
     accountRepository: AccountRepository,
+    appModeRepository: AppModeRepository,
     categoryRepository: CategoryRepository,
     budgetRepository: BudgetRepository,
 ) : ViewModel() {
@@ -122,11 +127,13 @@ class DraftListViewModel(
                 accountRepository.observeAll(),
                 categoryRepository.observeAllOfType(CategoryKind.EXPENSE),
                 categoryRepository.observeAllOfType(CategoryKind.INCOME),
-            ) { drafts, accounts, expense, income ->
+                combine(snapshotFlow { AppMode.simple }, appModeRepository.observeSystemAccountId(), ::Pair),
+            ) { all, accounts, expense, income, (simple, systemId) ->
+                val drafts = all.shownIn(simple)
                 val accountsById = accounts.associateBy { it.id }
                 val categoriesById = (expense + income).associateBy { it.id }
                 val problems = drafts.mapNotNull { d -> draftProblem(d, accountsById, categoriesById)?.let { d.id to it } }.toMap()
-                val overdrawn = overdrawnBy(drafts.filter { it.id !in problems }, accountsById)
+                val overdrawn = if (simple) emptyMap() else overdrawnBy(drafts.filter { it.id !in problems }, accountsById).filterValues { it.id != systemId }
                 val trades = drafts.map { it.asEntity() }.sortedWith(compareByDescending<TradeEntity> { it.occurredAt }.thenByDescending { it.id })
                 DraftListUiState(
                     drafts = drafts,
@@ -168,7 +175,7 @@ class DraftListViewModel(
 
     fun clear() {
         // Empty now: the screen goes back to the Add screen on its own.
-        draftStore.clear()
+        draftStore.removeAll(_state.value.drafts.map { it.id }.toSet())
     }
 
     /**
@@ -187,7 +194,7 @@ class DraftListViewModel(
                 draftStore.removeAll(valid.map { it.id }.toSet())
                 draftStore.notifyPushed(valid.size)
                 // Drafts left (the invalid ones): the user stays here, so it is said here too.
-                if (draftStore.drafts.value.isNotEmpty()) _events.emit(DraftListEvent.Pushed(valid.size))
+                if (valid.size < s.drafts.size) _events.emit(DraftListEvent.Pushed(valid.size))
             } catch (t: Throwable) {
                 _events.emit(DraftListEvent.Error(t.message ?: "Error"))
             } finally {

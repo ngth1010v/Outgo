@@ -37,8 +37,9 @@ class BaselineProfileGenerator {
     }
 }
 
-/** Pages through and closes the tour a fresh install opens over the first screen; later launches have none. */
+/** Picks expert mode (it has every screen), then pages through and closes the tour a fresh install opens over the first screen; later launches have none. */
 internal fun MacrobenchmarkScope.closeTour() {
+    if (device.wait(Until.hasObject(By.text("Expert mode")), TIMEOUT)) tap(By.text("Expert mode"))
     if (!device.wait(Until.hasObject(By.text("Welcome to Outgo")), TIMEOUT)) return
     closeGuide()
 }

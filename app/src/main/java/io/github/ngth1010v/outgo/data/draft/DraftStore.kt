@@ -1,6 +1,7 @@
 package io.github.ngth1010v.outgo.data.draft
 
 import io.github.ngth1010v.outgo.domain.TradeDraft
+import io.github.ngth1010v.outgo.domain.TradeType
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,6 +12,9 @@ import kotlinx.coroutines.flow.update
 
 /** One transaction in the draft list: not in the database (no balance or stat change) until pushed. */
 data class DraftTrade(val id: Long, val trade: TradeDraft)
+
+/** The drafts the draft list shows, saves and clears: simple mode leaves incomes and transfers waiting for expert mode. */
+fun List<DraftTrade>.shownIn(simple: Boolean): List<DraftTrade> = if (simple) filter { it.trade.type == TradeType.EXPENSE } else this
 
 /**
  * The one draft list: transactions added on the Add screen to save later, all at once. Kept in

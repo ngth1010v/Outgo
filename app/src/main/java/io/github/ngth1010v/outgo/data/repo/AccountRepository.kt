@@ -6,6 +6,8 @@ import io.github.ngth1010v.outgo.data.db.dao.AccountDao
 import io.github.ngth1010v.outgo.data.db.dao.AccountWithProgress
 import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.data.db.entity.SavingsMonthEntity
+import io.github.ngth1010v.outgo.data.db.entity.SettingEntity
+import io.github.ngth1010v.outgo.data.db.entity.SettingKeys
 import io.github.ngth1010v.outgo.domain.AccountPrivacy
 import io.github.ngth1010v.outgo.domain.AccountType
 import io.github.ngth1010v.outgo.domain.sameName
@@ -143,16 +145,34 @@ class AccountRepository(
             if (existing.isParent && accountType == AccountType.SAVINGS) accountDao.setTypeWithChildren(listOf(accountId), AccountType.SAVINGS)
             val delta = (newBalance ?: existing.balance) - existing.balance
             if (delta != 0L) tradeRepository.recordAdjustment(accountId, delta, opening ?: System.currentTimeMillis())
+            val edited = existing.name != name || existing.description != description || existing.iconId != iconId ||
+                existing.color != color || existing.accountType != accountType || delta != 0L
+            if (edited) releaseSystemAccount(accountId)
         }
     }
 
     /** Leaves a subaccount's income out of its parent's savings progress (or counts it again), in every month. */
     suspend fun setParentSavingExempt(accountId: Long, exempt: Boolean) =
-        withContext(Dispatchers.IO) { accountDao.setParentSavingExempt(accountId, exempt) }
+        withContext(Dispatchers.IO) {
+            accountDao.setParentSavingExempt(accountId, exempt)
+            releaseSystemAccount(accountId)
+        }
 
     /** Saves [accountId]'s own privacy settings; a parent's cover its subaccounts as they are read (see [resolvePrivacy]). */
     suspend fun setPrivacy(accountId: Long, privacy: AccountPrivacy) = withContext(Dispatchers.IO) {
         accountDao.setPrivacy(accountId, privacy.hideBalance, privacy.progressHide, privacy.progressInAnalysis)
+        releaseSystemAccount(accountId)
+    }
+
+    /**
+     * The user edited [accountId]: if it is simple mode's system account (or its parent), it becomes
+     * an ordinary account of theirs, and the next switch to simple mode makes a new one.
+     */
+    private suspend fun releaseSystemAccount(accountId: Long) {
+        val subId = db.settingDao().get(SettingKeys.SYSTEM_ACCOUNT_ID)?.toLongOrNull() ?: return
+        if (accountId == subId || accountDao.findById(subId)?.parentId == accountId) {
+            db.settingDao().set(SettingEntity(SettingKeys.SYSTEM_ACCOUNT_ID, ""))
+        }
     }
 
     /** [accountId]'s savings target in effect in [monthKey], or null when it has none by then. */
@@ -184,6 +204,7 @@ class AccountRepository(
                 }
             }
             accountDao.putSavingsMonth(SavingsMonthEntity(accountId, monthKey, setting.enabled, setting.target, setting.sumChildren))
+            releaseSystemAccount(accountId)
         }
     }
 
@@ -202,6 +223,8 @@ class AccountRepository(
      */
     suspend fun reorder(lists: Map<Long?, List<Long>>) = withContext(Dispatchers.IO) {
         db.withTransaction {
+            // Another order leaves the system account as it is; another parent is an edit.
+            lists.forEach { (parentId, ids) -> ids.forEach { if (accountDao.findById(it)?.parentId != parentId) releaseSystemAccount(it) } }
             lists.forEach { (parentId, ids) -> ids.forEachIndexed { index, id -> accountDao.setPosition(id, parentId, index) } }
             val savingsParents = lists.keys.filterNotNull().filter { accountDao.findById(it)?.accountType == AccountType.SAVINGS }
             if (savingsParents.isNotEmpty()) accountDao.setTypeWithChildren(savingsParents, AccountType.SAVINGS)
@@ -214,6 +237,7 @@ class AccountRepository(
      */
     suspend fun deleteOrArchive(account: AccountEntity) = withContext(Dispatchers.IO) {
         db.withTransaction {
+            releaseSystemAccount(account.id)
             val ids = (if (account.isParent) accountDao.childIds(account.id) else emptyList()) + account.id
             for (id in ids) {
                 val row = accountDao.findById(id) ?: continue
