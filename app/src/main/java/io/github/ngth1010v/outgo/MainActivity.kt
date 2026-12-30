@@ -15,10 +15,15 @@ import io.github.ngth1010v.outgo.ui.nav.OutgoRoot
 import io.github.ngth1010v.outgo.ui.theme.OutgoTheme
 import io.github.ngth1010v.outgo.ui.theme.isAppInDarkTheme
 import io.github.ngth1010v.outgo.util.LocalePrefs
+import io.github.ngth1010v.outgo.util.ThemePrefs
 
 class MainActivity : ComponentActivity() {
+    /** The font size this activity was built with. */
+    private var fontPercent = ThemePrefs.FONT_SYSTEM
+
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocalePrefs.wrap(newBase))
+        fontPercent = ThemePrefs.fontPercent
+        super.attachBaseContext(ThemePrefs.wrapFont(LocalePrefs.wrap(newBase)))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +47,8 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(LightScrim, DarkScrim) { dark },
                 )
             }
+            // Picked in Settings, or brought by a restored backup.
+            LaunchedEffect(ThemePrefs.fontPercent) { if (ThemePrefs.fontPercent != fontPercent) recreate() }
             CompositionLocalProvider(LocalAppContainer provides container) {
                 OutgoTheme {
                     OutgoRoot(openSetting = openSetting)

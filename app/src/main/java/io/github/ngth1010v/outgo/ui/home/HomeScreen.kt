@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -69,6 +70,7 @@ import io.github.ngth1010v.outgo.ui.component.BudgetCard
 import io.github.ngth1010v.outgo.ui.component.SavingsCard
 import io.github.ngth1010v.outgo.ui.theme.CardColor
 import io.github.ngth1010v.outgo.ui.theme.WarningDarkYellow
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.Money
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -78,7 +80,7 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
     val viewModel: HomeViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                HomeViewModel(container.accountRepository, container.budgetRepository, container.settingRepository)
+                HomeViewModel(container.accountRepository, container.budgetRepository, container.settingRepository, container.statDao)
             }
         },
     )
@@ -108,6 +110,9 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
     var pickBudget by rememberSaveable { mutableStateOf(false) }
     var pickSaving by rememberSaveable { mutableStateOf(false) }
 
+    // Read here, not inside the list: the list would see a new mode before it is recomposed, and crash
+    // ("measure is called on a deactivated node").
+    val simple = AppMode.simple
     Scaffold { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(
@@ -117,7 +122,8 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = LIST_TOP_PADDING, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(LIST_SPACING),
             ) {
-                items(balanceOrder, key = { it }) { balance ->
+                if (simple) item(key = "simple") { SimpleTotals(state) }
+                else items(balanceOrder, key = { it }) { balance ->
                     BalanceRow(
                         balance,
                         state,
@@ -150,7 +156,7 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
                     }
                 }
 
-                item {
+                if (!simple) item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
                         Text(stringResource(R.string.home_savings), style = MaterialTheme.typography.titleMedium)
                         // Like the budgets: adding one is offered only while there is none; later ones from the Balance tab.
@@ -184,6 +190,30 @@ fun HomeScreen(onAddBudget: (categoryId: Long) -> Unit = {}, onAddSaving: (accou
                     onDismiss = { pickSaving = false },
                 )
             }
+        }
+    }
+}
+
+/** Simple mode's figures, drawn like the balance rows: what this month cost, and what its budgets still have left. */
+@Composable
+private fun SimpleTotals(state: HomeUiState) {
+    val spent = state.spentThisMonth ?: return
+    @Composable
+    fun figure(label: Int, amount: Long, large: Boolean) {
+        val labelStyle = MaterialTheme.typography.labelLarge.scaled(if (large) 1.2f else 0.96f)
+        Text(stringResource(label), style = labelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            Money.format(amount),
+            style = if (large) MaterialTheme.typography.headlineMedium.scaled(1.2f).copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleMedium.scaled(1.2f),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = ROW_PADDING_H, vertical = ROW_PADDING_V)) {
+        figure(R.string.home_spent_month, spent, large = true)
+        if (state.budgets.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            figure(R.string.home_budgets_left, state.budgetRemaining, large = false)
         }
     }
 }

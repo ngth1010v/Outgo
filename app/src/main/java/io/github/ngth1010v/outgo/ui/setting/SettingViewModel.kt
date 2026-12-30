@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.ngth1010v.outgo.data.backup.BackupManager
+import io.github.ngth1010v.outgo.data.repo.AppModeRepository
 import io.github.ngth1010v.outgo.data.repo.SettingRepository
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.NumberStyle
@@ -17,7 +18,12 @@ import java.io.File
 class SettingViewModel(
     private val backupManager: BackupManager,
     private val settingRepository: SettingRepository,
+    private val appModeRepository: AppModeRepository,
 ) : ViewModel() {
+
+    fun setSimpleMode(simple: Boolean) {
+        viewModelScope.launch { appModeRepository.setSimple(simple) }
+    }
 
     /** BCP-47 language tag ("en", "vi"), or "" to follow the system locale. */
     val locale: StateFlow<String> = settingRepository.observeLocale()
@@ -42,6 +48,16 @@ class SettingViewModel(
     /** The theme color, or null for the phone's colors. */
     val themeColor: StateFlow<Int?> = settingRepository.observeThemeColor()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePrefs.color)
+
+    /** One of [ThemePrefs.FONT_PERCENTS]. */
+    fun setFontPercent(percent: Int) {
+        viewModelScope.launch { settingRepository.setFontPercent(percent) }
+    }
+
+    /** See [ThemePrefs.nameLines]. */
+    fun setNameLines(lines: Int) {
+        viewModelScope.launch { settingRepository.setNameLines(lines) }
+    }
 
     fun setThemeColor(color: Int?) {
         viewModelScope.launch { settingRepository.setThemeColor(color) }

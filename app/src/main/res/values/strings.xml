@@ -187,7 +187,7 @@
     <string name="category_section_general">General</string>
     <string name="category_section_budget">Monthly budget</string>
     <string name="category_general_info">How the category looks and what it is called.\n\n• Select icon: the picture shown in lists, on the Add screen and in charts.\n• Category name: the name shown everywhere the category appears.\n• Select color: tints its icon, progress bars and chart slices.</string>
-    <string name="category_budget_info">A monthly spending limit for this category. Spending in its sub-categories counts too. Each month has its own settings: pick the month next to the title, and your changes to each month are saved together when you tap Save. A later month with no settings of its own uses the last month before it; a change to a past month changes only that month. The switch turns the budget off for that month without losing its settings.\n\n• Sum of subcategories (a parent category only): the limit is its subcategories\' monthly limits that month added up, and follows them when they change. While on, the limit can\'t be typed and the over/under settings are hidden and not used; they are kept for when it is turned off.\n• Monthly budget limit: how much you plan to spend that month.\n• If over the limit, take it from: when a month goes over the limit, the overspend is taken off next month\'s limit of the budget you pick (this one or another).\n• If under the limit, add the rest to: when a month ends under the limit, the unspent amount is added to next month\'s limit of the budget you pick. With Account, it is moved as real money instead: a transfer From one account To another, made the first time you open the app next month.</string>
+    <string name="category_budget_info">A monthly spending limit for this category. Spending in its sub-categories counts too. Each month has its own settings: pick the month next to the title, and your changes to each month are saved together when you tap Save. A later month with no settings of its own uses the last month before it; a change to a past month changes only that month. The switch turns the budget off for that month without losing its settings.\n\n• Sum of subcategories (a parent category only): the limit is its subcategories\' monthly limits that month added up, and follows them when they change. While on, the limit can\'t be typed and the over/under settings are hidden and not used; they are kept for when it is turned off.\n• Monthly budget limit: how much you plan to spend that month.\n• If over the limit, take it from: when a month goes over the limit, the overspend is taken off next month\'s limit of the budget you pick (this one or another).\n• If under the limit, add the rest to: when a month ends under the limit, the unspent amount is added to next month\'s limit of the budget you pick.</string>
     <string name="category_parent_budget_exception">Don\'t count toward the parent\'s budget</string>
     <string name="category_parent_budget_exception_info">Spending in this sub-category is not counted in its parent category\'s budget, in every month (past months too). This sub-category\'s own budget still counts it, and the Analysis category charts are unchanged.</string>
     <string name="balance_general_info">The account\'s basic details.\n\n• Select icon: the picture shown in lists and on transactions.\n• Normal / Savings: a savings account holds money set aside. Its balance is kept apart from the money you can spend, and it can have a monthly target.\n• Account name: the name shown everywhere the account appears.\n• Current balance: the money in the account now. Changing it records an adjustment for the difference, so your history stays correct.\n• Select color: tints its icon and chart lines.</string>
@@ -273,7 +273,7 @@
     <string name="analysis_info_day_trade_top_meaning">The whole day at a glance, with what weighed most on it at the top.</string>
     <string name="analysis_info_day_trade_hours_about">The day\'s transactions per hour as bars, and their money as a line.</string>
     <string name="analysis_info_day_trade_hours_meaning">Shows when in the day you spend or earn: the bars count transactions, the line adds up their amount (under All, income and expense together).</string>
-    <string name="analysis_info_day_trade_hours_how">Slide a finger across the chart to read an hour. Pick the kind in the settings (gear).</string>
+    <string name="analysis_info_day_trade_hours_how">Slide a finger across the chart to read an hour.</string>
     <string name="analysis_day_expense_category_hourly_title">Expense by category by hour</string>
     <string name="analysis_day_expense_subcategory_hourly_title">Expense by subcategory by hour</string>
     <string name="analysis_day_income_category_hourly_title">Income by category by hour</string>
@@ -306,7 +306,14 @@
     <string name="analysis_cmp_same">Same as %1$s</string>
 
     <!-- Settings -->
-    <string name="setting_section_general">General</string>
+    <string name="setting_section_display">Display</string>
+    <string name="setting_section_numbers">Currency and numbers</string>
+    <string name="setting_font_size">Font size</string>
+    <string name="setting_text_overflow">Long names and notes</string>
+    <string name="setting_text_overflow_cut">Cut with “…”</string>
+    <string name="setting_text_overflow_wrap">Continue on a new line</string>
+    <string name="setting_max_lines">Maximum lines</string>
+    <string name="setting_max_lines_unlimited">Unlimited</string>
     <string name="setting_language">Language</string>
     <string name="setting_currency">Currency</string>
     <string name="setting_number_format">Number format</string>
@@ -648,19 +655,19 @@
     <string name="analysis_info_overview_share_how" formatted="false">Tap Income, Expense or Net on the right, or a slice, to pick it out and fade the rest; picking the 100% row only picks the row. Under each amount is its change against the period before.</string>
     <string name="analysis_info_trade_calendar_about">The month as a calendar, each day shaded by how much money moved that day.</string>
     <string name="analysis_info_trade_calendar_meaning">Darker days are heavier days. With Expense it shows spending in red, with Income earnings in green, and with All the day\'s net: green when more came in than went out, red otherwise. Spotting the heavy days helps you see what drives your month.</string>
-    <string name="analysis_info_trade_calendar_how">Tap a day to see its total and number of transactions, then tap Open to list that day\'s transactions in History. The line under the calendar names the busiest day. Pick the kind in the settings (gear).</string>
+    <string name="analysis_info_trade_calendar_how">Tap a day to see its total and number of transactions, then tap Open to list that day\'s transactions in History. The line under the calendar names the busiest day.</string>
     <string name="analysis_info_trade_week_about">The month\'s transactions by day of the week (rows) and four-hour slot of the day (columns).</string>
     <string name="analysis_info_trade_week_meaning">Darker cells are the times you spend (or earn) the most, so habits like weekend evenings or lunch breaks stand out. With All, expenses and income add up.</string>
-    <string name="analysis_info_trade_week_how">Tap a cell to see its amount and number of transactions. Transactions are placed by the time saved on them. Pick the kind in the settings (gear).</string>
+    <string name="analysis_info_trade_week_how">Tap a cell to see its amount and number of transactions. Transactions are placed by the time saved on them.</string>
     <string name="analysis_info_trade_sizes_about">The month\'s transactions grouped by size. Each group has two bars: its share of the number of transactions and its share of the money.</string>
     <string name="analysis_info_trade_sizes_meaning">Tells you whether many small transactions or a few large ones make up your money. A tall transactions bar with a short money bar means frequent but cheap; the other way round means rare but big.</string>
-    <string name="analysis_info_trade_sizes_how">Slide a finger across the bars to read a group\'s transaction count and amount. A group is labelled with where it starts: 100K+ runs from 100K up to the next group. Pick the kind in the settings (gear).</string>
+    <string name="analysis_info_trade_sizes_how">Slide a finger across the bars to read a group\'s transaction count and amount. A group is labelled with where it starts: 100K+ runs from 100K up to the next group.</string>
     <string name="analysis_info_trade_top_about">The 10 largest transactions of the month, largest first.</string>
     <string name="analysis_info_trade_top_meaning">These single transactions weigh most on your month: the first place to look when a month went over.</string>
-    <string name="analysis_info_trade_top_how">Scroll the list inside the card. Tap a transaction to open it for editing. The faint bar behind each row is its size next to the largest. Pick the kind in the settings (gear).</string>
+    <string name="analysis_info_trade_top_how">Scroll the list inside the card. Tap a transaction to open it for editing. The faint bar behind each row is its size next to the largest.</string>
     <string name="analysis_info_trade_frequency_about">The last 6 months: bars count the transactions, the line is the average amount per transaction.</string>
     <string name="analysis_info_trade_frequency_meaning">Separates spending more often from spending on dearer things: taller bars with a flat line mean more transactions, a rising line means bigger ones.</string>
-    <string name="analysis_info_trade_frequency_how">Slide a finger across to read a month\'s count and average. Pick the kind in the settings (gear).</string>
+    <string name="analysis_info_trade_frequency_how">Slide a finger across to read a month\'s count and average.</string>
     <string name="analysis_info_trade_transfers_about">This month\'s transfers between your accounts: senders on the left, receivers on the right.</string>
     <string name="analysis_info_trade_transfers_meaning">Each band is as thick as the money it carries, so you see where money is moved from and where it ends up. Beyond the largest few, the remaining accounts join Other.</string>
     <string name="analysis_info_trade_transfers_how">Read each account\'s total beside it. The line at the bottom gives the number of transfers and their total.</string>
@@ -965,4 +972,38 @@
         <item quantity="other">Delete %1$d transactions?</item>
     </plurals>
     <string name="history_delete_selected_message">This can\'t be undone.</string>
+
+    <!-- Simple and expert mode -->
+    <string name="setting_mode">App mode</string>
+    <string name="mode_simple">Simple mode</string>
+    <string name="mode_expert">Expert mode</string>
+    <string name="mode_first_title">How do you want to use Outgo?</string>
+    <string name="mode_simple_desc">Track your spending. Add expenses, set budgets and see where your money goes.</string>
+    <string name="mode_expert_desc">Manage all your money. Everything in simple mode, plus accounts, income, transfers and savings targets.</string>
+    <string name="mode_first_note">You can change this at any time in Settings.</string>
+    <string name="mode_switch_note">Switching never deletes anything. Simple mode only hides accounts, income, transfers and savings; they come back in expert mode. Expenses you add in simple mode go to an account named Cash that the app makes for them.</string>
+    <string name="system_account_name">Cash</string>
+    <string name="system_account_description">Made by Outgo for simple mode: the expenses you add there are counted here. If you edit this account it becomes your own, and simple mode makes a new one the next time you switch to it.</string>
+    <string name="home_spent_month">Spent this month</string>
+    <string name="home_budgets_left">Left in budgets</string>
+    <string name="category_budget_info_account">With Account, it is moved as real money instead: a transfer From one account To another, made the first time you open the app next month.</string>
+    <string name="analysis_info_pick_kind">Pick the kind in the settings (gear).</string>
+    <string name="analysis_cmp_spent_more">Spent %1$s more than %2$s</string>
+    <string name="analysis_cmp_spent_less">Spent %1$s less than %2$s</string>
+    <string name="analysis_info_spent_about">What you spent in this period, and whether that is more or less than in the one before.</string>
+    <string name="analysis_info_spent_meaning">The total of all your expense categories. Expenses left out of budgets are counted too.</string>
+    <string name="analysis_info_spent_how">The percent is the change against the period before: (this one - the one before) ÷ the one before. A month still under way is compared with the whole last month, a year with the same months of last year. With nothing spent before there is no percent (—).</string>
+
+    <!-- Guides in simple mode, where the usual text names accounts or incomes -->
+    <string name="guide_simple_tour_add">The app opens ready to add an expense.\n1. Type the amount.\n2. Tap a category.\n3. Tap Save.</string>
+    <string name="guide_simple_tour_budgets">Set monthly budgets in Categories, then follow them on Home.</string>
+    <string name="guide_simple_tour_more">Need help later? Open Settings, then How to use the app. To manage accounts, income and savings too, change App mode there.</string>
+    <string name="guide_simple_add_title">How do I add an expense?</string>
+    <string name="guide_simple_add_text">Tap the + icon in the bottom bar, then:\n1. Type the amount.\n2. Tap a category. All › opens the full list.\n3. Tap Save. Saved by mistake? Tap UNDO.</string>
+    <string name="guide_simple_draft_2_text">4. Add the other transactions the same way.\n5. Tap Draft (n) ›. Tap a row to edit it, or x to remove it. Impact shows the effect on this month\'s budgets.\n6. Tap Save to history to save them all.\nDrafts are lost when the app is closed, so save them first.</string>
+    <string name="guide_simple_category_add_text">1. Tap the Categories icon (the four squares) in the bottom bar.\n2. Scroll to the end and tap Add category.\n3. Enter a name.\n4. Tap Select icon and pick one.\n5. Tap Save.\nTo edit a category, tap its row.</string>
+    <string name="guide_simple_reorder_title">How do I reorder categories?</string>
+    <string name="guide_simple_reorder_text">1. Tap the Categories icon in the bottom bar.\n2. Press and hold a row.\n3. Drag it to its new place, then let go.\nDrag a subcategory into another category to move it there, along with its transactions.</string>
+    <string name="guide_simple_icon_1_text">1. Tap the Categories icon in the bottom bar.\n2. Tap the category to change.</string>
+    <string name="guide_simple_filter_2_text">3. Filter by category, date, amount or note. This example uses a note.\n4. Tap outside the filter to see the results.\nTo see everything again, tap Clear filter.</string>
 </resources>

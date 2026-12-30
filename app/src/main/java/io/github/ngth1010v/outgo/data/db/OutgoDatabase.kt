@@ -414,6 +414,7 @@ private object OutgoCallback : RoomDatabase.Callback() {
         // The fresh install's currency: its region's, see Money.regionalSymbol.
         setting(SettingKeys.CURRENCY, Money.regionalSymbol())
         setting(SettingKeys.TOUR_PENDING, "1")
+        setting(SettingKeys.MODE_PENDING, "1")
 
         // Trades go to a subaccount, so the parent gets its default one (same color, its own name
         // so the two can be told apart).
@@ -604,7 +605,7 @@ private fun createTradeTriggers(db: SupportSQLiteDatabase, exemptColumns: Boolea
  * The starter accounts' and categories' colours: swatches of the editor's palette (row 4, see
  * CategoryColorPalette), so an editor opened on one shows its colour as picked.
  */
-private val SeedPalette = intArrayOf(
+internal val SeedPalette = intArrayOf(
     0xFF408C45.toInt(), 0xFFBC3640.toInt(), 0xFF1586C8.toInt(), 0xFFFAB638.toInt(),
     0xFF7A2EA4.toInt(), 0xFF13939F.toInt(), 0xFFBA2764.toInt(), 0xFF664A43.toInt(),
     0xFFABAC37.toInt(), 0xFFF27C13.toInt(), 0xFF3B479F.toInt(),

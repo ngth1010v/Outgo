@@ -35,6 +35,12 @@ Type the amount, tap a category, save. That's it.
 
 ## Features
 
+### Simple or expert mode
+
+- **Simple mode** is for tracking spending only: add expenses, set budgets, see where the money goes. Accounts, income, transfers and savings are hidden.
+- **Expert mode** has everything below.
+- A new install asks which one you want. Switch at any time in **Settings → App mode**: nothing is deleted, and the same backup file works in both.
+
 ### Quick entry
 
 <img src="docs/add-expense.gif" align="right" width="240" alt="Logging a coffee in a few taps" />
@@ -146,6 +152,8 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - **Language:** English or Vietnamese, or follow the system.
 - **Theme color:** the phone's own colors, one of 75 colors, or any color you mix. A red or yellow theme asks first, since it would hide the app's warning colors.
 - **Dark mode:** an on/off switch. A new install follows the phone until you flip it.
+- **Font size:** follow the phone, or fix it at x1, x1.1, x1.2 or x1.3.
+- **Long names and notes:** cut them with "…", or let them continue on new lines, up to 2 lines, 3 lines or without a limit.
 - **Currency:** 20 common symbols, or type your own. Choose the **number format** (for example `1,234.56` or `1.234,56`) and **0, 1 or 2 decimal places**.
 - **Backup and restore to one `.sqlite` file.** It holds everything: accounts, categories, transactions, budgets, settings and imported icons. A restore first keeps a safety copy of your current data on the device.
 

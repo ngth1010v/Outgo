@@ -3,6 +3,7 @@ package io.github.ngth1010v.outgo.ui.guide
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.AppMode
 
 /**
  * One page of a guide: a screenshot, still or animated, and what to do. Every image exists twice:
@@ -112,6 +113,44 @@ enum class Guide(@StringRes val section: Int?, @StringRes val title: Int, vararg
         GuidePage(R.drawable.guide_backup_2, R.string.guide_backup_2_text),
     ),
 }
+
+private val SimpleTour = listOf(
+    GuidePage(R.drawable.guide_simple_add, R.string.guide_simple_tour_add),
+    GuidePage(R.drawable.guide_simple_home, R.string.guide_simple_tour_budgets),
+    GuidePage(R.drawable.guide_simple_analysis, R.string.guide_tour_analysis),
+    GuidePage(R.drawable.guide_simple_settings, R.string.guide_simple_tour_more),
+)
+private val SimpleAdd = listOf(GuidePage(R.drawable.guide_simple_add, R.string.guide_simple_add_text))
+
+/**
+ * The guide's pages in the app's mode; empty for one about something simple mode hides.
+ * ponytail: the other guides' pictures show expert mode (its type and account fields) in both modes;
+ * retake them for simple mode if users get lost.
+ */
+val Guide.shownPages: List<GuidePage>
+    get() = when {
+        !AppMode.simple -> pages.asList()
+        this == Guide.TOUR -> SimpleTour
+        this == Guide.ADD -> SimpleAdd
+        this == Guide.TRANSFER || this == Guide.ACCOUNTS || this == Guide.PRIVACY || this == Guide.SAVINGS -> emptyList()
+        else -> pages.map { GuidePage(it.image, simpleTexts[it.text] ?: it.text) }
+    }
+
+/** Texts, titles and sections that name accounts or incomes, and what simple mode says instead. */
+private val simpleTexts = mapOf(
+    R.string.guide_add_title to R.string.guide_simple_add_title,
+    R.string.guide_section_accounts to R.string.nav_category,
+    R.string.guide_draft_2_text to R.string.guide_simple_draft_2_text,
+    R.string.guide_category_add_text to R.string.guide_simple_category_add_text,
+    R.string.guide_reorder_title to R.string.guide_simple_reorder_title,
+    R.string.guide_reorder_text to R.string.guide_simple_reorder_text,
+    R.string.guide_icon_1_text to R.string.guide_simple_icon_1_text,
+    R.string.guide_filter_2_text to R.string.guide_simple_filter_2_text,
+)
+
+/** [text] (a guide's title or section) as the app's mode words it. */
+@StringRes
+fun guideText(@StringRes text: Int): Int = if (AppMode.simple) simpleTexts[text] ?: text else text
 
 /** Width over height of every guide image. */
 const val GUIDE_IMAGE_RATIO = 540f / 1164f

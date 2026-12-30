@@ -392,7 +392,35 @@ enum class LayoutSlot(
      * hand-edited backup) is dropped when the list is read.
      */
     val offered: Set<ChartType> get() = groups.flatMapTo(HashSet()) { it.allCharts() }
+
+    /** Where simple mode saves its own list, so arranging it never touches expert mode's. */
+    val simpleKey: String get() = settingKey + "_simple"
+
+    /** Simple mode's first-run layout. */
+    val simpleCharts: List<ChartType>
+        get() = when (this) {
+            MONTH -> listOf(
+                ChartType.SUMMARY, ChartType.EXPENSE_CATEGORY_SHARE, ChartType.BUDGET_FORECAST, ChartType.TRADE_CALENDAR,
+                ChartType.EXPENSE_CATEGORY_DAILY, ChartType.EXPENSE_CATEGORY_MONTHS, ChartType.TRADE_TOP,
+            )
+            YEAR -> listOf(
+                ChartType.YEAR_SUMMARY, ChartType.YEAR_EXPENSE_CATEGORY_SHARE, ChartType.YEAR_BUDGET_TOTALS,
+                ChartType.YEAR_EXPENSE_CATEGORY_MONTHLY, ChartType.YEAR_EXPENSE_CATEGORY_YEARS, ChartType.YEAR_TRADE_TOP,
+            )
+            DAY -> listOf(ChartType.DAY_SUMMARY, ChartType.DAY_EXPENSE_CATEGORY_SHARE, ChartType.DAY_TRADE_TOP, ChartType.DAY_TRADE_HOURS)
+        }
 }
+
+/** Whether simple mode has [this]: nothing about accounts, income, transfers or savings. */
+val ChartType.inSimpleMode: Boolean
+    get() = categoryKind != CategoryKind.INCOME && insight != InsightGroup.SAVINGS && (base ?: this).let {
+        it !in MonthBalanceCharts && it != ChartType.TRADE_TRANSFERS && it != ChartType.TRADE_CASH_FLOW &&
+            it != ChartType.OVERVIEW_RUNNING && it != ChartType.OVERVIEW_RATE && it != ChartType.OVERVIEW_SHARE
+    }
+
+/** This group with only simple mode's charts; null when that leaves none. */
+fun ChartGroup.simple(): ChartGroup? =
+    ChartGroup(title, charts.filter { it.inSimpleMode }, sub.mapNotNull { it.simple() }).takeIf { it.charts.isNotEmpty() || it.sub.isNotEmpty() }
 
 /** The month's whole picture: the summary, then the overview lines and pie, drawn from its totals. */
 val OverviewCharts
@@ -582,6 +610,11 @@ inline fun decodeSlot(slot: LayoutSlot, read: (String) -> String?): List<ChartCa
     if (own != null || slot.legacy.isEmpty()) return decodeLayout(own, slot.charts, slot.offered)
     return slot.legacy.flatMap { (key, defaults) -> decodeLayout(read(key), defaults, slot.offered) }
 }
+
+/** Simple mode's list of [slot]; its charts with a kind of their own always show expenses. */
+inline fun decodeSimpleSlot(slot: LayoutSlot, read: (String) -> String?): List<ChartCard> =
+    decodeLayout(read(slot.simpleKey), slot.simpleCharts, slot.offered.filterTo(HashSet()) { it.inSimpleMode })
+        .map { it.copy(mode = AnalysisMode.EXPENSE) }
 
 /** Session ids from [firstId] up, in list order. */
 fun List<ChartCard>.withIds(firstId: Long): List<ChartCard> = mapIndexed { i, card -> card.copy(id = firstId + i) }

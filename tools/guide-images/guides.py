@@ -663,6 +663,58 @@ def backup(d):
         g.save()
 
 
+# ---------- simple mode ----------
+
+def simple_seed(d, tab=None):
+    """Sample data in simple mode, on a tab (by its label: simple mode's bar has six, spaced otherwise)."""
+    seed(d, ["UPDATE setting SET value = 'simple' WHERE key = 'app_mode'"])
+    if tab:
+        hide_keyboard(d)
+        for _ in range(2):  # the first tap after launch is sometimes lost
+            d.tap(center(d.find(tab, -1)), 2.0)
+
+
+@guide
+def simple_add(d):
+    g = Guide(d, "simple_add")
+    simple_seed(d)
+    g.frame(900)
+    type_amount(d, "5")
+    g.frame(1500, [("box", 1, (40, 310, 1040, 640))])
+    hide_keyboard(d)
+    g.frame(700)
+    g.tap(2, icon(d, "Coffee", -1))
+    g.frame(700)
+    g.tap(3, "Save", after=1.0)
+    g.frame()
+    g.save()
+
+
+@guide
+def simple_home(d):
+    g = Guide(d, "simple_home")
+    simple_seed(d, "Home")
+    g.frame(0)
+    g.save(0)
+
+
+@guide
+def simple_analysis(d):
+    g = Guide(d, "simple_analysis")
+    simple_seed(d, "Analysis")
+    g.frame(0)
+    g.save(0)
+
+
+@guide
+def simple_settings(d):
+    g = Guide(d, "simple_settings")
+    simple_seed(d, "Settings")
+    b = settings_until(d, "How to use the app")
+    g.frame(0, [("box", 0, (30, b[1] - 20, 1050, b[3] + 70))])
+    g.save(0)
+
+
 if __name__ == "__main__":
     langs = {"en": ["en"], "vi": ["vi"], "all": ["en", "vi"]}[sys.argv[1] if len(sys.argv) > 1 else "all"]
     names = sys.argv[2:] or list(G)

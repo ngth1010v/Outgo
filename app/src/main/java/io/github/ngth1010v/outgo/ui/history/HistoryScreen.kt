@@ -64,6 +64,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.nav.HistoryType
 
@@ -225,7 +226,7 @@ fun HistoryTabScreen(visible: Boolean, onOpenTrade: (Long) -> Unit, onOpenDay: (
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // Unfinished transfers are a transfer matter: not shown while another type is picked.
-                if (pendingTransfers > 0 && (state.filter.type == null || state.filter.isTransfer)) {
+                if (pendingTransfers > 0 && !AppMode.simple && (state.filter.type == null || state.filter.isTransfer)) {
                     item { PendingBanner(pendingTransfers) }
                 }
                 if (state.items.isEmpty()) {

@@ -180,7 +180,7 @@
     <string name="category_section_general">Chung</string>
     <string name="category_section_budget">Ngân sách tháng</string>
     <string name="category_general_info">Hình thức và tên của danh mục.\n\n• Chọn icon: hình hiển thị trong danh sách, màn hình Thêm và biểu đồ.\n• Tên danh mục: tên hiển thị ở mọi nơi có danh mục này.\n• Chọn màu: màu của biểu tượng, thanh tiến độ và phần biểu đồ.</string>
-    <string name="category_budget_info">Hạn mức chi tiêu hằng tháng cho danh mục này. Chi tiêu ở các danh mục con cũng được tính. Mỗi tháng có cài đặt riêng: chọn tháng cạnh tiêu đề, thay đổi của từng tháng được lưu cùng lúc khi bấm Lưu. Tháng sau chưa có cài đặt riêng sẽ dùng cài đặt của tháng gần nhất trước nó; thay đổi một tháng đã qua chỉ ảnh hưởng tháng đó. Công tắc tắt ngân sách cho tháng đó mà không mất cài đặt.\n\n• Tổng các danh mục con (chỉ danh mục cha): hạn mức là tổng hạn mức của các danh mục con trong tháng đó, và tự cập nhật khi chúng thay đổi. Khi bật, không thể nhập hạn mức, phần vượt/chưa chi hết được ẩn và không áp dụng; chúng được giữ lại để dùng khi tắt.\n• Hạn mức mỗi tháng: số tiền bạn dự định chi trong tháng đó.\n• Nếu vượt hạn mức, trừ vào: khi một tháng chi vượt, phần vượt bị trừ vào hạn mức tháng sau của ngân sách bạn chọn (ngân sách này hoặc ngân sách khác).\n• Nếu còn dư, cộng phần dư vào: khi một tháng chi chưa hết, phần dư được cộng vào hạn mức tháng sau của ngân sách bạn chọn. Nếu chọn Tài khoản, số tiền được chuyển thật: một giao dịch chuyển Từ tài khoản này Đến tài khoản khác, thực hiện lần đầu bạn mở ứng dụng vào tháng sau.</string>
+    <string name="category_budget_info">Hạn mức chi tiêu hằng tháng cho danh mục này. Chi tiêu ở các danh mục con cũng được tính. Mỗi tháng có cài đặt riêng: chọn tháng cạnh tiêu đề, thay đổi của từng tháng được lưu cùng lúc khi bấm Lưu. Tháng sau chưa có cài đặt riêng sẽ dùng cài đặt của tháng gần nhất trước nó; thay đổi một tháng đã qua chỉ ảnh hưởng tháng đó. Công tắc tắt ngân sách cho tháng đó mà không mất cài đặt.\n\n• Tổng các danh mục con (chỉ danh mục cha): hạn mức là tổng hạn mức của các danh mục con trong tháng đó, và tự cập nhật khi chúng thay đổi. Khi bật, không thể nhập hạn mức, phần vượt/chưa chi hết được ẩn và không áp dụng; chúng được giữ lại để dùng khi tắt.\n• Hạn mức mỗi tháng: số tiền bạn dự định chi trong tháng đó.\n• Nếu vượt hạn mức, trừ vào: khi một tháng chi vượt, phần vượt bị trừ vào hạn mức tháng sau của ngân sách bạn chọn (ngân sách này hoặc ngân sách khác).\n• Nếu còn dư, cộng phần dư vào: khi một tháng chi chưa hết, phần dư được cộng vào hạn mức tháng sau của ngân sách bạn chọn.</string>
     <string name="category_parent_budget_exception">Không tính vào ngân sách danh mục cha</string>
     <string name="category_parent_budget_exception_info">Chi tiêu ở danh mục con này không được tính vào ngân sách của danh mục cha, ở mọi tháng (kể cả các tháng đã qua). Ngân sách riêng của danh mục con này vẫn tính, và các biểu đồ danh mục trong Phân tích không thay đổi.</string>
     <string name="balance_general_info">Thông tin cơ bản của tài khoản.\n\n• Chọn icon: hình hiển thị trong danh sách và trên giao dịch.\n• Thường / Tiết kiệm: tài khoản tiết kiệm giữ tiền để dành. Số dư của nó tách khỏi số tiền bạn có thể tiêu, và có thể đặt mục tiêu hằng tháng.\n• Tên tài khoản: tên hiển thị ở mọi nơi có tài khoản này.\n• Số dư hiện tại: số tiền đang có trong tài khoản. Khi đổi, ứng dụng ghi một điều chỉnh cho phần chênh lệch để lịch sử luôn đúng.\n• Chọn màu: màu của biểu tượng và đường biểu đồ.</string>
@@ -265,7 +265,7 @@
     <string name="analysis_info_day_trade_top_meaning">Cả ngày trong một danh sách, giao dịch ảnh hưởng nhiều nhất nằm trên cùng.</string>
     <string name="analysis_info_day_trade_hours_about">Số giao dịch mỗi giờ trong ngày dạng cột, và số tiền của chúng dạng đường.</string>
     <string name="analysis_info_day_trade_hours_meaning">Cho thấy bạn chi hay thu vào giờ nào trong ngày: cột đếm số giao dịch, đường cộng số tiền (với Tất cả là thu và chi cộng lại).</string>
-    <string name="analysis_info_day_trade_hours_how">Vuốt ngang biểu đồ để đọc từng giờ. Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_info_day_trade_hours_how">Vuốt ngang biểu đồ để đọc từng giờ.</string>
     <string name="analysis_day_expense_category_hourly_title">Chi tiêu theo danh mục theo giờ</string>
     <string name="analysis_day_expense_subcategory_hourly_title">Chi tiêu theo danh mục con theo giờ</string>
     <string name="analysis_day_income_category_hourly_title">Thu nhập theo danh mục theo giờ</string>
@@ -297,7 +297,14 @@
     <string name="analysis_cmp_net_less">Còn lại ít hơn %2$s %1$s</string>
     <string name="analysis_cmp_same">Bằng %1$s</string>
 
-    <string name="setting_section_general">Chung</string>
+    <string name="setting_section_display">Hiển thị</string>
+    <string name="setting_section_numbers">Tiền tệ và số</string>
+    <string name="setting_font_size">Cỡ chữ</string>
+    <string name="setting_text_overflow">Tên và ghi chú dài</string>
+    <string name="setting_text_overflow_cut">Cắt bớt bằng “…”</string>
+    <string name="setting_text_overflow_wrap">Xuống dòng</string>
+    <string name="setting_max_lines">Số dòng tối đa</string>
+    <string name="setting_max_lines_unlimited">Không giới hạn</string>
     <string name="setting_language">Ngôn ngữ</string>
     <string name="setting_currency">Tiền tệ</string>
     <string name="setting_number_format">Định dạng số</string>
@@ -634,19 +641,19 @@
     <string name="analysis_info_overview_share_how" formatted="false">Chạm Thu, Chi hoặc Còn lại bên phải, hoặc một lát, để làm nổi nó và làm mờ phần còn lại; chọn dòng 100% chỉ chọn dòng đó. Dưới mỗi số tiền là mức thay đổi so với kỳ trước.</string>
     <string name="analysis_info_trade_calendar_about">Tháng hiển thị dạng lịch, mỗi ngày được tô đậm nhạt theo số tiền phát sinh trong ngày.</string>
     <string name="analysis_info_trade_calendar_meaning">Ngày càng đậm thì càng nhiều tiền. Với Chi là chi tiêu (đỏ), với Thu là thu nhập (xanh), với Tất cả là chênh lệch trong ngày: xanh khi tiền vào nhiều hơn tiền ra, đỏ khi ngược lại. Nhìn ra những ngày nặng giúp bạn biết điều gì chi phối tháng của mình.</string>
-    <string name="analysis_info_trade_calendar_how">Chạm vào một ngày để xem tổng tiền và số giao dịch, rồi chạm Xem để mở danh sách giao dịch của ngày đó trong Lịch sử. Dòng bên dưới lịch cho biết ngày nhiều nhất. Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_info_trade_calendar_how">Chạm vào một ngày để xem tổng tiền và số giao dịch, rồi chạm Xem để mở danh sách giao dịch của ngày đó trong Lịch sử. Dòng bên dưới lịch cho biết ngày nhiều nhất.</string>
     <string name="analysis_info_trade_week_about">Giao dịch trong tháng theo thứ trong tuần (hàng) và khung 4 giờ trong ngày (cột).</string>
     <string name="analysis_info_trade_week_meaning">Ô càng đậm là khung giờ bạn chi (hoặc thu) nhiều nhất, nên những thói quen như tối cuối tuần hay giờ ăn trưa sẽ lộ ra. Với Tất cả, chi tiêu và thu nhập được cộng chung.</string>
-    <string name="analysis_info_trade_week_how">Chạm vào một ô để xem số tiền và số giao dịch. Giao dịch được xếp theo giờ đã lưu trên giao dịch. Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_info_trade_week_how">Chạm vào một ô để xem số tiền và số giao dịch. Giao dịch được xếp theo giờ đã lưu trên giao dịch.</string>
     <string name="analysis_info_trade_sizes_about">Giao dịch trong tháng được chia nhóm theo số tiền. Mỗi nhóm có 2 cột: tỷ lệ trên tổng số giao dịch và tỷ lệ trên tổng số tiền.</string>
     <string name="analysis_info_trade_sizes_meaning">Cho biết tiền của bạn đến từ nhiều giao dịch nhỏ hay vài giao dịch lớn. Cột số giao dịch cao mà cột số tiền thấp là chi thường xuyên nhưng ít tiền; ngược lại là hiếm nhưng lớn.</string>
-    <string name="analysis_info_trade_sizes_how">Vuốt ngang qua các cột để xem số giao dịch và số tiền của từng nhóm. Nhãn của nhóm là mức bắt đầu: 100K+ là từ 100K tới nhóm kế tiếp. Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_info_trade_sizes_how">Vuốt ngang qua các cột để xem số giao dịch và số tiền của từng nhóm. Nhãn của nhóm là mức bắt đầu: 100K+ là từ 100K tới nhóm kế tiếp.</string>
     <string name="analysis_info_trade_top_about">10 giao dịch lớn nhất trong tháng, lớn nhất ở trên cùng.</string>
     <string name="analysis_info_trade_top_meaning">Đây là những giao dịch ảnh hưởng nhiều nhất tới tháng của bạn: chỗ đầu tiên nên xem khi tháng bị vượt.</string>
-    <string name="analysis_info_trade_top_how">Cuộn danh sách bên trong thẻ. Chạm vào một giao dịch để mở và sửa. Vệt mờ phía sau mỗi dòng là độ lớn so với giao dịch lớn nhất. Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_info_trade_top_how">Cuộn danh sách bên trong thẻ. Chạm vào một giao dịch để mở và sửa. Vệt mờ phía sau mỗi dòng là độ lớn so với giao dịch lớn nhất.</string>
     <string name="analysis_info_trade_frequency_about">6 tháng gần nhất: cột là số giao dịch, đường là số tiền trung bình mỗi giao dịch.</string>
     <string name="analysis_info_trade_frequency_meaning">Phân biệt chi nhiều lần hơn với chi cho món đắt hơn: cột cao lên mà đường phẳng là nhiều giao dịch hơn, đường đi lên là giao dịch lớn hơn.</string>
-    <string name="analysis_info_trade_frequency_how">Vuốt ngang để xem số giao dịch và mức trung bình của từng tháng. Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_info_trade_frequency_how">Vuốt ngang để xem số giao dịch và mức trung bình của từng tháng.</string>
     <string name="analysis_info_trade_transfers_about">Các lần chuyển khoản giữa tài khoản của bạn trong tháng: bên trái là tài khoản gửi, bên phải là tài khoản nhận.</string>
     <string name="analysis_info_trade_transfers_meaning">Mỗi dải dày theo số tiền nó mang, nên bạn thấy tiền được chuyển từ đâu và đi về đâu. Ngoài vài tài khoản lớn nhất, các tài khoản còn lại được gộp vào Khác.</string>
     <string name="analysis_info_trade_transfers_how">Xem tổng của từng tài khoản ngay bên cạnh. Dòng dưới cùng cho biết số lần chuyển và tổng số tiền.</string>
@@ -945,4 +952,38 @@
         <item quantity="other">Xoá %1$d giao dịch?</item>
     </plurals>
     <string name="history_delete_selected_message">Không thể hoàn tác.</string>
+
+    <!-- Simple and expert mode -->
+    <string name="setting_mode">Chế độ ứng dụng</string>
+    <string name="mode_simple">Chế độ đơn giản</string>
+    <string name="mode_expert">Chế độ chuyên sâu</string>
+    <string name="mode_first_title">Bạn muốn dùng Outgo như thế nào?</string>
+    <string name="mode_simple_desc">Theo dõi chi tiêu. Ghi khoản chi, đặt ngân sách và xem tiền đi đâu.</string>
+    <string name="mode_expert_desc">Quản lý toàn bộ tiền của bạn. Có mọi thứ của chế độ đơn giản, thêm tài khoản, khoản thu, chuyển khoản và mục tiêu tiết kiệm.</string>
+    <string name="mode_first_note">Bạn có thể đổi bất cứ lúc nào trong Cài đặt.</string>
+    <string name="mode_switch_note">Đổi chế độ không xoá gì cả. Chế độ đơn giản chỉ ẩn tài khoản, khoản thu, chuyển khoản và tiết kiệm; chúng hiện lại ở chế độ chuyên sâu. Khoản chi thêm ở chế độ đơn giản được tính vào tài khoản Tiền mặt do ứng dụng tạo riêng.</string>
+    <string name="system_account_name">Tiền mặt</string>
+    <string name="system_account_description">Do Outgo tạo cho chế độ đơn giản: các khoản chi bạn thêm ở đó được tính vào đây. Nếu bạn sửa tài khoản này, nó trở thành của bạn và lần tới chuyển sang chế độ đơn giản, ứng dụng sẽ tạo tài khoản mới.</string>
+    <string name="home_spent_month">Đã chi tháng này</string>
+    <string name="home_budgets_left">Ngân sách còn lại</string>
+    <string name="category_budget_info_account">Nếu chọn Tài khoản, số tiền được chuyển thật: một giao dịch chuyển Từ tài khoản này Đến tài khoản khác, thực hiện lần đầu bạn mở ứng dụng vào tháng sau.</string>
+    <string name="analysis_info_pick_kind">Chọn loại trong cài đặt (bánh răng).</string>
+    <string name="analysis_cmp_spent_more">Chi nhiều hơn %2$s %1$s</string>
+    <string name="analysis_cmp_spent_less">Chi ít hơn %2$s %1$s</string>
+    <string name="analysis_info_spent_about">Số tiền bạn đã chi trong kỳ này, và nhiều hơn hay ít hơn kỳ trước.</string>
+    <string name="analysis_info_spent_meaning">Tổng của mọi danh mục chi. Khoản chi không tính vào ngân sách vẫn được cộng.</string>
+    <string name="analysis_info_spent_how">Phần trăm là mức thay đổi so với kỳ trước: (kỳ này - kỳ trước) ÷ kỳ trước. Tháng đang diễn ra được so với cả tháng trước, còn năm được so với cùng các tháng của năm trước. Nếu kỳ trước không chi gì thì không có phần trăm (—).</string>
+
+    <!-- Guides in simple mode, where the usual text names accounts or incomes -->
+    <string name="guide_simple_tour_add">Mở app là nhập được khoản chi ngay.\n1. Nhập số tiền.\n2. Chạm vào danh mục.\n3. Bấm Lưu.</string>
+    <string name="guide_simple_tour_budgets">Đặt ngân sách hằng tháng ở Danh mục, rồi theo dõi ở Tổng quan.</string>
+    <string name="guide_simple_tour_more">Khi cần xem lại, vào Cài đặt rồi chọn Hướng dẫn sử dụng. Muốn quản lý cả tài khoản, khoản thu và tiết kiệm, đổi Chế độ ứng dụng ở đó.</string>
+    <string name="guide_simple_add_title">Làm sao để thêm khoản chi?</string>
+    <string name="guide_simple_add_text">Bấm icon dấu + ở thanh dưới cùng, rồi:\n1. Nhập số tiền.\n2. Chạm vào danh mục. Tất cả › mở danh sách đầy đủ.\n3. Bấm Lưu. Lỡ lưu nhầm? Bấm HOÀN TÁC.</string>
+    <string name="guide_simple_draft_2_text">4. Thêm các giao dịch khác theo cách tương tự.\n5. Bấm Nháp (n) ›. Chạm vào một dòng để sửa, bấm x để xoá. Ảnh hưởng cho biết ngân sách tháng này thay đổi thế nào.\n6. Bấm Lưu vào lịch sử để lưu tất cả.\nNháp sẽ mất khi tắt app, nên hãy lưu trước.</string>
+    <string name="guide_simple_category_add_text">1. Bấm icon Danh mục (bốn ô vuông) ở thanh dưới cùng.\n2. Kéo xuống cuối rồi bấm Thêm danh mục.\n3. Nhập tên.\n4. Bấm Chọn icon rồi chọn một icon.\n5. Bấm Lưu.\nMuốn sửa danh mục, chạm vào dòng đó.</string>
+    <string name="guide_simple_reorder_title">Làm sao để sắp xếp lại danh mục?</string>
+    <string name="guide_simple_reorder_text">1. Bấm icon Danh mục ở thanh dưới cùng.\n2. Ấn giữ một dòng.\n3. Kéo đến vị trí mới rồi thả.\nKéo danh mục con sang danh mục khác để chuyển nó cùng các giao dịch của nó.</string>
+    <string name="guide_simple_icon_1_text">1. Bấm icon Danh mục ở thanh dưới cùng.\n2. Chạm vào danh mục muốn đổi icon.</string>
+    <string name="guide_simple_filter_2_text">3. Lọc theo danh mục, ngày, số tiền hoặc ghi chú. Ví dụ này lọc theo ghi chú.\n4. Chạm ra ngoài bộ lọc để xem kết quả.\nMuốn xem lại tất cả, bấm Xóa bộ lọc.</string>
 </resources>

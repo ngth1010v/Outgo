@@ -106,6 +106,7 @@ import io.github.ngth1010v.outgo.ui.component.rememberReorderState
 import io.github.ngth1010v.outgo.ui.nav.HistoryType
 import io.github.ngth1010v.outgo.ui.theme.BudgetWarningYellow
 import io.github.ngth1010v.outgo.ui.theme.CardColor
+import io.github.ngth1010v.outgo.util.AppMode
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
@@ -628,7 +629,7 @@ private fun ChartList(
 
 /** A card's gear (its settings sheet), or null for a chart without settings. */
 private fun cardAction(card: ChartCard, state: AnalysisUiState, month: Int, onChange: (ChartCard) -> Unit): (@Composable () -> Unit)? =
-    if (card.type.hasMode || card.type.hasParent || card.type.hasToggles || card.type.pick != null || card.type.hasMetric) {
+    if ((card.type.hasMode && !AppMode.simple) || card.type.hasParent || card.type.hasToggles || card.type.pick != null || card.type.hasMetric) {
         { CardChips(card, state, month, onChange) }
     } else {
         null
@@ -721,7 +722,7 @@ private fun chartOptions(card: ChartCard, state: AnalysisUiState, month: Int): C
         emptyList()
     }
     val pickedId = card.accountId?.takeIf { picked -> pick.any { it.id == picked } } ?: pick.firstOrNull()?.id
-    return ChartOptions(pickTitle, pick, pickedId, shown, mode = type.hasMode, metric = type.hasMetric)
+    return ChartOptions(pickTitle, pick, pickedId, shown, mode = type.hasMode && !AppMode.simple, metric = type.hasMetric)
 }
 
 private val ChartType.isCashFlow: Boolean get() = (base ?: this) == ChartType.TRADE_CASH_FLOW
@@ -757,7 +758,7 @@ private fun AddChartSheet(slot: LayoutSlot, onSelect: (ChartType) -> Unit, onDis
                     )
                 }
             }
-            items(slot.groups, key = { it.title }) { group ->
+            items(if (AppMode.simple) slot.groups.mapNotNull { it.simple() } else slot.groups, key = { it.title }) { group ->
                 Column {
                     Text(stringResource(group.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(8.dp))

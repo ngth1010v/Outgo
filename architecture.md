@@ -949,15 +949,26 @@ Biểu đồ **trung bình mỗi tháng** của năm (`YEAR_*_AVG_SHARE`, theo t
 | Nhóm | Mục |
 |------|-----|
 | Dữ liệu | Xuất backup, Khôi phục từ backup, Tự động backup (tuỳ chọn) |
-| Hiển thị | Màu chủ đạo (màu của máy hoặc 1 trong 75 màu), Chế độ tối (công tắc bật/tắt), ký hiệu tiền (`₫`), dấu phân cách hàng nghìn |
+| Hiển thị | Màu chủ đạo (màu của máy hoặc 1 trong 75 màu), Chế độ tối (công tắc bật/tắt), cỡ chữ (theo máy, x1 đến x1.3), tên và ghi chú dài (cắt bớt / xuống dòng, tối đa 2, 3 dòng hoặc không giới hạn) |
+| Tiền tệ và số | Ký hiệu tiền (`₫`), định dạng số, số chữ số thập phân |
 | Nhập liệu | Tài khoản mặc định, loại mặc định (Chi) |
 | Icon | Quản lý icon đã import (xem, xoá icon không còn dùng) |
 | Thông tin | Hướng dẫn sử dụng, phiên bản, giấy phép (toàn văn MIT của Phosphor Icons và Tabler Icons, Apache 2.0 của các thư viện, `res/raw/license_*.txt`) |
 
-Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Riêng `theme_color` (ARGB, rỗng = màu của máy) và `theme_mode` (`light` / `dark`, rỗng = theo máy) được **ghi thêm** vào SharedPreferences (`ThemePrefs`) để frame đầu vẽ đúng màu và đúng chế độ.
+Mọi setting lưu trong bảng `setting` (nên đi kèm trong file backup). Riêng `theme_color` (ARGB, rỗng = màu của máy) và `theme_mode` (`light` / `dark`, rỗng = theo máy) được **ghi thêm** vào SharedPreferences (`ThemePrefs`) để frame đầu vẽ đúng màu và đúng chế độ; `font_percent` (0 = theo máy) và `name_lines` (1 = cắt, 0 = không giới hạn) cũng vậy.
 
 - **Màu chủ đạo:** `OutgoTheme` dựng bảng màu quanh màu đã chọn (làm tối dần cho tới khi chữ trắng đọc được trên nó). Không chọn thì dùng dynamic color, hoặc bảng màu xanh cố định trên API 30.
+- **Cỡ chữ:** áp vào context của `MainActivity` (`ThemePrefs.wrapFont`), không qua `LocalDensity`, vì sheet và dialog là cửa sổ riêng và đọc lại mật độ từ context. Đổi cỡ chữ thì activity tự `recreate()`.
+- **Tên và ghi chú dài:** `ThemePrefs.nameLines` là `maxLines` của mọi tên và ghi chú. Nút, công tắc chọn, bảng và nhãn biểu đồ luôn một dòng.
 - **Chế độ tối:** cài mới thì theo máy; lần gạt công tắc đầu tiên cố định app ở sáng hoặc tối. Khi tối, `ExpenseRed` / `IncomeGreen` / `TransferBlue` trả về sắc sáng hơn, `CardColor` pha 8% `onBackground` vào nền (sáng: 3,5%). Icon thanh hệ thống theo chế độ của app; có theme khởi động `values-night`, và từ API 31 lựa chọn được báo cho `UiModeManager` để cửa sổ khởi động khớp.
+
+#### Chế độ đơn giản / chuyên sâu
+
+- **Chế độ** là setting `app_mode` (`simple` / `expert`), đọc qua `AppMode.simple` (snapshot state, có bản sao ở SharedPreferences để frame đầu vẽ đúng). Không có dòng này nghĩa là chuyên sâu, nên bản cập nhật và backup cũ giữ nguyên như trước.
+- **Cài mới:** `OutgoCallback.seed` ghi `mode_pending = "1"`, app hỏi chọn chế độ (`ModeDialog`) trước khi mở tour. Đổi lại lúc nào cũng được ở đầu màn Setting.
+- **Chế độ đơn giản chỉ ẩn, không xoá:** ẩn tab Tài khoản, khoản thu, chuyển khoản, tiết kiệm và mọi số dư. Schema giống nhau ở cả hai chế độ, một file backup dùng được cho cả hai. Chuyển khoản tự động của ngân sách vẫn chạy.
+- **Tài khoản hệ thống:** khoản chi mới ở chế độ đơn giản vào tài khoản `Tiền mặt` do app tạo; id tài khoản con của nó nằm trong `system_account_id`. Sửa tài khoản này ở chế độ chuyên sâu sẽ xoá dấu, lần chuyển sang đơn giản sau đó tạo tài khoản mới. Cài mới chọn đơn giản thì dùng luôn tài khoản khởi tạo còn trống. Khoản chi cũ giữ tài khoản của nó.
+- **Analysis** lưu bố cục riêng (`<key>_simple`), nên sắp xếp ở chế độ này không ảnh hưởng chế độ kia.
 
 #### Hướng dẫn sử dụng
 

@@ -47,6 +47,7 @@ import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
 import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
+import io.github.ngth1010v.outgo.util.ThemePrefs
 
 @Composable
 fun PickCell(
@@ -84,7 +85,7 @@ fun PickCell(
         Text(
             name,
             style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
+            maxLines = ThemePrefs.nameLines,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
@@ -211,7 +212,7 @@ fun <T> GroupedPickerSheet(
                         Column {
                             // A blank parent name: one untitled section (a flat grid).
                             if (name(parent).isNotBlank()) {
-                                Text(name(parent), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(name(parent), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
                                 Spacer(Modifier.height(8.dp))
                             }
                             children.chunked(5).forEach { rowItems ->

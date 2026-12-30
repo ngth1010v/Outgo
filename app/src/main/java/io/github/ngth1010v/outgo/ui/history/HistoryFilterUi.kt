@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.data.db.dao.BudgetWithProgress
 import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.data.db.entity.CategoryEntity
@@ -57,6 +58,7 @@ import io.github.ngth1010v.outgo.ui.component.GroupedPickerSheet
 import io.github.ngth1010v.outgo.ui.component.IconView
 import io.github.ngth1010v.outgo.ui.component.PickCell
 import io.github.ngth1010v.outgo.ui.component.lighten
+import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.formatDate
 import java.util.Calendar
@@ -224,7 +226,7 @@ private fun FilterChip(item: FilterItem) {
             IconView(iconId = item.iconId, size = 20.dp, color = item.color)
             Spacer(Modifier.width(5.dp))
         }
-        Text(item.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        Text(item.label, style = MaterialTheme.typography.bodyMedium, maxLines = ThemePrefs.nameLines)
     }
 }
 
@@ -257,7 +259,8 @@ internal fun HistoryFilterSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.history_filter), style = MaterialTheme.typography.titleMedium)
-            OffsetPicker(
+            val simple = AppMode.simple
+            if (!simple) OffsetPicker(
                 stringResource(R.string.history_filter_type),
                 filter.type,
                 listOf(null, TradeType.EXPENSE, TradeType.INCOME, TradeType.TRANSFER, HistoryFilter.ADJUSTMENT).map { PickOption(it, typeLabel(it)) },
@@ -273,7 +276,7 @@ internal fun HistoryFilterSheet(
                 }
             }
             // Right under the type, whatever it is: a new type keeps it.
-            AccountPicker(
+            if (!simple) AccountPicker(
                 stringResource(if (filter.isTransfer) R.string.history_filter_from else R.string.history_filter_account),
                 filter.accountId,
                 filter.subAccountId,
@@ -311,7 +314,7 @@ internal fun HistoryFilterSheet(
                     filter.toSubAccountId,
                     accountsById,
                 ) { parent, sub -> onChange(filter.copy(toAccountId = parent, toSubAccountId = sub)) }
-            } else if (filter.hasCategories) {
+            } else if (filter.hasCategories || simple) {
                 // Categories are per type: pick Expense or Income first (adjustments have none).
                 val parents = categories(null)
                 OffsetPicker(

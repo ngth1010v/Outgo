@@ -51,6 +51,8 @@ import io.github.ngth1010v.outgo.ui.component.ColorField
 import io.github.ngth1010v.outgo.ui.component.ConfirmDialog
 import io.github.ngth1010v.outgo.util.LocalePrefs
 import io.github.ngth1010v.outgo.util.ThemePrefs
+import io.github.ngth1010v.outgo.util.AppMode
+import io.github.ngth1010v.outgo.ui.mode.ModeDialog
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.NumberStyle
 import kotlinx.coroutines.launch
@@ -68,7 +70,7 @@ private const val GITHUB_URL = "https://github.com/ngth1010v/Outgo"
 fun SettingScreen(onOpenGuide: () -> Unit) {
     val container = LocalAppContainer.current
     val viewModel: SettingViewModel = viewModel(
-        factory = viewModelFactory { initializer { SettingViewModel(container.backupManager, container.settingRepository) } },
+        factory = viewModelFactory { initializer { SettingViewModel(container.backupManager, container.settingRepository, container.appModeRepository) } },
     )
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -79,10 +81,14 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
 
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var pendingRestore by remember { mutableStateOf<File?>(null) }
+    var showModePicker by remember { mutableStateOf(false) }
     var showLanguagePicker by remember { mutableStateOf(false) }
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var showNumberStylePicker by remember { mutableStateOf(false) }
     var showDecimalsPicker by remember { mutableStateOf(false) }
+    var showFontPicker by remember { mutableStateOf(false) }
+    var showOverflowPicker by remember { mutableStateOf(false) }
+    var showLinesPicker by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
     // A theme color close to the warning/delete colors, waiting for the user to confirm it.
     var pendingThemeColor by remember { mutableStateOf<Int?>(null) }
@@ -133,20 +139,50 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
         ) {
-            SectionLabel(stringResource(R.string.setting_section_general))
+            SettingRow(
+                title = stringResource(R.string.setting_mode),
+                subtitle = stringResource(if (AppMode.simple) R.string.mode_simple else R.string.mode_expert),
+                onClick = { showModePicker = true },
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
+            SectionLabel(stringResource(R.string.setting_section_display))
             SettingRow(
                 title = stringResource(R.string.setting_language),
                 subtitle = languageLabel(locale),
                 onClick = { showLanguagePicker = true },
             )
-            Text(stringResource(R.string.setting_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
-            ColorField(
-                color = themeColor,
-                onColorChange = { if (it != null && isWarningLikeColor(it)) pendingThemeColor = it else viewModel.setThemeColor(it) },
-                defaultLabel = stringResource(R.string.setting_theme_color_default),
-                modifier = Modifier.padding(bottom = 10.dp),
-            )
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.setting_theme_color), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 16.dp))
+                ColorField(
+                    color = themeColor,
+                    onColorChange = { if (it != null && isWarningLikeColor(it)) pendingThemeColor = it else viewModel.setThemeColor(it) },
+                    defaultLabel = stringResource(R.string.setting_theme_color_default),
+                )
+            }
             DarkModeRow(dark = isAppInDarkTheme(), onDarkChange = { viewModel.setThemeMode(if (it) ThemePrefs.MODE_DARK else ThemePrefs.MODE_LIGHT) })
+            SettingRow(
+                title = stringResource(R.string.setting_font_size),
+                subtitle = fontLabel(ThemePrefs.fontPercent),
+                onClick = { showFontPicker = true },
+            )
+            SettingRow(
+                title = stringResource(R.string.setting_text_overflow),
+                subtitle = overflowLabel(ThemePrefs.nameLines > 1),
+                onClick = { showOverflowPicker = true },
+            )
+            if (ThemePrefs.nameLines > 1) {
+                SettingRow(
+                    title = stringResource(R.string.setting_max_lines),
+                    subtitle = linesLabel(ThemePrefs.nameLines),
+                    onClick = { showLinesPicker = true },
+                )
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
+            SectionLabel(stringResource(R.string.setting_section_numbers))
             SettingRow(
                 title = stringResource(R.string.setting_currency),
                 subtitle = currency,
@@ -210,6 +246,17 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 onClick = { runCatching { uriHandler.openUri(GITHUB_URL) } },
             )
         }
+    }
+
+    if (showModePicker) {
+        ModeDialog(
+            current = AppMode.simple,
+            onPick = { simple ->
+                showModePicker = false
+                if (simple != AppMode.simple) viewModel.setSimpleMode(simple)
+            },
+            onDismiss = { showModePicker = false },
+        )
     }
 
     pendingThemeColor?.let { color ->
@@ -280,6 +327,49 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
         )
     }
 
+    if (showFontPicker) {
+        OptionSheet(
+            title = stringResource(R.string.setting_font_size),
+            options = ThemePrefs.FONT_PERCENTS,
+            selected = ThemePrefs.fontPercent,
+            label = { fontLabel(it) },
+            onSelect = { percent ->
+                showFontPicker = false
+                viewModel.setFontPercent(percent)
+            },
+            onDismiss = { showFontPicker = false },
+        )
+    }
+
+    if (showOverflowPicker) {
+        OptionSheet(
+            title = stringResource(R.string.setting_text_overflow),
+            options = listOf(false, true),
+            selected = ThemePrefs.nameLines > 1,
+            label = { overflowLabel(it) },
+            onSelect = { wrap ->
+                showOverflowPicker = false
+                // Picking "New line" again keeps the line limit already set.
+                if (wrap != ThemePrefs.nameLines > 1) viewModel.setNameLines(if (wrap) 2 else 1)
+            },
+            onDismiss = { showOverflowPicker = false },
+        )
+    }
+
+    if (showLinesPicker) {
+        OptionSheet(
+            title = stringResource(R.string.setting_max_lines),
+            options = listOf(2, 3, Int.MAX_VALUE),
+            selected = ThemePrefs.nameLines,
+            label = { linesLabel(it) },
+            onSelect = { lines ->
+                showLinesPicker = false
+                viewModel.setNameLines(lines)
+            },
+            onDismiss = { showLinesPicker = false },
+        )
+    }
+
     if (showLicenses) LicensesSheet(onDismiss = { showLicenses = false })
 
     if (showLanguagePicker) {
@@ -309,6 +399,22 @@ private fun languageLabel(tag: String): String = when (tag) {
     "vi" -> stringResource(R.string.setting_language_vietnamese)
     else -> stringResource(R.string.setting_language_system)
 }
+
+/** "x1.1", or "System default" for [ThemePrefs.FONT_SYSTEM]. */
+@Composable
+private fun fontLabel(percent: Int): String = when (percent) {
+    ThemePrefs.FONT_SYSTEM -> stringResource(R.string.setting_language_system)
+    100 -> "x1"
+    else -> "x1.${percent % 100 / 10}"
+}
+
+@Composable
+private fun overflowLabel(wrap: Boolean): String =
+    stringResource(if (wrap) R.string.setting_text_overflow_wrap else R.string.setting_text_overflow_cut)
+
+@Composable
+private fun linesLabel(lines: Int): String =
+    if (lines == Int.MAX_VALUE) stringResource(R.string.setting_max_lines_unlimited) else lines.toString()
 
 /**
  * Dark mode on/off. Until the first flip it shows the phone's mode (the setting follows the phone);

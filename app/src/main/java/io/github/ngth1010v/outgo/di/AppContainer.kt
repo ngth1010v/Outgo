@@ -6,6 +6,7 @@ import io.github.ngth1010v.outgo.data.db.OutgoDatabase
 import io.github.ngth1010v.outgo.data.draft.DraftStore
 import io.github.ngth1010v.outgo.data.icon.IconStore
 import io.github.ngth1010v.outgo.data.repo.AccountRepository
+import io.github.ngth1010v.outgo.data.repo.AppModeRepository
 import io.github.ngth1010v.outgo.data.repo.BudgetRepository
 import io.github.ngth1010v.outgo.data.repo.CategoryRepository
 import io.github.ngth1010v.outgo.data.repo.SettingRepository
@@ -36,6 +37,8 @@ class AppContainer(private val context: Context) {
     }
 
     val settingRepository: SettingRepository by lazy { SettingRepository(context, database.settingDao()) }
+
+    val appModeRepository: AppModeRepository by lazy { AppModeRepository(context, database, accountRepository) }
 
     /** The draft list: in memory only, see [DraftStore]. */
     val draftStore: DraftStore by lazy { DraftStore() }

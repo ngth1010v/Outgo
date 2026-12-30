@@ -62,7 +62,8 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun GuideDialog(guide: Guide, onDismiss: () -> Unit) {
-    val pagerState = rememberPagerState { guide.pages.size }
+    val pages = guide.shownPages
+    val pagerState = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     // A fixed height, so the dialog doesn't resize between pages: the image takes what the text leaves.
     val height = (LocalConfiguration.current.screenHeightDp * 0.85f).dp
@@ -88,7 +89,7 @@ fun GuideDialog(guide: Guide, onDismiss: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                stringResource(guide.title),
+                                stringResource(guideText(guide.title)),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f),
                             )
@@ -101,16 +102,16 @@ fun GuideDialog(guide: Guide, onDismiss: () -> Unit) {
                             }
                         }
                         HorizontalPager(pagerState, modifier = Modifier.weight(1f)) { index ->
-                            GuidePageContent(guide.pages[index], maxTextHeight = height * 0.35f)
+                            GuidePageContent(pages[index], maxTextHeight = height * 0.35f)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val page = pagerState.currentPage
-                            val last = page == guide.pages.lastIndex
-                            if (guide.pages.size > 1) {
-                                Text("${page + 1}/${guide.pages.size}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val last = page == pages.lastIndex
+                            if (pages.size > 1) {
+                                Text("${page + 1}/${pages.size}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Spacer(Modifier.weight(1f))
                             if (page > 0) {

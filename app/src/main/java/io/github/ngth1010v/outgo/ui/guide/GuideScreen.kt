@@ -28,11 +28,11 @@ fun GuideScreen(onBack: () -> Unit, onOpen: (Guide) -> Unit) {
             EditorTitle(stringResource(R.string.guide_screen_title), onBack)
             Spacer(Modifier.height(16.dp))
             SettingRow(title = stringResource(R.string.guide_tour_row), subtitle = null, onClick = { onOpen(Guide.TOUR) })
-            Guide.entries.filter { it.section != null }.groupBy { it.section!! }.forEach { (section, guides) ->
+            Guide.entries.filter { it.section != null && it.shownPages.isNotEmpty() }.groupBy { it.section!! }.forEach { (section, guides) ->
                 HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                SectionLabel(stringResource(section))
+                SectionLabel(stringResource(guideText(section)))
                 guides.forEach { guide ->
-                    SettingRow(title = stringResource(guide.title), subtitle = null, onClick = { onOpen(guide) })
+                    SettingRow(title = stringResource(guideText(guide.title)), subtitle = null, onClick = { onOpen(guide) })
                 }
             }
         }
