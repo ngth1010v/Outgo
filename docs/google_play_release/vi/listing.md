@@ -25,6 +25,10 @@ Main store listing, chọn tiếng Việt > Full description.
 ```
 Outgo là ứng dụng quản lý chi tiêu nhỏ gọn, nhanh và dùng được khi không có mạng. Mở ứng dụng là có thể ghi ngay: nhập số tiền, chọn danh mục rồi lưu. Không cần tài khoản đăng nhập, không quảng cáo, không truy cập internet.
 
+ĐƠN GIẢN HOẶC CHUYÊN SÂU
+• Chế độ đơn giản chỉ theo dõi chi tiêu và ngân sách. Chế độ chuyên sâu có thêm tài khoản, thu nhập, chuyển khoản và tiết kiệm.
+• Đổi chế độ bất cứ lúc nào trong Cài đặt. Không có gì bị xóa.
+
 GHI CHÉP NHANH
 • Ghi khoản chi, khoản thu và chuyển khoản trên cùng một màn hình đơn giản.
 • Danh mục dùng gần đây và dùng nhiều nhất luôn ở ngay trước mắt, chỉ cần một chạm. Tài khoản của chuyển khoản cũng vậy.
@@ -61,8 +65,8 @@ LỊCH SỬ
 TÙY CHỈNH THEO Ý BẠN
 • Tự tạo danh mục và danh mục con với màu sắc riêng và 253 icon có sẵn, hoặc dùng ảnh PNG của bạn làm icon.
 • Kéo để sắp xếp lại tài khoản và danh mục.
-• Chọn một trong 20 ký hiệu tiền tệ phổ biến, đồng Việt Nam, hoặc tự nhập ký hiệu riêng, rồi chọn cách viết số và số chữ số thập phân. Outgo dùng một ký hiệu tiền tệ và không quy đổi tiền tệ.
-• Chọn màu chủ đạo trong bảng màu hoặc tự pha màu riêng, bật hoặc tắt chế độ tối.
+• Chọn một trong 20 ký hiệu tiền tệ phổ biến, đồng Việt Nam, hoặc tự nhập ký hiệu riêng, rồi chọn cách viết số và số chữ số thập phân. Bạn cũng chọn được định dạng ngày và giờ. Outgo dùng một ký hiệu tiền tệ và không quy đổi tiền tệ.
+• Chọn màu chủ đạo trong bảng màu hoặc tự pha màu riêng, bật hoặc tắt chế độ tối, và chọn cỡ chữ.
 • Dùng ứng dụng bằng tiếng Việt hoặc tiếng Anh.
 • Có sẵn hướng dẫn từng bước bằng hình ảnh.
 
@@ -78,17 +82,18 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 
 ## Ghi chú phát hành (max 500 characters)
 
-Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 5.7.0, nên hãy cập nhật cho mỗi phiên bản mới.
+Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 6.0.0, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Có gì mới trong 5.7.0
+Có gì mới trong 6.0.0 (so với 5.6.0)
 
-• Phân tích có thêm chế độ Ngày: từng giờ, từng danh mục và mọi giao dịch trong ngày
-• Chạm vào ngày tháng ở Phân tích để chọn ngày, tháng, năm, hoặc về hôm nay
-• Chạm vào một ngày ở Lịch sử để phân tích ngày đó
-• Xóa tài khoản hay danh mục bằng cách thả vào cạnh đỏ
-• Tổng quan: nút ⓘ của mỗi số dư giải thích công dụng và cách tính
-• Sửa lỗi: tháng ở Phân tích nay luôn hiện dạng 09/2026
+• Chế độ đơn giản: chỉ chi tiêu và ngân sách. Đổi chế độ bất cứ lúc nào trong Cài đặt
+• Phân tích có chế độ Ngày, phần đầu trang rõ hơn và nút Nay
+• Chạm vào ngày ở Phân tích để chọn kỳ, hoặc vào một ngày ở Lịch sử để phân tích
+• Chọn cỡ chữ, cách hiện tên dài, định dạng ngày và giờ
+• Tùy chọn xóa cả biểu mẫu sau khi thêm
+• Thả tài khoản hay danh mục vào cạnh đỏ để xóa
+• Ứng dụng luôn ở màn hình dọc
 ```
 
 ## Danh mục ứng dụng

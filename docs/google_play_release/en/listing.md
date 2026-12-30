@@ -25,6 +25,10 @@ Main store listing > Full description.
 ```
 Outgo is a small, fast expense tracker that works offline. It opens on the add screen: type the amount, pick a category and save. No account, no ads, and no internet access.
 
+SIMPLE OR EXPERT
+• Simple mode tracks only expenses and budgets. Expert mode adds accounts, income, transfers and savings.
+• Switch at any time in Settings. Nothing is deleted.
+
 QUICK ENTRY
 • Add expenses, income and transfers in the same simple form.
 • Your recent and most used categories are one tap away, and so are a transfer's accounts.
@@ -61,8 +65,8 @@ HISTORY
 MADE TO FIT YOU
 • Create your own categories and subcategories, with colors and 253 built-in icons, or import your own PNG icons.
 • Drag accounts and categories to reorder them.
-• Choose from 20 common currency symbols or type your own, then set the number format and decimal places. Outgo uses one currency symbol and does not convert currencies.
-• Pick a theme color from the palette or mix your own, and turn dark mode on or off.
+• Choose from 20 common currency symbols or type your own, then set the number format and decimal places. Date and time formats are yours to choose too. Outgo uses one currency symbol and does not convert currencies.
+• Pick a theme color from the palette or mix your own, turn dark mode on or off, and choose the font size.
 • Use the app in English or Vietnamese.
 • Step-by-step picture guides are built in.
 
@@ -78,17 +82,18 @@ Questions or ideas? Write to nguyenthinh1010v@gmail.com
 
 ## Release notes (max 500 characters)
 
-Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 5.7.0, so update them for each new version.
+Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 6.0.0, so update them for each new version.
 
 ```
-What's new in 5.7.0
+What's new in 6.0.0 (since 5.6.0)
 
-• Analysis has a Day mode: the day hour by hour, its categories and every transaction
-• Tap the date in Analysis to pick a day, month or year, or jump to today
-• Tap a day in History to analyze it
-• Delete an account or category by dropping it on the red edge
-• Home: each balance's ⓘ explains what it is for and how it's counted
-• Fixed: month names in Analysis now always show as 09/2026
+• Simple mode: only expenses and budgets. Switch to expert mode at any time in Settings
+• Analysis has a Day mode, a clearer header and a Now button
+• Tap the date in Analysis to pick a period, or a day in History to analyze it
+• Choose the font size, how long names show, and date and time formats
+• Option to clear the whole form after adding
+• Drop an account or category on the red edge to delete it
+• The app now stays in portrait
 ```
 
 ## App category

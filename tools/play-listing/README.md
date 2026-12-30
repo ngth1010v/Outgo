@@ -17,15 +17,11 @@ Note the emulator's settings first, and restore them afterwards.
    If it had no value before, undo it with `settings delete secure theme_customization_overlay_packages`.
 2. Set the emulator to the UTC+7 time zone. Turn off automatic time, and set the clock to
    24/11/2026, 19:30. Set it again before each language.
-3. For each language, clear the app's data. Run
-   `adb shell cmd locale set-app-locales io.github.ngth1010v.outgo.beta.debug --locales en-US` (or `vi-VN`), open the app
-   once, then force-stop it.
-4. Use `run-as` to copy `databases/outgo.sqlite` and its `-wal` file to the computer, into the same
-   folder. Run `python sample_data.py outgo.sqlite en` (or `vi`). Opening the database merges the
-   `-wal` file into it.
-5. Delete the app's `-wal` and `-shm` files, copy the new database back, and open the app.
-6. Turn on System UI demo mode: 19:30, full battery and Wi-Fi, no notifications. Take the screenshots,
-   and paint over any status icon left next to the clock.
+3. Run `python shots.py [en|vi|all] [group ...]`. It fills the app with the sample data
+   (`sample_data.py`), turns on System UI demo mode (19:30, full battery and Wi-Fi), taps to each
+   screen and saves it. The English run also writes the README's pictures in `docs/`: smaller copies
+   of these screens, `history.png` and `add-expense.gif`.
+4. Look through the pictures, then run `python build.py`.
 
 | File | Screen |
 |---|---|

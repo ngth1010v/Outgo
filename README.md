@@ -31,6 +31,7 @@ Type the amount, tap a category, save. That's it.
 - **One file holds everything.** Back up and restore with a single `.sqlite` file.
 - **Light.** About 12 MB, starts quickly, and stays smooth on older phones.
 - **Your colors, light or dark.** Pick a theme color or mix your own, and switch dark mode on or off.
+- **Simple or expert.** Track only spending and budgets, or everything. Switch at any time.
 - **English and Vietnamese.**
 
 ## Features
@@ -155,6 +156,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - **Font size:** follow the phone, or fix it at x1, x1.1, x1.2 or x1.3.
 - **Long names and notes:** cut them with "…", or let them continue on new lines, up to 2 lines, 3 lines or without a limit.
 - **Currency:** 20 common symbols, or type your own. Choose the **number format** (for example `1,234.56` or `1.234,56`) and **0, 1 or 2 decimal places**.
+- **Date and time formats:** `dd/mm/yyyy` or `mm/dd/yyyy`, and 24-hour or AM/PM.
 - **Backup and restore to one `.sqlite` file.** It holds everything: accounts, categories, transactions, budgets, settings and imported icons. A restore first keeps a safety copy of your current data on the device.
 
 ## Download
