@@ -153,7 +153,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - **Language:** English or Vietnamese, or follow the system.
 - **Theme color:** the phone's own colors, one of 75 colors, or any color you mix. A red or yellow theme asks first, since it would hide the app's warning colors.
 - **Dark mode:** an on/off switch. A new install follows the phone until you flip it.
-- **Font size:** follow the phone, or fix it at x1, x1.1, x1.2 or x1.3.
+- **Font size:** follow the phone, or turn on **Custom font size** and pick x0.7 to x1.3 (in steps of 0.05) on a slider.
 - **Long names and notes:** cut them with "…", or let them continue on new lines, up to 2 lines, 3 lines or without a limit.
 - **Currency:** 20 common symbols, or type your own. Choose the **number format** (for example `1,234.56` or `1.234,56`) and **0, 1 or 2 decimal places**.
 - **Date and time formats:** `dd/mm/yyyy` or `mm/dd/yyyy`, and 24-hour or AM/PM.

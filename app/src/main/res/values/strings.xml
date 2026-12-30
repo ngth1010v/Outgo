@@ -306,7 +306,9 @@
     <!-- Settings -->
     <string name="setting_section_display">Display</string>
     <string name="setting_section_formats">Formats</string>
-    <string name="setting_font_size">Font size</string>
+    <string name="setting_font_custom">Custom font size</string>
+    <string name="setting_font_custom_desc">When off, follows the phone’s font size</string>
+    <string name="setting_font_size">Font size: %1$s</string>
     <string name="setting_text_overflow">Long names and notes</string>
     <string name="setting_text_overflow_cut">Cut with “…”</string>
     <string name="setting_text_overflow_wrap">Continue on a new line</string>

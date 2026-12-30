@@ -21,6 +21,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.mutableFloatStateOf
 import kotlin.math.roundToInt
@@ -35,8 +36,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -93,7 +97,6 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     var showDecimalsPicker by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
-    var showFontPicker by remember { mutableStateOf(false) }
     var showOverflowPicker by remember { mutableStateOf(false) }
     var showLinesPicker by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
@@ -170,11 +173,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 )
             }
             DarkModeRow(dark = isAppInDarkTheme(), onDarkChange = { viewModel.setThemeMode(if (it) ThemePrefs.MODE_DARK else ThemePrefs.MODE_LIGHT) })
-            SettingRow(
-                title = stringResource(R.string.setting_font_size),
-                subtitle = fontLabel(ThemePrefs.fontPercent),
-                onClick = { showFontPicker = true },
-            )
+            FontSizeSettings(ThemePrefs.fontPercent, viewModel::setFontPercent)
             SettingRow(
                 title = stringResource(R.string.setting_text_overflow),
                 subtitle = overflowLabel(ThemePrefs.nameLines > 1),
@@ -379,20 +378,6 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
         )
     }
 
-    if (showFontPicker) {
-        OptionSheet(
-            title = stringResource(R.string.setting_font_size),
-            options = ThemePrefs.FONT_PERCENTS,
-            selected = ThemePrefs.fontPercent,
-            label = { fontLabel(it) },
-            onSelect = { percent ->
-                showFontPicker = false
-                viewModel.setFontPercent(percent)
-            },
-            onDismiss = { showFontPicker = false },
-        )
-    }
-
     if (showOverflowPicker) {
         OptionSheet(
             title = stringResource(R.string.setting_text_overflow),
@@ -452,12 +437,34 @@ private fun languageLabel(tag: String): String = when (tag) {
     else -> stringResource(R.string.setting_language_system)
 }
 
-/** "x1.1", or "System default" for [ThemePrefs.FONT_SYSTEM]. */
+/** The custom font size: on/off (off follows the phone), and the size, x0.7 to x1.3. */
 @Composable
-private fun fontLabel(percent: Int): String = when (percent) {
-    ThemePrefs.FONT_SYSTEM -> stringResource(R.string.setting_language_system)
-    100 -> "x1"
-    else -> "x1.${percent % 100 / 10}"
+private fun FontSizeSettings(percent: Int, onPercentChange: (Int) -> Unit) {
+    val custom = percent != ThemePrefs.FONT_SYSTEM
+    val range = ThemePrefs.FONT_PERCENTS
+    // Turning it on starts from the size on screen now, so nothing jumps.
+    val current = ((LocalDensity.current.fontScale * 20).roundToInt() * 5).coerceIn(range)
+    SwitchRow(
+        stringResource(R.string.setting_font_custom),
+        stringResource(R.string.setting_font_custom_desc),
+        custom,
+        { onPercentChange(if (it) current else ThemePrefs.FONT_SYSTEM) },
+    )
+    if (!custom) return
+    // Follows the finger; applied once let go, since applying recreates the activity.
+    var value by remember(percent) { mutableFloatStateOf(percent.toFloat()) }
+    val shown = (value / 5).roundToInt() * 5
+    val label = stringResource(R.string.setting_font_size, "x${shown / 100}.${(shown % 100).toString().padStart(2, '0')}")
+    Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp))
+    Slider(
+        value = value,
+        onValueChange = { value = it },
+        onValueChangeFinished = { onPercentChange((value / 5).roundToInt() * 5) },
+        valueRange = range.first.toFloat()..range.last.toFloat(),
+        steps = 11,
+        // At x0.7 the thumb is at the screen edge, where a drag would be the back gesture.
+        modifier = Modifier.systemGestureExclusion().semantics { contentDescription = label },
+    )
 }
 
 @Composable

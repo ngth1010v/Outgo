@@ -25,7 +25,9 @@ object ThemePrefs {
 
     /** Follow the phone's font size. */
     const val FONT_SYSTEM = 0
-    val FONT_PERCENTS = listOf(FONT_SYSTEM, 100, 110, 120, 130)
+
+    /** The custom font sizes, in steps of 5. */
+    val FONT_PERCENTS = 70..130
 
     const val MODE_SYSTEM = ""
     const val MODE_LIGHT = "light"
@@ -37,7 +39,7 @@ object ThemePrefs {
     /** [MODE_SYSTEM], [MODE_LIGHT] or [MODE_DARK]. Snapshot state, like [color]. */
     var mode by mutableStateOf(MODE_SYSTEM)
 
-    /** One of [FONT_PERCENTS]. Applied by [wrapFont]; MainActivity recreates itself when it changes. */
+    /** [FONT_SYSTEM] or one of [FONT_PERCENTS]. Applied by [wrapFont]; MainActivity recreates itself when it changes. */
     var fontPercent by mutableIntStateOf(FONT_SYSTEM)
 
     /**

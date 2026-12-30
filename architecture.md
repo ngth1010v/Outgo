@@ -949,7 +949,7 @@ Biểu đồ **trung bình mỗi tháng** của năm (`YEAR_*_AVG_SHARE`, theo t
 | Nhóm | Mục |
 |------|-----|
 | Dữ liệu | Xuất backup, Khôi phục từ backup, Tự động backup (tuỳ chọn) |
-| Hiển thị | Màu chủ đạo (màu của máy hoặc 1 trong 75 màu), Chế độ tối (công tắc bật/tắt), cỡ chữ (theo máy, x1 đến x1.3), tên và ghi chú dài (cắt bớt / xuống dòng, tối đa 2, 3 dòng hoặc không giới hạn) |
+| Hiển thị | Màu chủ đạo (màu của máy hoặc 1 trong 75 màu), Chế độ tối (công tắc bật/tắt), cỡ chữ (theo máy, hoặc bật "Cỡ chữ tùy chỉnh" và kéo thanh trượt x0.7 đến x1.3, bước 0.05), tên và ghi chú dài (cắt bớt / xuống dòng, tối đa 2, 3 dòng hoặc không giới hạn) |
 | Định dạng | Ký hiệu tiền (`₫`), định dạng số, số chữ số thập phân, ngày (dd/mm/yyyy hoặc mm/dd/yyyy), giờ (24h hoặc AM/PM) |
 | Tự động điền | Dự đoán giao dịch, độ tin cậy tối thiểu, xoá biểu mẫu sau khi thêm |
 | Icon | Quản lý icon đã import (xem, xoá icon không còn dùng) |

@@ -102,7 +102,7 @@ object SettingKeys {
     /** "light", "dark", or absent/empty to follow the phone (see [io.github.ngth1010v.outgo.util.ThemePrefs]). */
     const val THEME_MODE = "theme_mode"
 
-    /** The app's font size in percent (100, 110, 120, 130). Absent or 0 follows the phone. */
+    /** The app's font size in percent (70 to 130, in steps of 5). Absent or 0 follows the phone. */
     const val FONT_PERCENT = "font_percent"
 
     /** Most lines a name or note may take: 1 (cut with "…"), 2, 3, or 0 for no limit. Absent means 1. */

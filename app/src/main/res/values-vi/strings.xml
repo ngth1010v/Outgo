@@ -297,7 +297,9 @@
 
     <string name="setting_section_display">Hiển thị</string>
     <string name="setting_section_formats">Định dạng</string>
-    <string name="setting_font_size">Cỡ chữ</string>
+    <string name="setting_font_custom">Cỡ chữ tùy chỉnh</string>
+    <string name="setting_font_custom_desc">Khi tắt, dùng cỡ chữ của điện thoại</string>
+    <string name="setting_font_size">Cỡ chữ: %1$s</string>
     <string name="setting_text_overflow">Tên và ghi chú dài</string>
     <string name="setting_text_overflow_cut">Cắt bớt bằng “…”</string>
     <string name="setting_text_overflow_wrap">Xuống dòng</string>
