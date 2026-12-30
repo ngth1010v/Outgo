@@ -38,9 +38,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,7 +47,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +58,12 @@ import io.github.ngth1010v.outgo.ui.component.SwipeableSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
@@ -80,7 +83,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -173,13 +175,14 @@ fun AnalysisScreen(
     // Days and months are two pagers: switching between them builds the other one, opened on the
     // page picked.
     val dayMode = state.selected is AnalysisPage.Day
-    key(dayMode) {
     val pages: List<AnalysisPage> = if (dayMode) state.dayPages else state.pages
     // Opens on the current month, not on the first page of the list.
-    val pagerState = rememberPagerState(
-        initialPage = pages.indexOf(state.selected).coerceAtLeast(0),
-        pageCount = { pages.size },
-    )
+    val pageCount by rememberUpdatedState(pages.size)
+    val pagerState = remember(dayMode) {
+        PagerState(currentPage = pages.indexOf(state.selected).coerceAtLeast(0)) { pageCount }
+    }
+    // The page fades in after a mode switch, the same way between all three modes.
+    val fade = remember { Animatable(1f) }
 
     // The page list starts as [this month, this year] and grows backwards once the earliest month
     // with data is known; keep the selected page under the same index when that happens.
@@ -213,17 +216,25 @@ fun AnalysisScreen(
                 today = viewModel.today,
                 onGoTo = { target -> scope.launch { pagerState.animateScrollToPage(target) } },
                 onSwitch = { target ->
-                    val at = pages.indexOf(target)
-                    if (at >= 0) scope.launch { pagerState.animateScrollToPage(at) } else viewModel.selectPage(target)
+                    scope.launch {
+                        fade.snapTo(0f)
+                        // Straight there: a slide would run through every month before the year's page.
+                        val at = pages.indexOf(target)
+                        if (at >= 0) pagerState.scrollToPage(at) else viewModel.selectPage(target)
+                        // Building the page takes a long frame, which would swallow the fade.
+                        repeat(2) { withFrameNanos { } }
+                        fade.animateTo(1f, tween(ModeFadeMs))
+                    }
                 },
             )
         },
         snackbarHost = { SwipeableSnackbarHost(snackbar) },
     ) { padding ->
-        HorizontalPager(
+        // Only the pager is rebuilt between days and months: the header stays, so its switch animates.
+        key(dayMode) { HorizontalPager(
             state = pagerState,
             beyondViewportPageCount = 1,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).graphicsLayer { alpha = fade.value },
             // Must be a Bundle-storable type: a data class key crashes the lazy layout.
             key = { pages.getOrNull(it)?.key ?: -it },
         ) { index ->
@@ -242,10 +253,11 @@ fun AnalysisScreen(
                     ProvideInsightFormats { DayPage(page, listState, state, viewModel, onDeleted, actions) }
                 }
             }
-        }
-    }
+        } }
     }
 }
+
+private const val ModeFadeMs = 220
 
 // ---------------------------------------------------------------- scroll sync
 
@@ -285,8 +297,9 @@ private data class SyncPoint(val leader: Boolean, val index: Int, val offset: In
 // --------------------------------------------------------------------- header
 
 /**
- * One period picker: the arrows step through the periods of the mode shown (days, months, or
- * years), the label names the period, and the Day / Month / Year switch changes the mode. The
+ * One period picker: the carets step through the periods of the mode shown (days, months, or
+ * years), the double carets by a bigger one (see [jumpTarget]), the label names the period, "Now"
+ * leads to the last one, and the Day / Month / Year switch under them changes the mode. The
  * month pager's swipe still walks its flat list, a year's summary after its December, and the
  * switch follows the page it settles on; days have a pager of their own.
  */
@@ -316,6 +329,7 @@ private fun AnalysisHeader(
         }
         return null
     }
+    fun jump(delta: Long): Int? = jumpTarget(current, delta)?.let(pages::indexOf)?.takeIf { it >= 0 }
     // The switch to Month opens the year on its last month (this month, for the current year); from a day, its month.
     val monthTarget: AnalysisPage? = when (current) {
         is AnalysisPage.Day -> AnalysisPage.Month(current.dayKey / 100).takeIf { it in monthPages }
@@ -325,13 +339,10 @@ private fun AnalysisHeader(
     val yearTarget = AnalysisPage.Year(year).takeIf { it in monthPages && !yearMode }
     val dayTarget = current?.takeIf { !dayMode }?.let { AnalysisPage.Day(dayFor(it, today)) }
 
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).heightIn(min = HeaderRowHeight),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = PageGutter, end = PageGutter, top = 2.dp, bottom = 6.dp),
     ) {
-        // Arrows and period first; the switch takes what they leave, see ModeSwitch.
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             val previous = when {
                 dayMode -> R.string.analysis_previous_day
                 yearMode -> R.string.analysis_previous_year
@@ -342,10 +353,17 @@ private fun AnalysisHeader(
                 yearMode -> R.string.analysis_next_year
                 else -> R.string.analysis_next_month
             }
+            // In Year mode they lead nowhere, but stay so nothing moves; TalkBack skips their name.
+            val jumpBack = if (dayMode) R.string.analysis_previous_month else R.string.analysis_previous_year
+            val jumpOn = if (dayMode) R.string.analysis_next_month else R.string.analysis_next_year
+            ArrowButton(
+                jump(-1), if (yearMode) null else stringResource(jumpBack), rotation = 180f, onGoTo = onGoTo,
+                icon = R.drawable.ph_caret_double_right, width = JumpButtonWidth,
+            )
             ArrowButton(step(-1), stringResource(previous), rotation = 180f, onGoTo = onGoTo)
             // Always numbers ("16/12/2026", "11/2026"): one form for every period and language. The
-            // box is as wide as the longest (a day) in every mode, so the arrows and the switch
-            // never move or resize between days, months and years.
+            // box is as wide as the longest (a day) in every mode, so the arrows
+            // never move between days, months and years.
             val labelStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             val measurer = rememberTextMeasurer()
             val density = LocalDensity.current
@@ -376,7 +394,12 @@ private fun AnalysisHeader(
                 }
             }
             ArrowButton(step(1), stringResource(next), rotation = 0f, onGoTo = onGoTo)
-            // Jumps to today, this month, or this year's summary; off when already there.
+            ArrowButton(
+                jump(1), if (yearMode) null else stringResource(jumpOn), rotation = 0f, onGoTo = onGoTo,
+                icon = R.drawable.ph_caret_double_right, width = JumpButtonWidth,
+            )
+            Spacer(Modifier.weight(1f))
+            // Leads to today, this month, or this year's summary; off when already there.
             val latest = pages.indexOf(
                 when {
                     dayMode -> AnalysisPage.Day(today)
@@ -384,22 +407,14 @@ private fun AnalysisHeader(
                     else -> AnalysisPage.Month(currentMonth)
                 },
             )
-            ArrowButton(
-                latest.takeIf { it >= 0 && it != index },
-                stringResource(
-                    when {
-                        dayMode -> R.string.analysis_today
-                        yearMode -> R.string.analysis_this_year
-                        else -> R.string.analysis_this_month
-                    },
-                ),
-                rotation = 0f,
-                onGoTo = onGoTo,
-                icon = R.drawable.ph_caret_double_right,
-                // Narrower than the single carets (same icon size), and pulled in beside the right one.
-                width = JumpButtonWidth,
-                modifier = Modifier.offset(x = (-4).dp),
-            )
+            TextButton(
+                onClick = { onGoTo(latest) },
+                enabled = latest >= 0 && latest != index,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                modifier = Modifier.heightIn(min = 32.dp),
+            ) {
+                Text(stringResource(R.string.analysis_now), style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+            }
         }
         ModeSwitch(
             selected = when {
@@ -409,9 +424,18 @@ private fun AnalysisHeader(
             },
             targets = listOf(dayTarget, monthTarget, yearTarget),
             onSwitch = onSwitch,
-            modifier = Modifier.weight(1f, fill = false),
         )
     }
+}
+
+/**
+ * Where a double caret leads from [current]: a month away from a day, a year away from a month. A day
+ * the other month doesn't have becomes its last one (31/10 to 30/9). A year has no bigger step.
+ */
+private fun jumpTarget(current: AnalysisPage?, delta: Long): AnalysisPage? = when (current) {
+    is AnalysisPage.Day -> AnalysisPage.Day(dayKeyOf(dateOfDayKey(current.dayKey).plusMonths(delta)))
+    is AnalysisPage.Month -> AnalysisPage.Month(current.monthKey + 100 * delta.toInt())
+    else -> null
 }
 
 /**
@@ -445,33 +469,28 @@ private fun PeriodPickerDialog(current: AnalysisPage, pages: List<AnalysisPage>,
 }
 
 /**
- * Day / Month / Year. It is as wide as its labels when they fit in what the arrows and period leave,
- * and switches to the short ones ("Da/Mo/Ye") for good once one doesn't. [targets] are where each
- * segment leads; a null one is the mode shown, or a period with no page.
+ * Day / Month / Year, across the screen. [targets] are where each segment leads; a null one is the
+ * mode shown, or a period with no page.
  */
 @Composable
-private fun ModeSwitch(selected: Int, targets: List<AnalysisPage?>, onSwitch: (AnalysisPage) -> Unit, modifier: Modifier) {
-    val full = listOf(R.string.analysis_mode_day, R.string.analysis_mode_month, R.string.analysis_mode_year).map { stringResource(it) }
-    val short = listOf(R.string.analysis_mode_day_short, R.string.analysis_mode_month_short, R.string.analysis_mode_year_short).map { stringResource(it) }
-    var useShort by remember(full, LocalDensity.current.fontScale) { mutableStateOf(false) }
-    // 28dp at the default font, plus however much the label's line grows on a larger one.
-    val label = MaterialTheme.typography.labelMedium.lineHeight
+private fun ModeSwitch(selected: Int, targets: List<AnalysisPage?>, onSwitch: (AnalysisPage) -> Unit) {
+    val labels = listOf(R.string.analysis_mode_day, R.string.analysis_mode_month, R.string.analysis_mode_year).map { stringResource(it) }
+    // 32dp at the default font, plus however much the label's line grows on a larger one.
+    val label = MaterialTheme.typography.labelLarge.lineHeight
     val switchHeight = ModeSwitchHeight + with(LocalDensity.current) { label.toDp() } - label.value.dp
-    SingleChoiceSegmentedButtonRow(modifier = modifier.height(switchHeight)) {
-        full.indices.forEach { i ->
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().height(switchHeight)) {
+        labels.indices.forEach { i ->
             OutgoSegmentedButton(
                 selected = i == selected,
                 onClick = { targets[i]?.let(onSwitch) },
                 enabled = i == selected || targets[i] != null,
-                shape = SegmentedButtonDefaults.itemShape(i, full.size),
-                compactCheck = true,
+                shape = SegmentedButtonDefaults.itemShape(i, labels.size),
             ) {
                 Text(
-                    if (useShort) short[i] else full[i],
-                    style = MaterialTheme.typography.labelMedium,
+                    labels[i],
+                    style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     softWrap = false,
-                    onTextLayout = { if (it.hasVisualOverflow) useShort = true },
                     modifier = FullLine,
                 )
             }
@@ -479,35 +498,34 @@ private fun ModeSwitch(selected: Int, targets: List<AnalysisPage?>, onSwitch: (A
     }
 }
 
-
 /**
  * The switch's labels at their full line height: the button's 8dp vertical padding leaves less
- * than a line inside 28dp, which cut the descenders ("g" in "Tháng").
+ * than a line inside 32dp, which would cut the descenders ("g" in "Tháng").
  */
 private val FullLine = Modifier.wrapContentHeight(unbounded = true)
 
-/** 70% of a segmented button's 40dp height. */
-private val ModeSwitchHeight = 28.dp
+/** 80% of a segmented button's 40dp height. */
+private val ModeSwitchHeight = 32.dp
 
-/** The picker's one row: tall enough for the Month / Year switch. */
+/** The row of the arrows and the period. */
 private val HeaderRowHeight = 40.dp
 private val HeaderIconSize = 20.dp
+private val ArrowButtonWidth = 36.dp
 private val JumpButtonWidth = 28.dp
 
 @Composable
 private fun ArrowButton(
     target: Int?,
-    description: String,
+    description: String?,
     rotation: Float,
     onGoTo: (Int) -> Unit,
     @DrawableRes icon: Int = R.drawable.ph_caret_right,
-    width: Dp = HeaderRowHeight,
-    modifier: Modifier = Modifier,
+    width: Dp = ArrowButtonWidth,
 ) {
     IconButton(
         onClick = { target?.let(onGoTo) },
         enabled = target != null,
-        modifier = modifier.size(width, HeaderRowHeight).alpha(if (target != null) 1f else 0.3f),
+        modifier = Modifier.size(width, HeaderRowHeight).alpha(if (target != null) 1f else 0.3f),
     ) {
         Icon(
             painter = painterResource(icon),
@@ -519,8 +537,8 @@ private fun ArrowButton(
 
 // ------------------------------------------------------------------ chart list
 
-/** Space between the screen edge and a card; the card's own padding brings its content to 16dp. */
-private val PageGutter = 8.dp
+/** Space between the screen edge and a card; the card's own padding brings its content to 20dp. */
+private val PageGutter = 12.dp
 private val CardPadding = 8.dp
 private val CardShape = RoundedCornerShape(12.dp)
 

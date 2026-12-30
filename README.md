@@ -115,7 +115,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 
 **100+ charts to build your own dashboard**: 20 for a day, 48 for a month and 52 for a year. Pick the ones you care about and lay them out your way.
 
-- **One page per day, per month and per year.** Switch with **Day / Month / Year** and swipe between pages. Tap the date in the top bar to pick a day, month or year, or the double arrow to jump to today, this month or this year. Swipe right off December to reach that year's page.
+- **One page per day, per month and per year.** Switch with **Day / Month / Year** and swipe between pages. Tap the date in the top bar to pick a day, month or year, **Now** to jump to today, this month or this year, or a double arrow to move a whole month (days) or year (months). Swipe right off December to reach that year's page.
 - **Day page:** the day against the day before, income, expense and net hour by hour, category pies, every transaction of the day, transactions by hour, and each category's money added up hour by hour.
 - **Your own layout:** a page is a list of chart cards you arrange. Long-press a card to drag it. Drag it to the right edge to remove it (with **Undo**). **Add chart** at the bottom offers every chart, grouped and with icons. Press and hold one to read what it shows. A star marks the recommended ones. The layout is saved in the database, so it travels with backups.
 - **Settings behind a gear:** each chart's options (expense or income, amount or number of transactions, which account or category, what to hide) sit behind the **gear** in its top-right corner, so the chart itself stays clean.

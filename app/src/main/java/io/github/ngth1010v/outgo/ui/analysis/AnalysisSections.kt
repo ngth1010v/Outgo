@@ -756,6 +756,8 @@ private fun ShareRowItem(row: ShareRow, selection: AnalysisSelection, kind: Int,
                 row.share?.let { String.format(Locale.US, "%.2f%%", it * 100f) } ?: "—",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.width(4.dp))

@@ -238,14 +238,12 @@
     <string name="analysis_mode_month">Month</string>
     <string name="analysis_mode_year">Year</string>
     <string name="analysis_mode_day">Day</string>
-    <string name="analysis_mode_day_short">Da</string>
-    <string name="analysis_mode_month_short">Mo</string>
-    <string name="analysis_mode_year_short">Ye</string>
     <string name="analysis_previous_day">Previous day</string>
     <string name="analysis_next_day">Next day</string>
     <string name="analysis_pick_period">Choose a period</string>
     <string name="analysis_pick_year">Choose a year</string>
     <string name="analysis_today">Today</string>
+    <string name="analysis_now">Now</string>
     <string name="analysis_day_summary_title">Day summary</string>
     <string name="analysis_cmp_day_before">the day before</string>
     <string name="analysis_day_overview_running_title">Income, expense, net, by hour</string>
