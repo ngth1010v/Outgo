@@ -57,7 +57,12 @@ import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.NumberStyle
 import kotlinx.coroutines.launch
 import java.io.File
+import io.github.ngth1010v.outgo.util.DateTimePrefs
+import io.github.ngth1010v.outgo.util.formatDate
+import io.github.ngth1010v.outgo.util.formatTime
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Date
 import java.util.Locale
 
@@ -86,6 +91,8 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var showNumberStylePicker by remember { mutableStateOf(false) }
     var showDecimalsPicker by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
     var showFontPicker by remember { mutableStateOf(false) }
     var showOverflowPicker by remember { mutableStateOf(false) }
     var showLinesPicker by remember { mutableStateOf(false) }
@@ -98,6 +105,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
     val decimals by viewModel.decimals.collectAsStateWithLifecycle()
     val themeColor by viewModel.themeColor.collectAsStateWithLifecycle()
     val predictEnabled by viewModel.predictEnabled.collectAsStateWithLifecycle()
+    val clearAfterAdd by viewModel.clearAfterAdd.collectAsStateWithLifecycle()
     val predictMinConfidence by viewModel.predictMinConfidence.collectAsStateWithLifecycle()
 
     val exportSuccessTemplate = stringResource(R.string.backup_export_success)
@@ -182,7 +190,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
-            SectionLabel(stringResource(R.string.setting_section_numbers))
+            SectionLabel(stringResource(R.string.setting_section_formats))
             SettingRow(
                 title = stringResource(R.string.setting_currency),
                 subtitle = currency,
@@ -198,11 +206,27 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 subtitle = decimalsLabel(decimals, numberStyle),
                 onClick = { showDecimalsPicker = true },
             )
+            SettingRow(
+                title = stringResource(R.string.setting_date_format),
+                subtitle = dateFormatLabel(DateTimePrefs.monthFirst),
+                onClick = { showDatePicker = true },
+            )
+            SettingRow(
+                title = stringResource(R.string.setting_time_format),
+                subtitle = timeFormatLabel(DateTimePrefs.amPm),
+                onClick = { showTimePicker = true },
+            )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
-            SectionLabel(stringResource(R.string.setting_section_predict))
+            SectionLabel(stringResource(R.string.setting_section_autofill))
             PredictSettings(predictEnabled, predictMinConfidence, viewModel::setPredictEnabled, viewModel::setPredictMinConfidence)
+            SwitchRow(
+                stringResource(R.string.setting_clear_after_add),
+                stringResource(R.string.setting_clear_after_add_desc),
+                clearAfterAdd,
+                viewModel::setClearAfterAdd,
+            )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
@@ -327,6 +351,34 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
         )
     }
 
+    if (showDatePicker) {
+        OptionSheet(
+            title = stringResource(R.string.setting_date_format),
+            options = listOf(false, true),
+            selected = DateTimePrefs.monthFirst,
+            label = { dateFormatLabel(it) },
+            onSelect = { monthFirst ->
+                showDatePicker = false
+                viewModel.setMonthFirst(monthFirst)
+            },
+            onDismiss = { showDatePicker = false },
+        )
+    }
+
+    if (showTimePicker) {
+        OptionSheet(
+            title = stringResource(R.string.setting_time_format),
+            options = listOf(false, true),
+            selected = DateTimePrefs.amPm,
+            label = { timeFormatLabel(it) },
+            onSelect = { amPm ->
+                showTimePicker = false
+                viewModel.setAmPm(amPm)
+            },
+            onDismiss = { showTimePicker = false },
+        )
+    }
+
     if (showFontPicker) {
         OptionSheet(
             title = stringResource(R.string.setting_font_size),
@@ -441,6 +493,14 @@ private fun decimalsLabel(n: Int, style: NumberStyle): String =
 /** "1,234.56" written in [style], whatever the current one is. */
 private fun numberStyleSample(style: NumberStyle): String = "1${style.grouping}234${style.decimal}56"
 
+/** "dd/mm/yyyy (31/12/2026)": the sample's day can't be read as a month. */
+private fun dateFormatLabel(monthFirst: Boolean): String =
+    (if (monthFirst) "mm/dd/yyyy" else "dd/mm/yyyy") + " (" + formatDate(LocalDate.of(2026, 12, 31), monthFirst) + ")"
+
+/** "24h (14:30)", "AM/PM (2:30 PM)". */
+private fun timeFormatLabel(amPm: Boolean): String =
+    (if (amPm) "AM/PM" else "24h") + " (" + formatTime(LocalTime.of(14, 30), amPm) + ")"
+
 @Composable
 private fun LanguagePickerSheet(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     OptionSheet(stringResource(R.string.setting_language), LanguageOptions, selected, { languageLabel(it) }, onSelect, onDismiss)
@@ -477,22 +537,27 @@ private fun <T> OptionSheet(
     }
 }
 
-/** The Trade screen's predictions: on/off, and the confidence a prediction needs to show. */
 @Composable
-private fun PredictSettings(enabled: Boolean, minConfidence: Int, onEnabledChange: (Boolean) -> Unit, onMinConfidenceChange: (Int) -> Unit) {
+private fun SwitchRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onEnabledChange(!enabled) }
+            .clickable { onChange(!checked) }
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(stringResource(R.string.setting_predict), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.setting_predict_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = enabled, onCheckedChange = onEnabledChange)
+        Switch(checked = checked, onCheckedChange = onChange)
     }
+}
+
+/** The Trade screen's predictions: on/off, and the confidence a prediction needs to show. */
+@Composable
+private fun PredictSettings(enabled: Boolean, minConfidence: Int, onEnabledChange: (Boolean) -> Unit, onMinConfidenceChange: (Int) -> Unit) {
+    SwitchRow(stringResource(R.string.setting_predict), stringResource(R.string.setting_predict_desc), enabled, onEnabledChange)
     if (!enabled) return
     // Follows the finger; stored once let go.
     var value by remember(minConfidence) { mutableFloatStateOf(minConfidence.toFloat()) }

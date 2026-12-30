@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.DateTimePrefs
+import io.github.ngth1010v.outgo.util.formatHour
 import io.github.ngth1010v.outgo.ui.home.compactAmount
 import io.github.ngth1010v.outgo.ui.theme.ExpenseRed
 import io.github.ngth1010v.outgo.ui.theme.IncomeGreen
@@ -236,7 +238,7 @@ fun WeekHeatmap(
     val measurer = rememberTextMeasurer()
     val weekdays = stringArrayResource(R.array.weekday_abbrev)
     val rows = remember(weekdays.toList(), style) { weekdays.map { measurer.measure(it, style) } }
-    val slots = remember(style) { (0 until DAY_SLOTS).map { measurer.measure("${it * (24 / DAY_SLOTS)}h", style) } }
+    val slots = remember(style, DateTimePrefs.amPm) { (0 until DAY_SLOTS).map { measurer.measure(formatHour(it * (24 / DAY_SLOTS)), style) } }
     val labelW = (rows.maxOfOrNull { it.size.width } ?: 0)
     val bottomH = (slots.firstOrNull()?.size?.height ?: 0)
     val select by rememberUpdatedState(onSelect)

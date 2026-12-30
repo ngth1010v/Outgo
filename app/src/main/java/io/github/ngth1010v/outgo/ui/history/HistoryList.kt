@@ -52,6 +52,7 @@ import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.ThemePrefs
 import io.github.ngth1010v.outgo.util.formatDayHeader
 import io.github.ngth1010v.outgo.util.formatTime
+import io.github.ngth1010v.outgo.ui.analysis.dateOfDayKey
 import io.github.ngth1010v.outgo.ui.analysis.dayKeyOf
 import java.time.Instant
 import java.time.ZoneId
@@ -62,7 +63,7 @@ sealed interface HistoryListItem {
      * [type] is the day's one trade type, or [MIXED]: then [total] is what came in minus what went out.
      * [dayKey] is the day, `yyyyMMdd` local time (Analysis' day page).
      */
-    data class Header(val dayLabel: String, val total: Long, val type: Int, val dayKey: Int) : HistoryListItem
+    data class Header(val total: Long, val type: Int, val dayKey: Int) : HistoryListItem
     data class Row(val trade: TradeEntity) : HistoryListItem
 
     companion object {
@@ -72,16 +73,16 @@ sealed interface HistoryListItem {
 
 internal fun buildHistoryItems(trades: List<TradeEntity>): List<HistoryListItem> {
     val out = mutableListOf<HistoryListItem>()
-    val days = trades.map { formatDayHeader(it.occurredAt) }
+    val zone = ZoneId.systemDefault()
+    val days = trades.map { dayKeyOf(Instant.ofEpochMilli(it.occurredAt).atZone(zone).toLocalDate()) }
     var start = 0
     while (start < trades.size) {
         var end = start
         while (end < trades.size && days[end] == days[start]) end++
         val day = trades.subList(start, end)
         val type = day.first().type
-        val dayKey = dayKeyOf(Instant.ofEpochMilli(day.first().occurredAt).atZone(ZoneId.systemDefault()).toLocalDate())
         out += if (day.all { it.type == type }) {
-            HistoryListItem.Header(days[start], day.sumOf { it.amount }, type, dayKey)
+            HistoryListItem.Header(day.sumOf { it.amount }, type, days[start])
         } else {
             // Transfers only move money between accounts: they leave the day's net alone.
             val net = day.sumOf {
@@ -91,7 +92,7 @@ internal fun buildHistoryItems(trades: List<TradeEntity>): List<HistoryListItem>
                     else -> -it.amount
                 }
             }
-            HistoryListItem.Header(days[start], net, HistoryListItem.MIXED, dayKey)
+            HistoryListItem.Header(net, HistoryListItem.MIXED, days[start])
         }
         day.forEach { out += HistoryListItem.Row(it) }
         start = end
@@ -140,7 +141,7 @@ internal fun LazyListScope.historyItems(
 }
 
 internal fun historyItemKey(item: HistoryListItem): String = when (item) {
-    is HistoryListItem.Header -> "h_${item.dayLabel}"
+    is HistoryListItem.Header -> "h_${item.dayKey}"
     is HistoryListItem.Row -> "r_${item.trade.id}"
 }
 
@@ -175,7 +176,7 @@ internal fun HistoryItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                item.dayLabel,
+                formatDayHeader(dateOfDayKey(item.dayKey)),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),

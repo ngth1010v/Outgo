@@ -249,6 +249,7 @@ class TradeViewModel(
     private var savedHistory: List<TradeEntity> = emptyList()
     private var categories: Map<Long, CategoryEntity> = emptyMap()
     private var predictEnabled = false
+    private var clearAfterAdd = false
     private var minConfidence = SettingRepository.DEFAULT_PREDICT_MIN_CONFIDENCE
 
     /** Every change goes through here, so [state] follows [raw] in the same call (a text field needs that). */
@@ -276,6 +277,7 @@ class TradeViewModel(
         }
 
         if (editingTradeId == null && editingDraftId == null) {
+            viewModelScope.launch { settingRepository.observeClearAfterAdd().collect { clearAfterAdd = it } }
             viewModelScope.launch {
                 combine(draftStore.drafts, appModeRepository.observeSimple()) { list, simple -> list.shownIn(simple).size }
                     .collect { count -> edit { it.copy(draftCount = count) } }
@@ -712,25 +714,26 @@ class TradeViewModel(
     fun clean() {
         if (raw.isEditing) return
         lastCleaned = raw
-        edit {
-            it.copy(
-                amount = 0,
-                selectedCategory = null,
-                selectedParentCategory = null,
-                selectedAccountId = null,
-                selectedToAccountId = null,
-                occurredAt = System.currentTimeMillis(),
-                occurredAtPicked = false,
-                note = "",
-                budgetExempt = false,
-                savingExempt = false,
-                toBudget = null,
-                showErrors = false,
-                touched = emptySet(),
-            )
-        }
+        edit { it.blank() }
         _events.tryEmit(TradeEvent.Cleaned)
     }
+
+    /** Every field empty, the date and time now; the type stays. */
+    private fun TradeUiState.blank() = copy(
+        amount = 0,
+        selectedCategory = null,
+        selectedParentCategory = null,
+        selectedAccountId = null,
+        selectedToAccountId = null,
+        occurredAt = System.currentTimeMillis(),
+        occurredAtPicked = false,
+        note = "",
+        budgetExempt = false,
+        savingExempt = false,
+        toBudget = null,
+        showErrors = false,
+        touched = emptySet(),
+    )
 
     fun undoClean() {
         lastCleaned?.let(::restoreForm)
@@ -787,12 +790,14 @@ class TradeViewModel(
     }
 
     /**
-     * After a save: only the amount and note clear. The type, category, accounts and a picked
+     * After a save: the whole form clears with [clearAfterAdd], else only the amount and note. The type, category, accounts and a picked
      * date/time stay for the next entry (e.g. several of yesterday's); the view model lives as long
      * as the process, so a fresh start of the app begins from a blank form.
      */
     private fun resetForm(reloadPickers: Boolean = true) {
-        edit { it.copy(amount = 0, note = "", showErrors = false, touched = it.touched - PredictField.NOTE) }
+        edit {
+            if (clearAfterAdd) it.blank() else it.copy(amount = 0, note = "", showErrors = false, touched = it.touched - PredictField.NOTE)
+        }
         if (reloadPickers) viewModelScope.launch { loadPickers() }
     }
 }

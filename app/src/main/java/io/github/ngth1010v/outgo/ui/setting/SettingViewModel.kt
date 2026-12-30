@@ -45,6 +45,21 @@ class SettingViewModel(
     val predictMinConfidence: StateFlow<Int> = settingRepository.observePredictMinConfidence()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingRepository.DEFAULT_PREDICT_MIN_CONFIDENCE)
 
+    val clearAfterAdd: StateFlow<Boolean> = settingRepository.observeClearAfterAdd()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setClearAfterAdd(on: Boolean) {
+        viewModelScope.launch { settingRepository.setClearAfterAdd(on) }
+    }
+
+    fun setMonthFirst(on: Boolean) {
+        viewModelScope.launch { settingRepository.setMonthFirst(on) }
+    }
+
+    fun setAmPm(on: Boolean) {
+        viewModelScope.launch { settingRepository.setAmPm(on) }
+    }
+
     /** The theme color, or null for the phone's colors. */
     val themeColor: StateFlow<Int?> = settingRepository.observeThemeColor()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePrefs.color)

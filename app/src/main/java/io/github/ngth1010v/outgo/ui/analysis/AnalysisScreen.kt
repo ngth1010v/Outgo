@@ -99,6 +99,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.ngth1010v.outgo.R
+import io.github.ngth1010v.outgo.util.DateTimePrefs
+import io.github.ngth1010v.outgo.util.formatDate
+import io.github.ngth1010v.outgo.util.formatHour
 import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.component.reorderableItem
@@ -373,7 +376,7 @@ private fun AnalysisHeader(
             }
             Text(
                 when (current) {
-                    is AnalysisPage.Day -> String.format(Locale.US, "%02d/%02d/%d", current.dayKey % 100, current.dayKey / 100 % 100, current.year)
+                    is AnalysisPage.Day -> formatDate(dateOfDayKey(current.dayKey))
                     is AnalysisPage.Month -> String.format(Locale.US, "%02d/%d", current.monthKey % 100, current.year)
                     else -> year.toString()
                 },
@@ -1257,7 +1260,7 @@ private fun DayPage(
     LoadTradesAfterFirstFrame(page, viewModel)
 
     val cards = state.layouts[LayoutSlot.DAY] ?: return
-    val hours = remember { (0 until HOURS_PER_DAY).map { if (it % 6 == 0) "${it}h" else "" } }
+    val hours = remember(DateTimePrefs.amPm) { (0 until HOURS_PER_DAY).map(::formatHour) }
     ChartList(page.key, LayoutSlot.DAY, cards, state, listState, viewModel, onDeleted) { card, height ->
         val base = card.type.base ?: card.type
         when {

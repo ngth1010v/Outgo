@@ -305,7 +305,7 @@
 
     <!-- Settings -->
     <string name="setting_section_display">Display</string>
-    <string name="setting_section_numbers">Currency and numbers</string>
+    <string name="setting_section_formats">Formats</string>
     <string name="setting_font_size">Font size</string>
     <string name="setting_text_overflow">Long names and notes</string>
     <string name="setting_text_overflow_cut">Cut with “…”</string>
@@ -314,6 +314,8 @@
     <string name="setting_max_lines_unlimited">Unlimited</string>
     <string name="setting_language">Language</string>
     <string name="setting_currency">Currency</string>
+    <string name="setting_date_format">Date</string>
+    <string name="setting_time_format">Time</string>
     <string name="setting_number_format">Number format</string>
     <string name="setting_decimals">Decimal places</string>
     <string name="setting_currency_custom">Custom symbol</string>
@@ -703,11 +705,13 @@
     <string name="analysis_info_budget_reached_meaning">Dots far to the left mean the money runs out early in the month. The newest month is the large, ringed dot; older months are paler. Avg is the usual day; a dash means it never went over.</string>
     <string name="analysis_info_budget_reached_how">Scroll inside the card for more budgets. A month the budget was off or stayed under its limit has no dot.</string>
     <string name="trade_note_accept">Use suggestion</string>
-    <string name="setting_section_predict">Prediction</string>
+    <string name="setting_section_autofill">Autofill</string>
     <string name="setting_predict">Predict transaction</string>
     <string name="setting_predict_desc">When adding a transaction, empty fields are guessed from past transactions and shown faded. They are saved as shown; tap a field to clear its guess.</string>
     <string name="setting_predict_confidence">Minimum confidence: %1$d%%</string>
     <string name="setting_predict_confidence_desc">Lower shows more guesses, higher shows only sure ones.</string>
+    <string name="setting_clear_after_add">Clear the form after adding</string>
+    <string name="setting_clear_after_add_desc">On: every field is emptied, ready for a new transaction. Off: only the amount and note are, so you can add similar ones quickly.</string>
     <!-- Analysis: year page -->
     <string name="analysis_year_summary_title">Year summary</string>
     <string name="analysis_year_overview_running_title">Income, expense, net, year</string>
@@ -908,7 +912,7 @@
     <string name="guide_draft_2_text">4. Add the other transactions the same way.\n5. Tap Draft (n) ›. Tap a row to edit it, or x to remove it. Impact shows the effect on this month\'s budgets and savings.\n6. Tap Save to history to save them all.\nDrafts are lost when the app is closed, so save them first.</string>
     <string name="guide_predict_title">Why are some fields already filled in, but faded?</string>
     <string name="guide_predict_text">Outgo guesses the empty fields from your past transactions. A faded value is saved as shown. Tap the field to clear the guess.</string>
-    <string name="guide_predict_setting_text">1. Tap the Settings icon (the gear) in the bottom bar.\n2. Under Prediction, turn guesses off. While they are on, you can also set how sure a guess must be.</string>
+    <string name="guide_predict_setting_text">1. Tap the Settings icon (the gear) in the bottom bar.\n2. Under Autofill, turn guesses off. While they are on, you can also set how sure a guess must be.</string>
     <string name="guide_exempt_title">How do I keep an expense out of my budgets?</string>
     <string name="guide_exempt_text">1. Tap the + icon in the bottom bar.\n2. Fill in the expense.\n3. Turn on Don\'t count toward budgets. It appears when the category, or its parent category, has a budget.\n4. Tap Save. The expense still shows in Analysis\' category charts.</string>
     <string name="guide_accounts_title">How do I add accounts and subaccounts?</string>

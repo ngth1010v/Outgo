@@ -57,7 +57,10 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import io.github.ngth1010v.outgo.util.DateTimePrefs
+import io.github.ngth1010v.outgo.util.formatHour
+import io.github.ngth1010v.outgo.util.formatShortDateTime
+import io.github.ngth1010v.outgo.util.formatTime
 
 /**
  * The cards of the Trades, Savings and Budgets groups. Like the other cards, each one's height is
@@ -347,7 +350,7 @@ private fun CalendarCard(card: ChartCard, data: TradesInsightUi, state: Analysis
                 val dayTrades = remember(data, card.mode, day) {
                     data.trades.filter { card.mode.takes(it.type) && Instant.ofEpochMilli(it.occurredAt).atZone(zone).toLocalDate() == date }.sortedBy { it.occurredAt }
                 }
-                TradeList(dayTrades, state, actions, TimeOnly, ranked = false, modifier = Modifier.weight(1f))
+                TradeList(dayTrades, state, actions, ::formatTime, ranked = false, modifier = Modifier.weight(1f))
             }
         } else {
             val busiest = values.indices.maxByOrNull { kotlin.math.abs(values[it]) }?.takeIf { values[it] != 0L }
@@ -378,7 +381,7 @@ private fun WeekCard(card: ChartCard, data: TradesInsightUi, animate: Boolean) {
     fun slotName(i: Int): String {
         val hours = 24 / DAY_SLOTS
         val slot = i % DAY_SLOTS
-        return "${weekdays[i / DAY_SLOTS]} ${slot * hours}h–${(slot + 1) * hours}h"
+        return "${weekdays[i / DAY_SLOTS]} ${formatHour(slot * hours)}–${formatHour((slot + 1) * hours)}"
     }
     Column(modifier = fullscreenBox(full), verticalArrangement = Arrangement.spacedBy(GapDp)) {
         WeekHeatmap(
@@ -453,19 +456,16 @@ private fun BarRow(
     }
 }
 
-private val TimeOnly = DateTimeFormatter.ofPattern("HH:mm")
-
 /**
  * [list] as rows that open the trade's editor: category, [time] (and note), signed amount, over a
  * bar of its share of the largest. Scrolls inside [modifier]'s box.
  */
 @Composable
-private fun TradeList(list: List<TradeSlim>, state: AnalysisUiState, actions: InsightActions, time: DateTimeFormatter, ranked: Boolean, modifier: Modifier) {
+private fun TradeList(list: List<TradeSlim>, state: AnalysisUiState, actions: InsightActions, time: (Long) -> String, ranked: Boolean, modifier: Modifier) {
     val categories = remember(state.expenseTree, state.incomeTree) {
         (state.expenseTree + state.incomeTree).flatMap { listOf(it) + it.children }.associateBy { it.id }
     }
     val largest = (list.maxOfOrNull { it.amount } ?: 0L).coerceAtLeast(1L)
-    val zone = ZoneId.systemDefault()
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         list.forEachIndexed { i, t ->
             val category = t.categoryId?.let { categories[it] }
@@ -477,7 +477,7 @@ private fun TradeList(list: List<TradeSlim>, state: AnalysisUiState, actions: In
                 Column(modifier = Modifier.weight(1f)) {
                     Text(category?.name.orEmpty(), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOfNotNull(Instant.ofEpochMilli(t.occurredAt).atZone(zone).format(time), t.note?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                        listOfNotNull(time(t.occurredAt), t.note?.takeIf { it.isNotBlank() }).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = ThemePrefs.nameLines,
@@ -532,7 +532,7 @@ private fun SizesCard(card: ChartCard, data: TradesInsightUi, state: AnalysisUiS
                 DetailLine(stringResource(R.string.analysis_day_detail, labels[bucket], Money.format(buckets.sums[bucket]), trades(buckets.counts[bucket])))
                 // data.trades is already largest first.
                 val list = remember(data, card.mode, buckets, bucket) { data.trades.filter { card.mode.takes(it.type) && it.amount > 0 && buckets.bucketOf(it.amount) == bucket } }
-                TradeList(list, state, actions, TopDate, ranked = true, modifier = Modifier.weight(1f))
+                TradeList(list, state, actions, ::formatShortDateTime, ranked = true, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -548,8 +548,6 @@ fun ProvideInsightFormats(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(LocalTrades provides format, content = content)
 }
 
-private val TopDate = DateTimeFormatter.ofPattern("dd/MM HH:mm")
-
 @Composable
 private fun TopCard(card: ChartCard, data: TradesInsightUi, state: AnalysisUiState, actions: InsightActions) {
     // A day lists all of its trades; a month or year its largest.
@@ -558,7 +556,7 @@ private fun TopCard(card: ChartCard, data: TradesInsightUi, state: AnalysisUiSta
     }
     val height = listHeight(TopRowHeight * TOP_ROWS_SHOWN)
     if (top.isEmpty()) return Empty(height = height)
-    TradeList(top, state, actions, if (card.type == ChartType.DAY_TRADE_TOP) TimeOnly else TopDate, ranked = true, modifier = Modifier.height(height))
+    TradeList(top, state, actions, if (card.type == ChartType.DAY_TRADE_TOP) ::formatTime else ::formatShortDateTime, ranked = true, modifier = Modifier.height(height))
 }
 
 @Composable
@@ -606,7 +604,7 @@ private fun HoursCard(card: ChartCard, data: TradesInsightUi, animate: Boolean) 
         data.hours.map { if (card.mode == AnalysisMode.ALL) it.expense + it.income else it.value(card.mode) }
     }
     // Every 6th hour named, or 24 labels crowd each other.
-    val labels = remember { (0 until HOURS_PER_DAY).map { if (it % 6 == 0) "${it}h" else "" } }
+    val labels = remember(DateTimePrefs.amPm) { (0 until HOURS_PER_DAY).map { if (it % 6 == 0) formatHour(it) else "" } }
     val unitNames = units()
     val tradesFormat = LocalTrades.current
     val totalLabel = stringResource(R.string.analysis_col_total)
@@ -620,7 +618,7 @@ private fun HoursCard(card: ChartCard, data: TradesInsightUi, animate: Boolean) 
             barColor,
             lineColor,
             barText = { if (it == 0L) "" else it.toString() },
-            describe = { i -> listOf("${i}h: " + tradesFormat(counts[i].toInt()), totalLabel + ": " + compactAmount(amounts[i], unitNames)) },
+            describe = { i -> listOf(formatHour(i) + ": " + tradesFormat(counts[i].toInt()), totalLabel + ": " + compactAmount(amounts[i], unitNames)) },
             progress = introProgress(animate),
             modifier = Modifier.fillMaxWidth().height(BalanceHeight),
         )

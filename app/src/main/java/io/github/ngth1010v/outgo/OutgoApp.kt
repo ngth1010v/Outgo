@@ -6,6 +6,7 @@ import io.github.ngth1010v.outgo.di.AppContainer
 import io.github.ngth1010v.outgo.util.AppMode
 import io.github.ngth1010v.outgo.util.LocalePrefs
 import io.github.ngth1010v.outgo.util.CurrencyPrefs
+import io.github.ngth1010v.outgo.util.DateTimePrefs
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.ThemePrefs
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,7 @@ class OutgoApp : Application() {
         Money.style = CurrencyPrefs.getNumberStyle(this)
         Money.decimals = CurrencyPrefs.getDecimals(this)
         ThemePrefs.load(this)
+        DateTimePrefs.load(this)
         AppMode.load(this)
 
         // Kick off opening the database on a background thread right away so it's
@@ -56,6 +58,8 @@ class OutgoApp : Application() {
             launch { container.settingRepository.observeThemeMode().collect { ThemePrefs.saveMode(this@OutgoApp, it) } }
             launch { container.settingRepository.observeFontPercent().collect { ThemePrefs.saveFontPercent(this@OutgoApp, it) } }
             launch { container.settingRepository.observeNameLines().collect { ThemePrefs.saveNameLines(this@OutgoApp, it) } }
+            launch { container.settingRepository.observeMonthFirst().collect { DateTimePrefs.saveMonthFirst(this@OutgoApp, it) } }
+            launch { container.settingRepository.observeAmPm().collect { DateTimePrefs.saveAmPm(this@OutgoApp, it) } }
             container.settingRepository.observeCurrency().collect { Money.symbol = it }
         }
     }

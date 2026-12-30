@@ -137,6 +137,7 @@ import io.github.ngth1010v.outgo.ui.component.rememberSwipeLevel
 import io.github.ngth1010v.outgo.ui.component.swipeNeighbor
 import io.github.ngth1010v.outgo.ui.component.swipeShift
 import io.github.ngth1010v.outgo.ui.component.swipeStep
+import io.github.ngth1010v.outgo.util.DateTimePrefs
 import io.github.ngth1010v.outgo.util.formatDate
 import io.github.ngth1010v.outgo.util.formatTime
 import kotlinx.coroutines.delay
@@ -1257,7 +1258,7 @@ private fun DateTimeRow(occurredAt: Long, onDateChange: (Long) -> Unit, onTimeCh
         OutlineBox(
             text = formatDate(occurredAt),
             icon = R.drawable.ph_calendar_blank,
-            // 6/4: "dd/MM/yyyy" is twice as long as "HH:mm".
+            // 6/4: a date is longer than a time, "2:30 PM" too.
             modifier = Modifier.weight(6f),
             onClick = {
                 val cal = Calendar.getInstance().apply { timeInMillis = occurredAt }
@@ -1284,7 +1285,7 @@ private fun DateTimeRow(occurredAt: Long, onDateChange: (Long) -> Unit, onTimeCh
                     { _, hour, minute -> onTimeChange(hour, minute) },
                     cal.get(Calendar.HOUR_OF_DAY),
                     cal.get(Calendar.MINUTE),
-                    true,
+                    !DateTimePrefs.amPm,
                 ).show()
             },
         )

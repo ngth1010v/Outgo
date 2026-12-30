@@ -296,7 +296,7 @@
     <string name="analysis_cmp_same">Bằng %1$s</string>
 
     <string name="setting_section_display">Hiển thị</string>
-    <string name="setting_section_numbers">Tiền tệ và số</string>
+    <string name="setting_section_formats">Định dạng</string>
     <string name="setting_font_size">Cỡ chữ</string>
     <string name="setting_text_overflow">Tên và ghi chú dài</string>
     <string name="setting_text_overflow_cut">Cắt bớt bằng “…”</string>
@@ -305,6 +305,8 @@
     <string name="setting_max_lines_unlimited">Không giới hạn</string>
     <string name="setting_language">Ngôn ngữ</string>
     <string name="setting_currency">Tiền tệ</string>
+    <string name="setting_date_format">Ngày</string>
+    <string name="setting_time_format">Giờ</string>
     <string name="setting_number_format">Định dạng số</string>
     <string name="setting_decimals">Số chữ số thập phân</string>
     <string name="setting_currency_custom">Ký hiệu tự chọn</string>
@@ -689,11 +691,13 @@
     <string name="analysis_info_budget_reached_meaning">Chấm càng về bên trái nghĩa là tiền hết càng sớm trong tháng. Tháng mới nhất là chấm lớn có viền; các tháng cũ nhạt dần. Cột TB là ngày thường bị vượt; dấu gạch nghĩa là chưa từng vượt.</string>
     <string name="analysis_info_budget_reached_how">Cuộn bên trong thẻ để xem thêm ngân sách. Tháng ngân sách tắt hoặc không bị vượt thì không có chấm.</string>
     <string name="trade_note_accept">Dùng gợi ý</string>
-    <string name="setting_section_predict">Dự đoán</string>
+    <string name="setting_section_autofill">Tự động điền</string>
     <string name="setting_predict">Dự đoán giao dịch</string>
     <string name="setting_predict_desc">Khi thêm giao dịch, các ô còn trống được đoán từ giao dịch cũ và hiển thị mờ. Giá trị mờ sẽ được lưu như hiển thị; chạm vào ô để xoá gợi ý.</string>
     <string name="setting_predict_confidence">Độ tin cậy tối thiểu: %1$d%%</string>
     <string name="setting_predict_confidence_desc">Thấp hơn: nhiều gợi ý hơn. Cao hơn: chỉ gợi ý chắc chắn.</string>
+    <string name="setting_clear_after_add">Xoá biểu mẫu sau khi thêm</string>
+    <string name="setting_clear_after_add_desc">Bật: xoá mọi ô để nhập giao dịch mới. Tắt: chỉ xoá số tiền và ghi chú, tiện thêm nhanh các giao dịch tương tự.</string>
     <!-- Analysis: year page -->
     <string name="analysis_year_summary_title">Tổng quan năm</string>
     <string name="analysis_year_overview_running_title">Thu, chi, còn lại trong năm</string>
@@ -889,7 +893,7 @@
     <string name="guide_draft_2_text">4. Thêm các giao dịch khác theo cách tương tự.\n5. Bấm Nháp (n) ›. Chạm vào một dòng để sửa, bấm x để xoá. Ảnh hưởng cho biết ngân sách và tiết kiệm tháng này thay đổi thế nào.\n6. Bấm Lưu vào lịch sử để lưu tất cả.\nNháp sẽ mất khi tắt app, nên hãy lưu trước.</string>
     <string name="guide_predict_title">Vì sao có ô đã điền sẵn và bị mờ?</string>
     <string name="guide_predict_text">Outgo đoán các ô còn trống dựa trên giao dịch cũ. Giá trị mờ sẽ được lưu như hiển thị. Chạm vào ô để xoá gợi ý.</string>
-    <string name="guide_predict_setting_text">1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Ở mục Dự đoán, tắt gợi ý nếu không cần. Khi đang bật, bạn có thể đặt thêm độ tin cậy tối thiểu.</string>
+    <string name="guide_predict_setting_text">1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Ở mục Tự động điền, tắt gợi ý nếu không cần. Khi đang bật, bạn có thể đặt thêm độ tin cậy tối thiểu.</string>
     <string name="guide_exempt_title">Làm sao để một khoản chi không tính vào ngân sách?</string>
     <string name="guide_exempt_text">1. Bấm icon dấu + ở thanh dưới cùng.\n2. Nhập khoản chi.\n3. Bật Không tính vào ngân sách. Công tắc hiện khi danh mục đó hoặc danh mục cha có ngân sách.\n4. Bấm Lưu. Khoản chi vẫn có trong các biểu đồ danh mục ở Phân tích.</string>
     <string name="guide_accounts_title">Làm sao để thêm tài khoản và tài khoản con?</string>

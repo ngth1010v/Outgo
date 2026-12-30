@@ -34,6 +34,12 @@ object SettingKeys {
     /** Decimals every amount is written with, "0" to "2". Absent means [io.github.ngth1010v.outgo.util.Money.DEFAULT_DECIMALS]. */
     const val DECIMALS = "decimals"
 
+    /** "mdy" for mm/dd/yyyy. Absent means "dmy", dd/mm/yyyy (see [io.github.ngth1010v.outgo.util.DateTimePrefs]). */
+    const val DATE_FORMAT = "date_format"
+
+    /** "12h" for AM/PM. Absent means "24h". */
+    const val TIME_FORMAT = "time_format"
+
     /**
      * "1" while Home's available-balance figure is masked. Stored as "hidden" rather than
      * "visible" so an absent row — every pre-existing database and backup — means shown.
@@ -71,6 +77,9 @@ object SettingKeys {
 
     /** Lowest confidence, in percent, a Trade screen prediction needs to show. Absent row means 60. */
     const val PREDICT_MIN_CONFIDENCE = "predict_min_confidence"
+
+    /** "1" to blank the whole Trade form after adding a transaction. Absent row clears only the amount and note. */
+    const val CLEAR_AFTER_ADD = "clear_after_add"
 
     /**
      * "1" until the first-launch tour has opened. Only a new database gets the row, so an absent one

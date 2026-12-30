@@ -5,6 +5,7 @@ import io.github.ngth1010v.outgo.data.db.dao.SettingDao
 import io.github.ngth1010v.outgo.data.db.entity.SettingEntity
 import io.github.ngth1010v.outgo.data.db.entity.SettingKeys
 import io.github.ngth1010v.outgo.util.CurrencyPrefs
+import io.github.ngth1010v.outgo.util.DateTimePrefs
 import io.github.ngth1010v.outgo.util.LocalePrefs
 import io.github.ngth1010v.outgo.util.Money
 import io.github.ngth1010v.outgo.util.NumberStyle
@@ -46,6 +47,22 @@ class SettingRepository(private val context: Context, private val settingDao: Se
     suspend fun setDecimals(decimals: Int) {
         settingDao.set(SettingEntity(SettingKeys.DECIMALS, decimals.toString()))
         CurrencyPrefs.setDecimals(context, decimals)
+    }
+
+    /** See [DateTimePrefs.monthFirst]. */
+    fun observeMonthFirst(): Flow<Boolean> = settingDao.observe(SettingKeys.DATE_FORMAT).map { it == "mdy" }
+
+    suspend fun setMonthFirst(on: Boolean) {
+        DateTimePrefs.monthFirst = on
+        settingDao.set(SettingEntity(SettingKeys.DATE_FORMAT, if (on) "mdy" else "dmy"))
+    }
+
+    /** See [DateTimePrefs.amPm]. */
+    fun observeAmPm(): Flow<Boolean> = settingDao.observe(SettingKeys.TIME_FORMAT).map { it == "12h" }
+
+    suspend fun setAmPm(on: Boolean) {
+        DateTimePrefs.amPm = on
+        settingDao.set(SettingEntity(SettingKeys.TIME_FORMAT, if (on) "12h" else "24h"))
     }
 
     /** The chosen theme color (ARGB), or null to follow the phone's colors. */
@@ -125,6 +142,11 @@ class SettingRepository(private val context: Context, private val settingDao: Se
 
     suspend fun setPredictMinConfidence(percent: Int) =
         settingDao.set(SettingEntity(SettingKeys.PREDICT_MIN_CONFIDENCE, percent.toString()))
+
+    /** Whether adding a transaction blanks the whole Trade form, not only the amount and note. */
+    fun observeClearAfterAdd(): Flow<Boolean> = settingDao.observe(SettingKeys.CLEAR_AFTER_ADD).map { it == "1" }
+
+    suspend fun setClearAfterAdd(on: Boolean) = setFlag(SettingKeys.CLEAR_AFTER_ADD, on)
 
     /** True once, on a fresh install: the first-launch tour should open now (see [SettingKeys.TOUR_PENDING]). */
     suspend fun takeTourPending(): Boolean {

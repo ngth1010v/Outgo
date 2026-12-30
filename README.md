@@ -49,7 +49,7 @@ Type the amount, tap a category, save. That's it.
 - **Smart category grid:** one card holds two rows: your 5 most recent categories and your 5 most used. Most entries need one tap. **All ›** opens the full list, which you can search.
 - **Predictions:** empty fields are guessed from your past transactions and shown faded. Tap a field to clear its guess. You can turn this off or set how sure a guess must be.
 - **Quick picks for transfers:** a transfer shows a **From account** row and a **To account** row, each with 5 accounts, the ones you last used first. **All ›** opens the full list. **From budget** and **To budget** share one row.
-- Pick the account, date, time and an optional note. After **Save** the form resets, and a snackbar offers **Undo**. Swipe the snackbar away to dismiss it.
+- Pick the account, date, time and an optional note. After **Save** the amount and note clear (or the whole form, with **Settings → Autofill → Clear the form after adding**), and a snackbar offers **Undo**. Swipe the snackbar away to dismiss it.
 - The round red **Clean** button next to **Add to draft** and **Save** clears the whole form, with **Undo**.
 - The amount cursor goes where you tap, so you can fix one digit in the middle of a number.
 
