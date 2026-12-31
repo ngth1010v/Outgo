@@ -79,7 +79,12 @@ object ThemePrefs {
      */
     fun wrapFont(context: Context): Context {
         if (fontPercent == FONT_SYSTEM) return context
-        return context.createConfigurationContext(Configuration().apply { fontScale = fontPercent / 100f })
+        val config = Configuration().apply {
+            // This override replaces the one LocalePrefs.wrap made, so it carries the picked language on.
+            setLocales(context.resources.configuration.locales)
+            fontScale = fontPercent / 100f
+        }
+        return context.createConfigurationContext(config)
     }
 
     fun saveMode(context: Context, value: String) {
