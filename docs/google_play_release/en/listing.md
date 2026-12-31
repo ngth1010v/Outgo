@@ -58,7 +58,7 @@ ACCOUNTS AND SAVINGS
 
 HISTORY
 • See every transaction grouped by day, with daily totals.
-• Filter by type, account, category, date, amount or note.
+• Filter by type, date, amount, note, and as many accounts and categories as you like.
 • Tap a transaction to edit it (even its type) or delete it, or swipe it or long-press it for a quick menu. Automatic transfers follow their budget's settings.
 • Select several transactions and delete them together.
 
@@ -66,7 +66,7 @@ MADE TO FIT YOU
 • Create your own categories and subcategories, with colors and 253 built-in icons, or import your own PNG icons.
 • Drag accounts and categories to reorder them.
 • Choose from 20 common currency symbols or type your own, then set the number format and decimal places. Date and time formats are yours to choose too. Outgo uses one currency symbol and does not convert currencies.
-• Pick a theme color from the palette or mix your own, turn dark mode on or off, and choose the font size.
+• Pick a theme color from the palette or mix your own, turn dark mode on or off, choose the font size, and turn animations off if you like.
 • Use the app in English or Vietnamese.
 • Step-by-step picture guides are built in.
 
@@ -82,18 +82,19 @@ Questions or ideas? Write to nguyenthinh1010v@gmail.com
 
 ## Release notes (max 500 characters)
 
-Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 6.0.0, so update them for each new version.
+Play Console > Test and release > your release > Release notes. Paste this between the `<en-US>` and `</en-US>` tags. These notes are for version 6.1.0, so update them for each new version.
 
 ```
-What's new in 6.0.0 (since 5.6.0)
+What's new in 6.1.0 (since 5.6.0)
 
-• Simple mode: only expenses and budgets. Switch to expert mode at any time in Settings
+• Simple mode: only expenses and budgets. Switch any time in Settings
 • Analysis has a Day mode, a clearer header and a Now button
-• Tap the date in Analysis to pick a period, or a day in History to analyze it
-• Choose the font size, how long names show, and date and time formats
-• Option to clear the whole form after adding
+• Tap a day in History to analyze it
+• Filter History by several accounts and categories
+• Set the font size, long names, and date and time formats
+• Smoother animations, and a switch to turn them off
+• Tap a picked category or transfer account again to clear it
 • Drop an account or category on the red edge to delete it
-• The app now stays in portrait
 ```
 
 ## App category

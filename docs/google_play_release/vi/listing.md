@@ -58,7 +58,7 @@ TÀI KHOẢN VÀ TIẾT KIỆM
 
 LỊCH SỬ
 • Xem mọi giao dịch theo từng ngày, kèm tổng của mỗi ngày.
-• Lọc theo loại, tài khoản, danh mục, ngày, số tiền hoặc ghi chú.
+• Lọc theo loại, ngày, số tiền, ghi chú, và nhiều tài khoản, danh mục cùng lúc.
 • Chạm vào giao dịch để sửa (kể cả loại giao dịch) hoặc xóa, hoặc vuốt hay nhấn giữ để mở nhanh menu. Các giao dịch chuyển khoản tự động sẽ theo cài đặt ngân sách của chúng.
 • Chọn nhiều giao dịch và xóa cùng một lúc.
 
@@ -66,7 +66,7 @@ TÙY CHỈNH THEO Ý BẠN
 • Tự tạo danh mục và danh mục con với màu sắc riêng và 253 icon có sẵn, hoặc dùng ảnh PNG của bạn làm icon.
 • Kéo để sắp xếp lại tài khoản và danh mục.
 • Chọn một trong 20 ký hiệu tiền tệ phổ biến, đồng Việt Nam, hoặc tự nhập ký hiệu riêng, rồi chọn cách viết số và số chữ số thập phân. Bạn cũng chọn được định dạng ngày và giờ. Outgo dùng một ký hiệu tiền tệ và không quy đổi tiền tệ.
-• Chọn màu chủ đạo trong bảng màu hoặc tự pha màu riêng, bật hoặc tắt chế độ tối, và chọn cỡ chữ.
+• Chọn màu chủ đạo trong bảng màu hoặc tự pha màu riêng, bật hoặc tắt chế độ tối, chọn cỡ chữ, và tắt hiệu ứng chuyển động nếu muốn.
 • Dùng ứng dụng bằng tiếng Việt hoặc tiếng Anh.
 • Có sẵn hướng dẫn từng bước bằng hình ảnh.
 
@@ -82,18 +82,19 @@ Có câu hỏi hoặc góp ý? Hãy viết cho mình: nguyenthinh1010v@gmail.com
 
 ## Ghi chú phát hành (max 500 characters)
 
-Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 6.0.0, nên hãy cập nhật cho mỗi phiên bản mới.
+Play Console > Test and release > bản phát hành của bạn > Release notes. Dán vào giữa thẻ `<vi>` và `</vi>`. Nội dung này dành cho phiên bản 6.1.0, nên hãy cập nhật cho mỗi phiên bản mới.
 
 ```
-Có gì mới trong 6.0.0 (so với 5.6.0)
+Có gì mới trong 6.1.0 (so với 5.6.0)
 
-• Chế độ đơn giản: chỉ chi tiêu và ngân sách. Đổi chế độ bất cứ lúc nào trong Cài đặt
-• Phân tích có chế độ Ngày, phần đầu trang rõ hơn và nút Nay
-• Chạm vào ngày ở Phân tích để chọn kỳ, hoặc vào một ngày ở Lịch sử để phân tích
-• Chọn cỡ chữ, cách hiện tên dài, định dạng ngày và giờ
-• Tùy chọn xóa cả biểu mẫu sau khi thêm
+• Chế độ đơn giản: chỉ chi tiêu và ngân sách. Đổi lại trong Cài đặt
+• Phân tích có chế độ Ngày, đầu trang rõ hơn và nút Nay
+• Chạm vào một ngày ở Lịch sử để phân tích
+• Lọc Lịch sử theo nhiều tài khoản, danh mục
+• Chỉnh cỡ chữ, cách hiện tên dài, định dạng ngày giờ
+• Chuyển động mượt hơn, có thể tắt
+• Chạm lại danh mục hay tài khoản chuyển khoản đã chọn để bỏ chọn
 • Thả tài khoản hay danh mục vào cạnh đỏ để xóa
-• Ứng dụng luôn ở màn hình dọc
 ```
 
 ## Danh mục ứng dụng

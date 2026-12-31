@@ -47,9 +47,9 @@ Type the amount, tap a category, save. That's it.
 <img src="docs/add-expense.gif" align="right" width="240" alt="Logging a coffee in a few taps" />
 
 - **Expense, Income and Transfer** share one form. Swipe left or right to switch.
-- **Smart category grid:** one card holds two rows: your 5 most recent categories and your 5 most used. Most entries need one tap. **All ›** opens the full list, which you can search.
+- **Smart category grid:** one card holds two rows: your 5 most recent categories and your 5 most used. Most entries need one tap. **All ›** opens the full list, which you can search. Tap a picked category again to clear it.
 - **Predictions:** empty fields are guessed from your past transactions and shown faded. Tap a field to clear its guess. You can turn this off or set how sure a guess must be.
-- **Quick picks for transfers:** a transfer shows a **From account** row and a **To account** row, each with 5 accounts, the ones you last used first. **All ›** opens the full list. **From budget** and **To budget** share one row.
+- **Quick picks for transfers:** a transfer shows a **From account** row and a **To account** row, each with 5 accounts, the ones you last used first. **All ›** opens the full list. Tap a picked account again to clear it. **From budget** and **To budget** share one row.
 - Pick the account, date, time and an optional note. After **Save** the amount and note clear (or the whole form, with **Settings → Autofill → Clear the form after adding**), and a snackbar offers **Undo**. Swipe the snackbar away to dismiss it.
 - The round red **Clean** button next to **Add to draft** and **Save** clears the whole form, with **Undo**.
 - The amount cursor goes where you tap, so you can fix one digit in the middle of a number.
@@ -154,6 +154,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 - **Theme color:** the phone's own colors, one of 75 colors, or any color you mix. A red or yellow theme asks first, since it would hide the app's warning colors.
 - **Dark mode:** an on/off switch. A new install follows the phone until you flip it.
 - **Font size:** follow the phone, or turn on **Custom font size** and pick x0.7 to x1.3 (in steps of 0.05) on a slider.
+- **Disable animations:** for the best performance on slow phones. Swiping between pages stays animated.
 - **Long names and notes:** cut them with "…", or let them continue on new lines, up to 2 lines, 3 lines or without a limit.
 - **Currency:** 20 common symbols, or type your own. Choose the **number format** (for example `1,234.56` or `1.234,56`) and **0, 1 or 2 decimal places**.
 - **Date and time formats:** `dd/mm/yyyy` or `mm/dd/yyyy`, and 24-hour or AM/PM.
