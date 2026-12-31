@@ -38,8 +38,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import io.github.ngth1010v.outgo.ui.theme.isAppInDarkTheme
 import androidx.compose.ui.platform.LocalContext
+import androidx.annotation.PluralsRes
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -75,9 +79,17 @@ private fun budgetItem(categoryId: Long, budgets: List<BudgetWithProgress>, cate
     budgets.firstOrNull { it.categoryId == categoryId }?.let { FilterItem(it.displayName, it.displayIconId, it.categoryColor) }
         ?: categoriesById[categoryId]?.item()
 
-/** A parent account, then its subaccount when one is picked. */
-private fun accountItems(parentId: Long?, subId: Long?, accountsById: Map<Long, AccountEntity>): List<FilterItem> =
-    listOfNotNull(parentId?.let { accountsById[it]?.item() }, subId?.let { accountsById[it]?.item() })
+/** The one of [ids] picked, or just how many when there are more ([count]). */
+@Composable
+private fun pickedItem(ids: Set<Long>, @PluralsRes count: Int, item: (Long) -> FilterItem?): FilterItem? =
+    if (ids.size > 1) text(pluralStringResource(count, ids.size, ids.size)) else ids.firstOrNull()?.let(item)
+
+/** The parent accounts, then their subaccounts when some are picked. */
+@Composable
+private fun accountItems(parentIds: Set<Long>, subIds: Set<Long>, accountsById: Map<Long, AccountEntity>): List<FilterItem> = listOfNotNull(
+    pickedItem(parentIds, R.plurals.history_filter_accounts) { accountsById[it]?.item() },
+    pickedItem(subIds, R.plurals.history_filter_subaccounts) { accountsById[it]?.item() },
+)
 
 @Composable
 private fun typeLabel(type: Int?): String = stringResource(
@@ -94,7 +106,7 @@ private fun typeLabel(type: Int?): String = stringResource(
  * The row atop the History list: the current filter on the left, the filter button on the right.
  * `<type> | <account>/<subaccount> | <category>/<subcategory>`, or for transfers
  * `<type> | <kind> | <from>/<subaccount>/<budget> > <to>/<subaccount>`,
- * then the dates, the note searched and the amount range.
+ * then the dates, the note searched and the amount range. Several picks of one kind show as their count.
  */
 @Composable
 internal fun HistoryFilterRow(
@@ -128,13 +140,13 @@ internal fun HistoryFilterRow(
                     filter.automatic?.let {
                         groups += listOf(text(stringResource(if (it) R.string.history_filter_automatic else R.string.history_filter_manual)))
                     }
-                    groups += accountItems(filter.accountId, filter.subAccountId, accountsById) +
+                    groups += accountItems(filter.accountIds, filter.subAccountIds, accountsById) +
                         listOfNotNull(filter.budgetId?.let { budgetItem(it, budgets, categoriesById) })
                 } else {
-                    groups += accountItems(filter.accountId, filter.subAccountId, accountsById)
+                    groups += accountItems(filter.accountIds, filter.subAccountIds, accountsById)
                     groups += listOfNotNull(
-                        filter.categoryId?.let { categoriesById[it]?.item() },
-                        filter.subCategoryId?.let { categoriesById[it]?.item() },
+                        pickedItem(filter.categoryIds, R.plurals.history_filter_categories) { categoriesById[it]?.item() },
+                        pickedItem(filter.subCategoryIds, R.plurals.history_filter_subcategories) { categoriesById[it]?.item() },
                     )
                 }
                 val from = filter.fromDay?.let(::formatDate)
@@ -157,7 +169,7 @@ internal fun HistoryFilterRow(
                     if (index > 0) Separator("|")
                     ChipGroup(group)
                 }
-                val toAccount = if (filter.isTransfer) accountItems(filter.toAccountId, filter.toSubAccountId, accountsById) else emptyList()
+                val toAccount = if (filter.isTransfer) accountItems(filter.toAccountIds, filter.toSubAccountIds, accountsById) else emptyList()
                 if (toAccount.isNotEmpty()) {
                     Icon(
                         painterResource(R.drawable.ph_arrow_right),
@@ -243,10 +255,10 @@ internal fun HistoryFilterSheet(
 ) {
     val any = stringResource(R.string.history_filter_any)
     val kind = if (filter.type == TradeType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
-    fun categories(parentId: Long?) = anyAnd(
-        any,
-        categoriesById.values.filter { it.parentId == parentId && !it.archived && (parentId != null || it.type == kind) }.sortedBy { it.sortOrder },
-    ) { PickOption(it.id, it.name, it.iconId, it.color) }
+    fun categories(parentId: Long?) = categoriesById.values
+        .filter { it.parentId == parentId && !it.archived && (parentId != null || it.type == kind) }
+        .sortedBy { it.sortOrder }
+        .map { PickOption(it.id, it.name, it.iconId, it.color) }
     val categoryTitle = stringResource(R.string.trade_select_category_title)
     val categoryHint = stringResource(R.string.trade_search_category_hint)
 
@@ -269,8 +281,8 @@ internal fun HistoryFilterSheet(
                 if (it != filter.type) {
                     onChange(
                         filter.copy(
-                            type = it, categoryId = null, subCategoryId = null, budgetId = null,
-                            toAccountId = null, toSubAccountId = null, automatic = null,
+                            type = it, categoryIds = emptySet(), subCategoryIds = emptySet(), budgetId = null,
+                            toAccountIds = emptySet(), toSubAccountIds = emptySet(), automatic = null,
                         ),
                     )
                 }
@@ -278,10 +290,10 @@ internal fun HistoryFilterSheet(
             // Right under the type, whatever it is: a new type keeps it.
             if (!simple) AccountPicker(
                 stringResource(if (filter.isTransfer) R.string.history_filter_from else R.string.history_filter_account),
-                filter.accountId,
-                filter.subAccountId,
+                filter.accountIds,
+                filter.subAccountIds,
                 accountsById,
-            ) { parent, sub -> onChange(filter.copy(accountId = parent, subAccountId = sub)) }
+            ) { parents, subs -> onChange(filter.copy(accountIds = parents, subAccountIds = subs)) }
             if (filter.isTransfer) {
                 OffsetPicker(
                     stringResource(R.string.history_filter_kind),
@@ -310,40 +322,38 @@ internal fun HistoryFilterSheet(
                 ) {}
                 AccountPicker(
                     stringResource(R.string.history_filter_to),
-                    filter.toAccountId,
-                    filter.toSubAccountId,
+                    filter.toAccountIds,
+                    filter.toSubAccountIds,
                     accountsById,
-                ) { parent, sub -> onChange(filter.copy(toAccountId = parent, toSubAccountId = sub)) }
+                ) { parents, subs -> onChange(filter.copy(toAccountIds = parents, toSubAccountIds = subs)) }
             } else if (filter.hasCategories || simple) {
                 // Categories are per type: pick Expense or Income first (adjustments have none).
-                val parents = categories(null)
-                OffsetPicker(
+                MultiPicker(
                     stringResource(R.string.history_filter_category),
-                    filter.categoryId,
-                    parents,
-                    sheet = { dismiss ->
-                        GridPickerSheet(categoryTitle, categoryHint, parents, filter.categoryId, section = "", dismiss) {
-                            // Another parent's subcategory no longer applies.
-                            if (it != filter.categoryId) onChange(filter.copy(categoryId = it, subCategoryId = null))
-                        }
-                    },
-                ) {}
-                // A subcategory needs its category.
-                filter.categoryId?.let { parentId ->
-                    val children = categories(parentId)
-                    OffsetPicker(
-                        stringResource(R.string.history_filter_subcategory),
-                        filter.subCategoryId,
-                        children,
-                        indent = true,
-                        sheet = { dismiss ->
-                            GridPickerSheet(
-                                categoryTitle, categoryHint, children, filter.subCategoryId,
-                                section = categoriesById[parentId]?.name.orEmpty(), dismiss,
-                            ) { onChange(filter.copy(subCategoryId = it)) }
-                        },
-                    ) {}
+                    filter.categoryIds,
+                    listOf("" to categories(null)),
+                    R.plurals.history_filter_categories,
+                    categoryTitle,
+                    categoryHint,
+                ) { picked ->
+                    // A dropped category takes its subcategories along.
+                    onChange(
+                        filter.copy(
+                            categoryIds = picked,
+                            subCategoryIds = filter.subCategoryIds.filterTo(mutableSetOf()) { categoriesById[it]?.parentId in picked },
+                        ),
+                    )
                 }
+                // Subcategories need their category.
+                if (filter.categoryIds.isNotEmpty()) MultiPicker(
+                    stringResource(R.string.history_filter_subcategory),
+                    filter.subCategoryIds,
+                    categories(null).filter { it.value in filter.categoryIds }.map { it.label to categories(it.value) },
+                    R.plurals.history_filter_subcategories,
+                    categoryTitle,
+                    categoryHint,
+                    indent = true,
+                ) { onChange(filter.copy(subCategoryIds = it)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DateField(stringResource(R.string.history_filter_from_date), filter.fromDay, Modifier.weight(1f)) {
@@ -380,68 +390,89 @@ private fun <T> anyAnd(any: String, items: List<T>, pick: (T) -> PickOption<Long
     listOf(PickOption<Long?>(null, any)) + items.map(pick)
 
 /**
- * A parent account row, then, once one is picked, an indented subaccount row. A parent alone matches
- * all its subaccounts. [onChange] gets the new parent and subaccount.
+ * A parent accounts row, then, once some are picked, an indented subaccounts row. A parent with no
+ * subaccount picked matches all of its own. [onChange] gets the new parents and subaccounts.
  */
 @Composable
 private fun AccountPicker(
     label: String,
-    parentId: Long?,
-    subId: Long?,
+    parentIds: Set<Long>,
+    subIds: Set<Long>,
     accountsById: Map<Long, AccountEntity>,
-    onChange: (parent: Long?, sub: Long?) -> Unit,
+    onChange: (parents: Set<Long>, subs: Set<Long>) -> Unit,
 ) {
-    val any = stringResource(R.string.history_filter_any)
     val title = stringResource(R.string.trade_select_account_title)
     val hint = stringResource(R.string.trade_search_account_hint)
     val active = accountsById.values.filter { !it.archived }.sortedBy { it.sortOrder }
-    fun options(accounts: List<AccountEntity>) = anyAnd(any, accounts) { PickOption(it.id, it.name, it.iconId, it.color) }
-    val parents = options(active.filter { it.isParent })
-    OffsetPicker(
-        label,
-        parentId,
-        parents,
-        sheet = { dismiss ->
-            // Another parent's subaccount no longer applies.
-            GridPickerSheet(title, hint, parents, parentId, section = "", dismiss) { if (it != parentId) onChange(it, null) }
-        },
-    ) {}
-    parentId?.let { parent ->
-        val subs = options(active.filter { it.parentId == parent })
-        OffsetPicker(
-            stringResource(R.string.history_filter_subaccount),
-            subId,
-            subs,
-            indent = true,
-            sheet = { dismiss ->
-                GridPickerSheet(title, hint, subs, subId, section = accountsById[parent]?.name.orEmpty(), dismiss) { onChange(parent, it) }
-            },
-        ) {}
+    fun options(accounts: List<AccountEntity>) = accounts.map { PickOption(it.id, it.name, it.iconId, it.color) }
+    val parents = active.filter { it.isParent }
+    MultiPicker(label, parentIds, listOf("" to options(parents)), R.plurals.history_filter_accounts, title, hint) { picked ->
+        // A dropped parent takes its subaccounts along.
+        onChange(picked, subIds.filterTo(mutableSetOf()) { accountsById[it]?.parentId in picked })
     }
+    if (parentIds.isNotEmpty()) MultiPicker(
+        stringResource(R.string.history_filter_subaccount),
+        subIds,
+        parents.filter { it.id in parentIds }.map { parent -> parent.name to options(active.filter { it.parentId == parent.id }) },
+        R.plurals.history_filter_subaccounts,
+        title,
+        hint,
+        indent = true,
+    ) { onChange(parentIds, it) }
 }
 
-/** One cell of [GridPickerSheet]; [SECTION_ID] is its one section. */
+/**
+ * A row showing what is picked ("All", the one pick, or the [count] of them) that opens a grid of
+ * [sections] (title, blank for none, to its options) to pick any number from.
+ */
+@Composable
+private fun MultiPicker(
+    label: String,
+    selected: Set<Long>,
+    sections: List<Pair<String, List<PickOption<Long>>>>,
+    @PluralsRes count: Int,
+    title: String,
+    searchHint: String,
+    indent: Boolean = false,
+    onChange: (Set<Long>) -> Unit,
+) {
+    val shown = when (selected.size) {
+        0 -> text(stringResource(R.string.history_filter_any))
+        else -> pickedItem(selected, count) { id ->
+            sections.firstNotNullOfOrNull { (_, options) -> options.firstOrNull { it.value == id } }?.let { FilterItem(it.label, it.iconId, it.color) }
+        }
+    }
+    OffsetPicker(
+        label,
+        Unit,
+        listOfNotNull(shown?.let { PickOption(Unit, it.label, it.iconId, it.color) }),
+        indent = indent,
+        sheet = { dismiss -> GridPickerSheet(title, searchHint, sections, selected, dismiss, onChange) },
+    ) {}
+}
+
+/** One cell of [GridPickerSheet], or a section's header (no [parentId]; negative [id]s, clear of real ones). */
 private data class GridPick(val id: Long, val parentId: Long?, val name: String, val iconId: Long?, val color: Int)
 
-private const val SECTION_ID = -1L
-
 /**
- * [options] as a grid of icons, like the Trade screen's pickers: "Any" (the first option, null) as a
- * button on top, the rest in one section titled [section] (none when blank). A pick closes it.
+ * [sections] as grids of icons, like the Trade screen's pickers. Each tap adds or drops one and
+ * applies at once, the sheet staying open; "All" on top drops every pick and closes it, "OK" just closes it.
  */
 @Composable
 private fun GridPickerSheet(
     title: String,
     searchHint: String,
-    options: List<PickOption<Long?>>,
-    selectedId: Long?,
-    section: String,
+    sections: List<Pair<String, List<PickOption<Long>>>>,
+    selected: Set<Long>,
     dismiss: () -> Unit,
-    onSelect: (Long?) -> Unit,
+    onChange: (Set<Long>) -> Unit,
 ) {
-    val items = remember(options, section) {
-        listOf(GridPick(SECTION_ID, null, section, null, 0)) +
-            options.mapNotNull { o -> o.value?.let { GridPick(it, SECTION_ID, o.label, o.iconId, o.color ?: 0) } }
+    val items = remember(sections) {
+        sections.filter { it.second.isNotEmpty() }.flatMapIndexed { index, (name, options) ->
+            val sectionId = -1L - index
+            listOf(GridPick(sectionId, null, name, null, 0)) +
+                options.map { GridPick(it.value, sectionId, it.label, it.iconId, it.color ?: 0) }
+        }
     }
     GroupedPickerSheet(
         title = title,
@@ -450,12 +481,19 @@ private fun GridPickerSheet(
         parentId = { it.parentId },
         id = { it.id },
         name = { it.name },
-        selectedId = selectedId,
-        cell = { item, selected, onClick, modifier -> PickCell(item.name, item.iconId, item.color, selected, onClick, modifier) },
-        onSelect = { onSelect(it.id); dismiss() },
+        // The sheet knows one pick only: the cells look theirs up in [selected] instead.
+        selectedId = null,
+        cell = { item, _, onClick, modifier ->
+            val picked = item.id in selected
+            PickCell(item.name, item.iconId, item.color, picked, onClick, modifier.semantics { this.selected = picked })
+        },
+        onSelect = { onChange(if (it.id in selected) selected - it.id else selected + it.id) },
         onDismiss = dismiss,
         header = {
-            TextButton(onClick = { onSelect(null); dismiss() }) { Text(options.first().label) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { onChange(emptySet()); dismiss() }) { Text(stringResource(R.string.history_filter_any)) }
+                TextButton(onClick = dismiss) { Text(stringResource(R.string.common_ok)) }
+            }
         },
     )
 }

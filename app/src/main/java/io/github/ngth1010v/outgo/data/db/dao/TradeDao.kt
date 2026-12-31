@@ -50,38 +50,6 @@ interface TradeDao {
     suspend fun nextPage(type: Int, beforeOccurredAt: Long, beforeId: Long, limit: Int): List<TradeEntity>
 
     /**
-     * The History tab's filtered list, newest first, after the (occurred_at, id) cursor. Each
-     * null filter matches everything. [categoryId] matches a trade's category or, on a transfer,
-     * its budget (manual: category_id, automatic: offset_category_id); [parentId] matches a parent
-     * category and all its children; [accountId] and [toAccountId] match an account and its subaccounts; [automatic] matches automatic budget transfers or the rest.
-     */
-    @Query(
-        """
-        SELECT * FROM trade
-        WHERE type = :type AND (occurred_at, id) < (:beforeOccurredAt, :beforeId)
-            AND (:accountId IS NULL OR account_id IN (SELECT id FROM account WHERE id = :accountId OR parent_id = :accountId))
-            AND (:toAccountId IS NULL OR to_account_id IN (SELECT id FROM account WHERE id = :toAccountId OR parent_id = :toAccountId))
-            AND (:categoryId IS NULL OR COALESCE(category_id, offset_category_id) = :categoryId)
-            AND (:parentId IS NULL OR category_id = :parentId
-                OR category_id IN (SELECT id FROM category WHERE parent_id = :parentId))
-            AND (:automatic IS NULL OR (offset_month IS NOT NULL) = :automatic)
-        ORDER BY occurred_at DESC, id DESC
-        LIMIT :limit
-        """,
-    )
-    suspend fun filteredPage(
-        type: Int,
-        beforeOccurredAt: Long,
-        beforeId: Long,
-        accountId: Long?,
-        toAccountId: Long?,
-        categoryId: Long?,
-        parentId: Long?,
-        automatic: Boolean?,
-        limit: Int,
-    ): List<TradeEntity>
-
-    /**
      * Adjustments that are an account's opening balance: its first entry (by time, then id), no
      * trade touching the account before it.
      */
@@ -99,20 +67,21 @@ interface TradeDao {
 
     /**
      * The History tab's list: every type in [types], newest first, after the (occurred_at, id)
-     * cursor. Each null filter matches everything. [accountId] matches the "From" account, and with
-     * [eitherAccount] the "To" one too; an account id also matches its subaccounts. [toMillis] is exclusive; [notePattern] is a LIKE pattern
+     * cursor. Each null filter matches everything, and so does a list whose "any" flag is set.
+     * [accountIds] match the "From" account, and with [eitherAccount] the "To" one too; an account id
+     * also matches its subaccounts, a category id its subcategories. [budgetId] is a transfer's budget
+     * (manual: category_id, automatic: offset_category_id). [toMillis] is exclusive; [notePattern] is a LIKE pattern
      * with '\' as its escape character.
      */
     @Query(
         """
         SELECT * FROM trade
         WHERE type IN (:types) AND (occurred_at, id) < (:beforeOccurredAt, :beforeId)
-            AND (:accountId IS NULL OR account_id IN (SELECT id FROM account WHERE id = :accountId OR parent_id = :accountId)
-                OR (:eitherAccount AND to_account_id IN (SELECT id FROM account WHERE id = :accountId OR parent_id = :accountId)))
-            AND (:toAccountId IS NULL OR to_account_id IN (SELECT id FROM account WHERE id = :toAccountId OR parent_id = :toAccountId))
-            AND (:categoryId IS NULL OR COALESCE(category_id, offset_category_id) = :categoryId)
-            AND (:parentId IS NULL OR category_id = :parentId
-                OR category_id IN (SELECT id FROM category WHERE parent_id = :parentId))
+            AND (:anyAccount OR account_id IN (SELECT id FROM account WHERE id IN (:accountIds) OR parent_id IN (:accountIds))
+                OR (:eitherAccount AND to_account_id IN (SELECT id FROM account WHERE id IN (:accountIds) OR parent_id IN (:accountIds))))
+            AND (:anyToAccount OR to_account_id IN (SELECT id FROM account WHERE id IN (:toAccountIds) OR parent_id IN (:toAccountIds)))
+            AND (:anyCategory OR category_id IN (SELECT id FROM category WHERE id IN (:categoryIds) OR parent_id IN (:categoryIds)))
+            AND (:budgetId IS NULL OR COALESCE(category_id, offset_category_id) = :budgetId)
             AND (:automatic IS NULL OR (offset_month IS NOT NULL) = :automatic)
             AND (:fromMillis IS NULL OR occurred_at >= :fromMillis)
             AND (:toMillis IS NULL OR occurred_at < :toMillis)
@@ -127,11 +96,14 @@ interface TradeDao {
         types: List<Int>,
         beforeOccurredAt: Long,
         beforeId: Long,
-        accountId: Long?,
+        anyAccount: Boolean,
+        accountIds: List<Long>,
         eitherAccount: Boolean,
-        toAccountId: Long?,
-        categoryId: Long?,
-        parentId: Long?,
+        anyToAccount: Boolean,
+        toAccountIds: List<Long>,
+        anyCategory: Boolean,
+        categoryIds: List<Long>,
+        budgetId: Long?,
         automatic: Boolean?,
         fromMillis: Long?,
         toMillis: Long?,

@@ -225,29 +225,14 @@ class TradeRepository(private val tradeDao: TradeDao) {
     suspend fun nextPage(type: Int, before: TradeEntity, limit: Int = 50): List<TradeEntity> =
         withContext(Dispatchers.IO) { tradeDao.nextPage(type, before.occurredAt, before.id, limit) }
 
-    /** A page of [type] after [before] (null: the first page), narrowed by the History filter; see TradeDao.filteredPage. */
-    suspend fun filteredPage(
-        type: Int,
-        before: TradeEntity?,
-        accountId: Long?,
-        toAccountId: Long?,
-        categoryId: Long?,
-        parentId: Long?,
-        automatic: Boolean?,
-        limit: Int = 50,
-    ): List<TradeEntity> = withContext(Dispatchers.IO) {
-        tradeDao.filteredPage(
-            type, before?.occurredAt ?: Long.MAX_VALUE, before?.id ?: Long.MAX_VALUE,
-            accountId, toAccountId, categoryId, parentId, automatic, limit,
-        )
-    }
-
     /** A page of the History tab's list after [before] (null: the first); see TradeDao.historyPage. */
     suspend fun historyPage(query: HistoryQuery, before: TradeEntity?, limit: Int = 50): List<TradeEntity> =
         withContext(Dispatchers.IO) {
             tradeDao.historyPage(
                 query.types, before?.occurredAt ?: Long.MAX_VALUE, before?.id ?: Long.MAX_VALUE,
-                query.accountId, query.eitherAccount, query.toAccountId, query.categoryId, query.parentId, query.automatic,
+                query.accountIds.isEmpty(), query.accountIds, query.eitherAccount,
+                query.toAccountIds.isEmpty(), query.toAccountIds,
+                query.categoryIds.isEmpty(), query.categoryIds, query.budgetId, query.automatic,
                 query.fromMillis, query.toMillis,
                 query.noteContains?.takeIf { it.isNotBlank() }?.let { "%" + likeEscape(it.trim()) + "%" },
                 query.minAmount, query.maxAmount, limit,
@@ -333,14 +318,16 @@ class TradeRepository(private val tradeDao: TradeDao) {
     }
 }
 
-/** What the History tab's list shows; see TradeDao.historyPage. Null fields match everything. */
+/** What the History tab's list shows; see TradeDao.historyPage. Null and empty fields match everything. */
 data class HistoryQuery(
     val types: List<Int>,
-    val accountId: Long? = null,
+    /** Subaccounts, or parents for all their subaccounts. */
+    val accountIds: List<Long> = emptyList(),
     val eitherAccount: Boolean = false,
-    val toAccountId: Long? = null,
-    val categoryId: Long? = null,
-    val parentId: Long? = null,
+    val toAccountIds: List<Long> = emptyList(),
+    /** Subcategories, or parents with all their subcategories. */
+    val categoryIds: List<Long> = emptyList(),
+    val budgetId: Long? = null,
     val automatic: Boolean? = null,
     val fromMillis: Long? = null,
     val toMillis: Long? = null,

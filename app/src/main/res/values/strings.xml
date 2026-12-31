@@ -35,6 +35,22 @@
     <string name="history_filter_subaccount">Subaccount</string>
     <string name="history_filter_category">Category</string>
     <string name="history_filter_subcategory">Subcategory</string>
+    <plurals name="history_filter_accounts">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
+    </plurals>
+    <plurals name="history_filter_subaccounts">
+        <item quantity="one">%1$d subaccount</item>
+        <item quantity="other">%1$d subaccounts</item>
+    </plurals>
+    <plurals name="history_filter_categories">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+    <plurals name="history_filter_subcategories">
+        <item quantity="one">%1$d subcategory</item>
+        <item quantity="other">%1$d subcategories</item>
+    </plurals>
     <string name="history_filter_kind">Kind</string>
     <string name="history_filter_automatic">Automatic</string>
     <string name="history_filter_manual">Manual</string>

@@ -26,24 +26,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The History tab's filter; null fields match everything. [type] narrows the list to one
- * [TradeType]. Expense/Income use [accountId], [categoryId] (a parent) and [subCategoryId] (one of
- * its children); every type at once matches [accountId] as either side of a transfer too. Transfer
- * uses [accountId] (source), [budgetId] (the budget's category), [toAccountId] and [automatic].
+ * The History tab's filter; null and empty fields match everything. [type] narrows the list to one
+ * [TradeType]. Expense/Income use [accountIds], [categoryIds] (parents) and [subCategoryIds] (their
+ * children); every type at once matches [accountIds] as either side of a transfer too. Transfer
+ * uses [accountIds] (source), [budgetId] (the budget's category), [toAccountIds] and [automatic].
+ * A picked child narrows its own parent only: a parent with none picked matches all its children.
  * [fromDay] and [toDay] are the starts of the first and last day shown (both included).
  */
 data class HistoryFilter(
     val type: Int? = null,
-    /** A parent account: with no [subAccountId], all its subaccounts. */
-    val accountId: Long? = null,
-    /** One of [accountId]'s subaccounts. */
-    val subAccountId: Long? = null,
-    val categoryId: Long? = null,
-    val subCategoryId: Long? = null,
+    /** Parent accounts. */
+    val accountIds: Set<Long> = emptySet(),
+    /** Subaccounts of [accountIds]. */
+    val subAccountIds: Set<Long> = emptySet(),
+    val categoryIds: Set<Long> = emptySet(),
+    val subCategoryIds: Set<Long> = emptySet(),
     val budgetId: Long? = null,
-    /** Transfers only, like [accountId]. */
-    val toAccountId: Long? = null,
-    val toSubAccountId: Long? = null,
+    /** Transfers only, like [accountIds]. */
+    val toAccountIds: Set<Long> = emptySet(),
+    val toSubAccountIds: Set<Long> = emptySet(),
     val automatic: Boolean? = null,
     val fromDay: Long? = null,
     val toDay: Long? = null,
@@ -57,27 +58,21 @@ data class HistoryFilter(
     /** [type] [ADJUSTMENT]: balance adjustments, both ways. */
     val isAdjustment: Boolean get() = type == ADJUSTMENT
 
-    /** The "From" account the query matches: the subaccount, else the parent (and so all its subaccounts). */
-    val fromAccount: Long? get() = subAccountId ?: accountId
-
-    /** The "To" account the query matches, transfers only; see [fromAccount]. */
-    val toAccount: Long? get() = (toSubAccountId ?: toAccountId).takeIf { isTransfer }
-
     /** Expense or income: the types that have categories. */
     val hasCategories: Boolean get() = type == TradeType.EXPENSE || type == TradeType.INCOME
 
-    fun toQuery() = HistoryQuery(
+    fun toQuery(accountsById: Map<Long, AccountEntity>, categoriesById: Map<Long, CategoryEntity>) = HistoryQuery(
         // Every type at once includes the balance adjustments: the list then adds up to the balances.
         types = when (type) {
             null -> listOf(TradeType.EXPENSE, TradeType.INCOME, TradeType.TRANSFER, TradeType.ADJUST_IN, TradeType.ADJUST_OUT)
             ADJUSTMENT -> listOf(TradeType.ADJUST_IN, TradeType.ADJUST_OUT)
             else -> listOf(type)
         },
-        accountId = fromAccount,
+        accountIds = narrow(accountIds, subAccountIds) { accountsById[it]?.parentId },
         eitherAccount = type == null,
-        toAccountId = toAccount,
-        categoryId = subCategoryId ?: budgetId.takeIf { isTransfer },
-        parentId = categoryId.takeIf { subCategoryId == null && hasCategories },
+        toAccountIds = if (isTransfer) narrow(toAccountIds, toSubAccountIds) { accountsById[it]?.parentId } else emptyList(),
+        categoryIds = if (hasCategories) narrow(categoryIds, subCategoryIds) { categoriesById[it]?.parentId } else emptyList(),
+        budgetId = budgetId.takeIf { isTransfer },
         automatic = automatic.takeIf { isTransfer },
         fromMillis = fromDay,
         toMillis = toDay?.let(::nextDayStart),
@@ -91,6 +86,10 @@ data class HistoryFilter(
         const val ADJUSTMENT = TradeType.ADJUST_IN
     }
 }
+
+/** Each parent's picked children, or the parent itself (and so all its children) when none is picked. */
+private fun narrow(parents: Set<Long>, children: Set<Long>, parentOf: (Long) -> Long?): List<Long> =
+    parents.flatMap { parent -> children.filter { parentOf(it) == parent }.ifEmpty { listOf(parent) } }
 
 /** Start of the day after the one [dayStart] falls in, in local time. */
 private fun nextDayStart(dayStart: Long): Long {
@@ -179,19 +178,12 @@ class HistoryViewModel(
         }
     }
 
-    /** A page after [before] (null: the first), through the filtered query when a filter is set. */
+    /** A page after [before] (null: the first); only the History tab's list has a filter. */
     private suspend fun page(filter: HistoryFilter, before: TradeEntity?): List<TradeEntity> = when {
         tradeType == null -> tradeRepository.historyPage(
-            (if (AppMode.simple) filter.copy(type = TradeType.EXPENSE) else filter).toQuery(), before, PAGE_SIZE,
-        )
-        !filter.isEmpty -> tradeRepository.filteredPage(
-            tradeType, before,
-            accountId = filter.fromAccount,
-            toAccountId = filter.toAccount,
-            categoryId = filter.subCategoryId ?: filter.budgetId,
-            parentId = filter.categoryId.takeIf { filter.subCategoryId == null },
-            automatic = filter.automatic,
-            limit = PAGE_SIZE,
+            (if (AppMode.simple) filter.copy(type = TradeType.EXPENSE) else filter)
+                .toQuery(_state.value.accountsById, _state.value.categoriesById),
+            before, PAGE_SIZE,
         )
         before == null -> tradeRepository.firstPage(tradeType, PAGE_SIZE)
         else -> tradeRepository.nextPage(tradeType, before, PAGE_SIZE)

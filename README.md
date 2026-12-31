@@ -136,7 +136,7 @@ Back from a trip with a stack of receipts? Collect them first, save them togethe
 <img src="docs/history.png" align="right" width="240" alt="Transaction history" />
 
 - Every transaction, grouped by day, with daily totals.
-- Filter by type, account, category, date range, amount or note text.
+- Filter by type, account, category, date range, amount or note text. Pick as many accounts, subaccounts, categories and subcategories as you like.
 - Tap a transaction to edit or delete it. You can change its type too, between expense, income and transfer. Swipe a row to the left for **Edit** and **Delete**, or long-press it for the same menu.
 - Tap a day's header to open that day in Analysis.
 - **Delete many at once:** the trash icon in the filter bar puts a tick box on every row. Tick the ones to go, then **Delete all**. It asks once more first.
