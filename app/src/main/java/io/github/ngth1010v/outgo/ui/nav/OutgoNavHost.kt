@@ -5,6 +5,8 @@ import io.github.ngth1010v.outgo.ui.category.CategoryEditScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,11 +64,15 @@ import io.github.ngth1010v.outgo.ui.component.OverlayHostContent
 import io.github.ngth1010v.outgo.ui.trade.TradeScreen
 import io.github.ngth1010v.outgo.ui.mode.ModeDialog
 import io.github.ngth1010v.outgo.util.AppMode
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Wait after launch before composing the not-yet-visited tabs, so cold start stays untouched. */
 private const val PREWARM_DELAY_MS = 800L
+
+/** The bottom bar's indicator moving to a tapped tab. */
+private const val TAB_SLIDE_MS = 250
 
 @Composable
 fun OutgoRoot(openSetting: Boolean = false) {
@@ -81,6 +87,9 @@ fun OutgoRoot(openSetting: Boolean = false) {
     val focusManager = LocalFocusManager.current
     // An editor pushed on top with unsaved changes (or History's selection) asks before a tab takes the user away from it.
     val leaveGuard = remember { LeaveGuard() }
+    // How far the bottom bar's indicator still is from the current tab, in tabs, after a tap.
+    val tabSlide = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     /** [then] runs once the tab is switched (not if the user stays on an unsaved editor). */
     fun selectTab(route: String, then: () -> Unit = {}) {
         // Read now, not as composed: the bottom bar can hold on to an older copy of this function,
@@ -89,6 +98,13 @@ fun OutgoRoot(openSetting: Boolean = false) {
         fun go() {
             focusManager.clearFocus() // a focused field in a hidden tab would keep the keyboard up
             if (route !in composedTabs) composedTabs += route
+            val from = bottomItems.indexOfFirst { it.route == tab }
+            val to = bottomItems.indexOfFirst { it.route == route }
+            // Undispatched: set before the frame that shows the new tab.
+            if (from >= 0) scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                tabSlide.snapTo(tabSlide.value + from - to)
+                tabSlide.animateTo(0f, tween(TAB_SLIDE_MS))
+            }
             tab = route
             if (pushed) navController.popBackStack(Routes.TABS, inclusive = false)
             then()
@@ -107,7 +123,15 @@ fun OutgoRoot(openSetting: Boolean = false) {
     // Wraps around: Home's left neighbor is Setting and the reverse.
     fun tabAt(page: Int) = bottomItems[(tabIndex + page).mod(bottomItems.size)].route
     // Shared by all tabs and relative to the current one, whichever tab's box gets the touch.
-    val tabSwipe = rememberSwipeLevel { next, _ -> tabAt(if (next) 1 else -1).let { route -> { selectTab(route) } } }
+    val tabSwipe = rememberSwipeLevel { next, _ ->
+        tabAt(if (next) 1 else -1).let { route ->
+            {
+                selectTab(route)
+                // The swipe itself carries the indicator over. (Not switched yet when the leave guard asks first.)
+                if (tab == route) scope.launch(start = CoroutineStart.UNDISPATCHED) { tabSlide.snapTo(0f) }
+            }
+        }
+    }
     val moving = tabSwipe.moving
     // A swipe before the prewarm below reached a neighbor composes it now.
     LaunchedEffect(moving) {
@@ -158,6 +182,7 @@ fun OutgoRoot(openSetting: Boolean = false) {
         bottomBar = {
             OutgoBottomBar(
                 selectedRoute = if (onTabs) tab else null,
+                position = { tabIndex + tabSwipe.pages + tabSlide.value },
                 onSelect = { selectTab(it) },
                 warnedRoutes = if (negativeBalance) setOf(Routes.BALANCE) else emptySet(),
             )

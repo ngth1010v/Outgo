@@ -1,6 +1,6 @@
 package io.github.ngth1010v.outgo.ui.nav
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -23,15 +23,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
 import io.github.ngth1010v.outgo.ui.theme.WarningDarkYellow
 import io.github.ngth1010v.outgo.util.AppMode
+import kotlin.math.abs
+import kotlin.math.sign
 
 internal data class BottomItem(
     val route: String,
@@ -54,8 +64,12 @@ private val simpleItems = allItems.filter { it.route != Routes.BALANCE }
 /** The tabs, left to right. Simple mode has no Accounts tab. */
 internal val bottomItems: List<BottomItem> get() = if (AppMode.simple) simpleItems else allItems
 
+/**
+ * [position] is where the indicator is, in tabs from the left: between two of them during a swipe or
+ * after a tap, and up to 1 past either end when a swipe wraps around. Read only while drawing.
+ */
 @Composable
-fun OutgoBottomBar(selectedRoute: String?, onSelect: (String) -> Unit, warnedRoutes: Set<String> = emptySet()) {
+fun OutgoBottomBar(selectedRoute: String?, position: () -> Float, onSelect: (String) -> Unit, warnedRoutes: Set<String> = emptySet()) {
     // Own items, not NavigationBarItem: its 64x32dp indicator can't be resized.
     // The bar's own height scales with the font size, from 1x to 1.3x. The system navigation
     // inset is added under it, so a phone's 3-button bar or a hidden gesture bar no longer
@@ -63,24 +77,52 @@ fun OutgoBottomBar(selectedRoute: String?, onSelect: (String) -> Unit, warnedRou
     // Everything in the bar (icons, indicator, badge, ripple) grows by the same factor.
     val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
     val height = BarHeight * scale
+    val items = bottomItems
+    val colors = MaterialTheme.colorScheme
+    // No tab is selected under a pushed screen.
+    val shown by animateFloatAsState(if (selectedRoute != null) 1f else 0f, label = "nav-indicator")
+    /** How selected the tab at [index] looks, 0 to 1: it follows the indicator, also around the ends. */
+    fun selection(index: Int): Float {
+        val distance = abs(position() - index)
+        return shown * (1f - minOf(distance, abs(items.size - distance))).coerceAtLeast(0f)
+    }
     Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
         Row(
             modifier = Modifier.fillMaxWidth()
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)
                 .height(height)
-                .padding(horizontal = 8.dp)
+                .drawBehind {
+                    // 0.8x the Material indicator (as drawn at this bar's item width).
+                    val pill = Size(48.dp.toPx() * scale, 26.dp.toPx() * scale)
+                    val side = BarSidePadding.toPx()
+                    val cell = (size.width - 2 * side) / items.size
+                    val at = position()
+                    // Past an end it also crosses the side padding, so what leaves at one edge enters at the other.
+                    val past = at - at.coerceIn(0f, items.size - 1f)
+                    val x = side + at * cell + past * 2 * side + (cell - pill.width) / 2
+                    clipRect {
+                        for (left in if (past == 0f) listOf(x) else listOf(x, x - size.width * sign(past))) {
+                            drawRoundRect(
+                                colors.secondaryContainer,
+                                Offset(left, (size.height - pill.height) / 2),
+                                pill,
+                                CornerRadius(pill.height / 2),
+                                alpha = shown,
+                            )
+                        }
+                    }
+                }
+                .padding(horizontal = BarSidePadding)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            bottomItems.forEach { item ->
-                val selected = item.route == selectedRoute
-                val indicator by animateColorAsState(
-                    if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                    label = "nav-indicator",
-                )
+            items.forEachIndexed { index, item ->
+                val label = stringResource(item.labelRes)
+                val outline = painterResource(item.icon)
+                val filled = painterResource(item.iconSelected)
                 Box(
                     modifier = Modifier.weight(1f).fillMaxHeight().selectable(
-                        selected = selected,
+                        selected = item.route == selectedRoute,
                         onClick = { onSelect(item.route) },
                         role = Role.Tab,
                         interactionSource = null,
@@ -88,31 +130,24 @@ fun OutgoBottomBar(selectedRoute: String?, onSelect: (String) -> Unit, warnedRou
                     ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    // 0.8x the Material indicator (as drawn at this bar's item width).
+                    // Drawn by hand: the filled icon fades in over the outline as both change color.
                     Box(
-                        Modifier.size(width = 48.dp * scale, height = 26.dp * scale).background(indicator, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                        Modifier.size(20.dp * scale).semantics { contentDescription = label }.drawBehind {
+                            val selection = selection(index)
+                            val tint = ColorFilter.tint(lerp(colors.onSurfaceVariant, colors.onSecondaryContainer, selection))
+                            if (selection < 1f) with(outline) { draw(size, colorFilter = tint) }
+                            if (selection > 0f) with(filled) { draw(size, alpha = selection, colorFilter = tint) }
+                        },
+                    )
+                    if (item.route in warnedRoutes) {
                         Icon(
-                            painter = painterResource(if (selected) item.iconSelected else item.icon),
-                            contentDescription = stringResource(item.labelRes),
-                            tint = if (selected) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            modifier = Modifier.size(20.dp * scale),
+                            painter = painterResource(R.drawable.ph_warning),
+                            contentDescription = stringResource(R.string.balance_negative_warning),
+                            tint = WarningDarkYellow,
+                            // On the icon's bottom-right corner.
+                            modifier = Modifier.offset(x = 9.dp * scale, y = 7.dp * scale).size(12.dp * scale)
+                                .background(colors.surface, CircleShape).padding(1.dp),
                         )
-                        if (item.route in warnedRoutes) {
-                            Icon(
-                                painter = painterResource(R.drawable.ph_warning),
-                                contentDescription = stringResource(R.string.balance_negative_warning),
-                                tint = WarningDarkYellow,
-                                // On the icon's bottom-right corner.
-                                modifier = Modifier.offset(x = 9.dp * scale, y = 7.dp * scale).size(12.dp * scale)
-                                    .background(MaterialTheme.colorScheme.surface, CircleShape).padding(1.dp),
-                            )
-                        }
                     }
                 }
             }
@@ -122,3 +157,4 @@ fun OutgoBottomBar(selectedRoute: String?, onSelect: (String) -> Unit, warnedRou
 
 /** The bar above the system navigation inset at the default font: 64dp less a 24dp gesture inset. */
 private val BarHeight = 40.dp
+private val BarSidePadding = 8.dp

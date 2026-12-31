@@ -470,9 +470,9 @@ class TradeViewModel(
     /** The accounts a trade can be saved to: subaccounts, not their parents. */
     private fun TradeUiState.pickable() = accounts.filter { !it.isParent }
 
-    /** With only one account to pick from, it is picked: there is no choice to make. */
+    /** With only one account to pick from, it is picked, unless a transfer's user took it away. */
     private fun withAccountDefault(s: TradeUiState): TradeUiState {
-        if (s.selectedAccountId != null) return s
+        if (s.selectedAccountId != null || (s.isTransfer && PredictField.ACCOUNT in s.touched)) return s
         val only = s.pickable().singleOrNull() ?: return s
         return s.copy(selectedAccountId = only.id)
     }
@@ -492,6 +492,8 @@ class TradeViewModel(
     /** The user tapped [field]: its prediction goes, and it stays empty until they fill it. */
     fun dismissPrediction(field: PredictField) {
         if (field in raw.touched) return
+        // The only account, picked by default: not a prediction, so it stays.
+        if (field == PredictField.ACCOUNT && _state.value.selectedAccountId != null && field !in _state.value.predicted) return
         edit { it.copy(touched = it.touched + field) }
     }
 
@@ -588,12 +590,28 @@ class TradeViewModel(
         }
     }
 
+    /** Picks the account; in a transfer it is taken away when it is the one picked, as [onCategorySelected] does. */
     fun onAccountSelected(accountId: Long) {
-        edit { it.copy(selectedAccountId = accountId) }
+        // As shown, not as in [raw]: the only account is picked by default (a predicted one is not picked yet).
+        val picked = _state.value.selectedAccountId == accountId && PredictField.ACCOUNT !in _state.value.predicted
+        edit {
+            if (it.isTransfer && picked) {
+                it.copy(selectedAccountId = null, touched = it.touched + PredictField.ACCOUNT)
+            } else {
+                it.copy(selectedAccountId = accountId)
+            }
+        }
     }
 
+    /** A transfer's "To account"; picked again, it is taken away. */
     fun onToAccountSelected(accountId: Long) {
-        edit { it.copy(selectedToAccountId = accountId) }
+        edit {
+            if (it.selectedToAccountId == accountId) {
+                it.copy(selectedToAccountId = null, touched = it.touched + PredictField.TO_ACCOUNT)
+            } else {
+                it.copy(selectedToAccountId = accountId)
+            }
+        }
     }
 
     fun onDateChange(epochMillisAtMidnight: Long) {

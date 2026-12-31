@@ -43,6 +43,9 @@ class SwipeLevel internal constructor(internal var target: SwipeTarget) {
 
     /** Dragged or settling: draw the neighbors (see [swipeShift] with a page) only while this holds. */
     val moving by derivedStateOf { offset.value != 0f }
+
+    /** How far the content is moved, in pages: above 0 when a part of the right neighbor shows. */
+    val pages: Float get() = if (width > 0f) -offset.value / width else 0f
 }
 
 @Composable
