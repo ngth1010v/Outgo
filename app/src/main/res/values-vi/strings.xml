@@ -44,6 +44,8 @@
     <plurals name="history_filter_subcategories">
         <item quantity="other">%1$d danh mục con</item>
     </plurals>
+    <string name="history_filter_select_accounts">Chọn tài khoản</string>
+    <string name="history_filter_select_categories">Chọn danh mục</string>
     <string name="history_filter_kind">Loại</string>
     <string name="history_filter_automatic">Tự động</string>
     <string name="history_filter_manual">Thủ công</string>

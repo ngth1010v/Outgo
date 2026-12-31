@@ -259,7 +259,7 @@ internal fun HistoryFilterSheet(
         .filter { it.parentId == parentId && !it.archived && (parentId != null || it.type == kind) }
         .sortedBy { it.sortOrder }
         .map { PickOption(it.id, it.name, it.iconId, it.color) }
-    val categoryTitle = stringResource(R.string.trade_select_category_title)
+    val categoryTitle = stringResource(R.string.history_filter_select_categories)
     val categoryHint = stringResource(R.string.trade_search_category_hint)
 
     // Opened tall: the sheet has text fields, and the keyboard would cover a half-open one.
@@ -401,7 +401,7 @@ private fun AccountPicker(
     accountsById: Map<Long, AccountEntity>,
     onChange: (parents: Set<Long>, subs: Set<Long>) -> Unit,
 ) {
-    val title = stringResource(R.string.trade_select_account_title)
+    val title = stringResource(R.string.history_filter_select_accounts)
     val hint = stringResource(R.string.trade_search_account_hint)
     val active = accountsById.values.filter { !it.archived }.sortedBy { it.sortOrder }
     fun options(accounts: List<AccountEntity>) = accounts.map { PickOption(it.id, it.name, it.iconId, it.color) }

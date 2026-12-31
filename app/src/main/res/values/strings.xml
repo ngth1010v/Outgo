@@ -51,6 +51,8 @@
         <item quantity="one">%1$d subcategory</item>
         <item quantity="other">%1$d subcategories</item>
     </plurals>
+    <string name="history_filter_select_accounts">Select accounts</string>
+    <string name="history_filter_select_categories">Select categories</string>
     <string name="history_filter_kind">Kind</string>
     <string name="history_filter_automatic">Automatic</string>
     <string name="history_filter_manual">Manual</string>
