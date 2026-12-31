@@ -52,10 +52,15 @@ private fun MacrobenchmarkScope.closeGuide() {
 
 /** Walks every animated transition once; shared with [FrameBenchmark]. */
 internal fun MacrobenchmarkScope.animationJourney() {
-    // Trade: type tabs and the "All categories" sheet.
+    // Trade: type tabs, the quick picks (their label under the amount slides) and the "All categories" sheet.
     tap(By.text("Income"))
     tap(By.text("Transfer"))
+    // The "To" account's cell, the last "Cash" on screen: picked, then taken away.
+    tapLast(By.text("Cash"))
+    tapLast(By.text("Cash"))
     tap(By.text("Expense"))
+    // Another parent, then another subcategory of the same one.
+    for (category in listOf("Fuel", "Eating out", "Groceries")) tapLast(By.text(category))
     tap(By.textStartsWith("All"))
     // Back only once the sheet is really up; on the bare Trade screen it would leave the app.
     if (device.wait(Until.hasObject(By.text("Select a category")), TIMEOUT)) {
@@ -70,6 +75,12 @@ internal fun MacrobenchmarkScope.animationJourney() {
         hideKeyboard()
         tap(By.desc(tab))
     }
+
+    // The tabs swiped, which moves the bottom bar's indicator with the finger.
+    val y = device.displayHeight / 2
+    device.swipe(device.displayWidth * 4 / 5, y, device.displayWidth / 5, y, 20)
+    device.waitForIdle()
+    Thread.sleep(700)
 
     // History: the filter sheet and a scroll through the list.
     tap(By.desc("History"))
@@ -165,6 +176,16 @@ private fun MacrobenchmarkScope.fling(direction: Direction) {
         }
     }
     device.waitForIdle()
+}
+
+/** Taps the last match: a quick pick, not its name in the label above. Skipped when it is not on screen. */
+private fun MacrobenchmarkScope.tapLast(selector: BySelector) {
+    try {
+        device.findObjects(selector.pkg(PACKAGE)).lastOrNull()?.click()
+    } catch (_: StaleObjectException) {
+    }
+    device.waitForIdle()
+    Thread.sleep(700)
 }
 
 private fun MacrobenchmarkScope.tap(selector: BySelector) {
