@@ -962,8 +962,11 @@
     <string name="mode_simple">Chế độ đơn giản</string>
     <string name="mode_expert">Chế độ chuyên sâu</string>
     <string name="mode_first_title">Bạn muốn dùng Outgo như thế nào?</string>
-    <string name="mode_simple_desc">Theo dõi chi tiêu. Ghi khoản chi, đặt ngân sách và xem tiền đi đâu.</string>
-    <string name="mode_expert_desc">Quản lý toàn bộ tiền của bạn. Có mọi thứ của chế độ đơn giản, thêm tài khoản, khoản thu, chuyển khoản và mục tiêu tiết kiệm.</string>
+    <string name="mode_simple_who">Dành cho bạn nếu chỉ muốn biết tiền đi đâu.</string>
+    <string name="mode_simple_points">Chỉ ghi khoản chi, nhập nhanh\nNgân sách hằng tháng\nBiểu đồ chi tiêu\nKhông có tài khoản, khoản thu, chuyển khoản, tiết kiệm</string>
+    <string name="mode_expert_who">Dành cho bạn nếu muốn quản lý toàn bộ tiền ở một nơi.</string>
+    <string name="mode_expert_points">Mọi thứ của chế độ đơn giản\nTài khoản và số dư\nKhoản thu và chuyển khoản\nMục tiêu tiết kiệm</string>
+    <string name="mode_compare">Hai chế độ khác nhau thế nào?</string>
     <string name="mode_first_note">Bạn có thể đổi bất cứ lúc nào trong Cài đặt.</string>
     <string name="mode_switch_note">Đổi chế độ không xoá gì cả. Chế độ đơn giản chỉ ẩn tài khoản, khoản thu, chuyển khoản và tiết kiệm; chúng hiện lại ở chế độ chuyên sâu. Khoản chi thêm ở chế độ đơn giản được tính vào tài khoản Tiền mặt do ứng dụng tạo riêng.</string>
     <string name="system_account_name">Tiền mặt</string>
@@ -983,6 +986,21 @@
     <string name="analysis_info_spent_about">Số tiền bạn đã chi trong kỳ này, và nhiều hơn hay ít hơn kỳ trước.</string>
     <string name="analysis_info_spent_meaning">Tổng của mọi danh mục chi. Khoản chi không tính vào ngân sách vẫn được cộng.</string>
     <string name="analysis_info_spent_how">Phần trăm là mức thay đổi so với kỳ trước: (kỳ này - kỳ trước) ÷ kỳ trước. Tháng đang diễn ra được so với cả tháng trước, còn năm được so với cùng các tháng của năm trước. Nếu kỳ trước không chi gì thì không có phần trăm (—).</string>
+
+    <!-- Guides about the modes and the display settings -->
+    <string name="guide_modes_title">Chế độ đơn giản và chuyên sâu khác nhau thế nào?</string>
+    <string name="guide_modes_simple_text">Chế độ đơn giản chỉ tập trung vào chi tiêu.\n1. Màn Thêm chỉ có số tiền, danh mục, ngày và ghi chú.\n2. Tổng quan cho biết đã chi bao nhiêu và ngân sách còn lại.\nTài khoản, khoản thu, chuyển khoản và tiết kiệm được ẩn đi.</string>
+    <string name="guide_modes_expert_text">Chế độ chuyên sâu có mọi thứ của chế độ đơn giản, và thêm:\n1. Màn Thêm nhập được cả khoản thu và chuyển khoản.\n2. Mỗi giao dịch thuộc về một tài khoản.\n3. Mục Tài khoản cho biết số dư và tiết kiệm.</string>
+    <string name="guide_mode_switch_title">Làm sao để chuyển giữa chế độ đơn giản và chuyên sâu?</string>
+    <string name="guide_mode_to_simple_text">Để vào chế độ đơn giản:\n1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Bấm Chế độ ứng dụng.\n3. Bấm Chế độ đơn giản. Mục Tài khoản sẽ ẩn đi.</string>
+    <string name="guide_mode_to_expert_text">Để vào chế độ chuyên sâu:\n1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Bấm Chế độ ứng dụng.\n3. Bấm Chế độ chuyên sâu. Mục Tài khoản sẽ hiện lại.</string>
+    <string name="guide_mode_data_title">Dữ liệu của tôi ra sao khi đổi chế độ?</string>
+    <string name="guide_mode_data_text">Không có gì bị xoá, dù đổi theo chiều nào.\n1. Chế độ chuyên sâu liệt kê mọi giao dịch.\n2. Chế độ đơn giản chỉ liệt kê khoản chi và ẩn phần còn lại.\n3. Quay lại chế độ chuyên sâu, mọi thứ lại hiện ra.\nBackup tạo ở chế độ này cũng mở được ở chế độ kia.</string>
+    <string name="guide_mode_cash_title">Tài khoản Tiền mặt do chế độ đơn giản tạo là gì?</string>
+    <string name="guide_mode_cash_text">Khoản chi thêm ở chế độ đơn giản được tính vào một tài khoản do ứng dụng tạo riêng. Để xem nó ở chế độ chuyên sâu:\n1. Bấm icon Tài khoản ở thanh dưới cùng.\n2. Tìm Tiền mặt. Nếu bạn đã có tài khoản Tiền mặt thì nó là Tiền mặt 2. Chỉ có khoản chi vào đây nên số dư có thể âm.\nNếu bạn sửa tài khoản này, nó trở thành của bạn và lần tới chuyển sang chế độ đơn giản, ứng dụng sẽ tạo tài khoản mới.</string>
+    <string name="guide_display_title">Làm sao để đổi màu, chế độ tối hoặc cỡ chữ?</string>
+    <string name="guide_display_1_text">1. Bấm icon Cài đặt (bánh răng) ở thanh dưới cùng.\n2. Ở mục Hiển thị, bấm ô màu cạnh Màu giao diện để chọn màu khác.\n3. Bật hoặc tắt Chế độ tối.</string>
+    <string name="guide_display_2_text">4. Bật Cỡ chữ tùy chỉnh.\n5. Kéo thanh trượt rồi thả ra để áp dụng.\nMuốn dùng lại cỡ chữ của điện thoại, tắt Cỡ chữ tùy chỉnh.</string>
 
     <!-- Guides in simple mode, where the usual text names accounts or incomes -->
     <string name="guide_simple_tour_add">Mở app là nhập được khoản chi ngay.\n1. Nhập số tiền.\n2. Chạm vào danh mục.\n3. Bấm Lưu.</string>

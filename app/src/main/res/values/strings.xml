@@ -982,8 +982,11 @@
     <string name="mode_simple">Simple mode</string>
     <string name="mode_expert">Expert mode</string>
     <string name="mode_first_title">How do you want to use Outgo?</string>
-    <string name="mode_simple_desc">Track your spending. Add expenses, set budgets and see where your money goes.</string>
-    <string name="mode_expert_desc">Manage all your money. Everything in simple mode, plus accounts, income, transfers and savings targets.</string>
+    <string name="mode_simple_who">For you if you only want to know where your money goes.</string>
+    <string name="mode_simple_points">Expenses only, quick to add\nMonthly budgets\nCharts of your spending\nNo accounts, income, transfers or savings</string>
+    <string name="mode_expert_who">For you if you want to manage all your money in one place.</string>
+    <string name="mode_expert_points">Everything in simple mode\nAccounts and their balances\nIncome and transfers\nSavings targets</string>
+    <string name="mode_compare">What is the difference?</string>
     <string name="mode_first_note">You can change this at any time in Settings.</string>
     <string name="mode_switch_note">Switching never deletes anything. Simple mode only hides accounts, income, transfers and savings; they come back in expert mode. Expenses you add in simple mode go to an account named Cash that the app makes for them.</string>
     <string name="system_account_name">Cash</string>
@@ -1003,6 +1006,21 @@
     <string name="analysis_info_spent_about">What you spent in this period, and whether that is more or less than in the one before.</string>
     <string name="analysis_info_spent_meaning">The total of all your expense categories. Expenses left out of budgets are counted too.</string>
     <string name="analysis_info_spent_how">The percent is the change against the period before: (this one - the one before) ÷ the one before. A month still under way is compared with the whole last month, a year with the same months of last year. With nothing spent before there is no percent (—).</string>
+
+    <!-- Guides about the modes and the display settings -->
+    <string name="guide_modes_title">What is the difference between simple and expert mode?</string>
+    <string name="guide_modes_simple_text">Simple mode is only about spending.\n1. Add has just the amount, category, date and note.\n2. Home shows what you spent and what is left of your budgets.\nAccounts, income, transfers and savings are hidden.</string>
+    <string name="guide_modes_expert_text">Expert mode has everything in simple mode, and more.\n1. Add also takes income and transfers.\n2. Every transaction belongs to an account.\n3. The Accounts tab shows your balances and savings.</string>
+    <string name="guide_mode_switch_title">How do I switch between simple and expert mode?</string>
+    <string name="guide_mode_to_simple_text">To enter simple mode:\n1. Tap the Settings icon (the gear) in the bottom bar.\n2. Tap App mode.\n3. Tap Simple mode. The Accounts tab goes away.</string>
+    <string name="guide_mode_to_expert_text">To enter expert mode:\n1. Tap the Settings icon (the gear) in the bottom bar.\n2. Tap App mode.\n3. Tap Expert mode. The Accounts tab comes back.</string>
+    <string name="guide_mode_data_title">What happens to my data when I switch mode?</string>
+    <string name="guide_mode_data_text">Nothing is deleted, whichever way you switch.\n1. Expert mode lists every transaction.\n2. Simple mode lists only the expenses and hides the rest.\n3. Back in expert mode, everything is there again.\nA backup made in one mode also opens in the other.</string>
+    <string name="guide_mode_cash_title">What is the Cash account made by simple mode?</string>
+    <string name="guide_mode_cash_text">Expenses you add in simple mode are counted in an account the app makes for them. To see it in expert mode:\n1. Tap the Accounts icon in the bottom bar.\n2. Find Cash. It is Cash 2 if you already had a Cash account. Only expenses go there, so its balance can be below zero.\nIf you edit it, it becomes your own, and simple mode makes a new one the next time you switch to it.</string>
+    <string name="guide_display_title">How do I change the colors, dark mode or font size?</string>
+    <string name="guide_display_1_text">1. Tap the Settings icon (the gear) in the bottom bar.\n2. Under Display, tap the color next to Theme color to pick another.\n3. Turn Dark mode on or off.</string>
+    <string name="guide_display_2_text">4. Turn on Custom font size.\n5. Drag the slider, then let go to apply the size.\nTo use the phone\'s font size again, turn Custom font size off.</string>
 
     <!-- Guides in simple mode, where the usual text names accounts or incomes -->
     <string name="guide_simple_tour_add">The app opens ready to add an expense.\n1. Type the amount.\n2. Tap a category.\n3. Tap Save.</string>

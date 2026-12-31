@@ -76,7 +76,7 @@ private const val GITHUB_URL = "https://github.com/ngth1010v/Outgo"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingScreen(onOpenGuide: () -> Unit) {
+fun SettingScreen(onOpenGuide: () -> Unit, onCompareModes: () -> Unit) {
     val container = LocalAppContainer.current
     val viewModel: SettingViewModel = viewModel(
         factory = viewModelFactory { initializer { SettingViewModel(container.backupManager, container.settingRepository, container.appModeRepository) } },
@@ -278,6 +278,7 @@ fun SettingScreen(onOpenGuide: () -> Unit) {
                 showModePicker = false
                 if (simple != AppMode.simple) viewModel.setSimpleMode(simple)
             },
+            onCompare = onCompareModes,
             onDismiss = { showModePicker = false },
         )
     }

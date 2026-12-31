@@ -721,6 +721,121 @@ def simple_settings(d):
     g.save(0)
 
 
+# ---------- app mode ----------
+
+def bar(d, label):
+    """A bottom bar icon by its label: simple mode's bar has six, spaced otherwise."""
+    x, _ = center(d.find(label, -1))
+    return (x, BAR_Y)
+
+
+def set_mode(d, label):
+    """Settings, App mode, then the mode."""
+    d.tap(bar(d, "Settings"), 1.5)
+    d.tap(center(d.find("App mode")), 1.5)
+    d.tap(center(d.find(label, -1)), 2.5)
+
+
+@guide
+def modes(d):
+    g = Guide(d, "modes_simple")
+    simple_seed(d)
+    hide_keyboard(d)
+    save = d.find("Save")
+    g.frame(2200, [("box", 1, (40, 310, 1040, save[1] - 60))])
+    d.tap(bar(d, "Home"), 2.0)
+    top, end = d.find("Spent this month"), d.find("Left in budgets")
+    g.frame(2200, [("box", 2, (40, top[1] - 20, 1040, end[3] + 80))])
+    g.save()
+
+    g = Guide(d, "modes_expert")
+    seed(d)
+    hide_keyboard(d)
+    g.frame(1800, [("box", 1, TOGGLE)])
+    acc = d.find("Account")
+    g.frame(1800, [("box", 2, (acc[0], acc[1], 1040, acc[3] + 140))])
+    g.tab(3, "accounts")
+    g.frame()
+    g.save()
+
+
+@guide
+def mode_switch(d):
+    for name, label in (("mode_to_simple", "Simple mode"), ("mode_to_expert", "Expert mode")):
+        g = Guide(d, name)
+        if label == "Simple mode":
+            from_home(d)
+        else:
+            simple_seed(d, "Home")
+        g.frame()
+        g.tap(1, bar(d, "Settings"), after=1.5)
+        g.frame()
+        g.tap(2, "App mode", after=1.5)
+        g.frame(1100)
+        g.tap(3, label, after=2.5, i=-1)
+        g.frame()
+        g.save()
+
+
+@guide
+def mode_data(d):
+    g = Guide(d, "mode_data")
+    from_home(d)
+    whole = (24, 330, 1040, 2190)
+    for n, label in ((1, None), (2, "Simple mode"), (3, "Expert mode")):
+        if label:
+            set_mode(d, label)
+        d.tap(bar(d, "History"), 2.0)
+        for _ in range(3):  # back to the top, then down to the days with an income
+            d.scroll(700, 2000, 250, 0.4)
+        d.scroll(2000, 800)
+        g.frame(2200, [("box", n, whole)])
+    g.save()
+
+
+@guide
+def mode_cash(d):
+    g = Guide(d, "mode_cash")
+    simple_seed(d)
+    type_amount(d, T(d, "5", "45000"))
+    hide_keyboard(d)
+    d.tap(icon(d, "Coffee", -1))
+    d.tap(center(d.find("Save")), 1.5)
+    set_mode(d, "Expert mode")
+    d.tab("home")
+    g.frame()
+    g.tab(1, "accounts")
+    g.frame()
+    for _ in range(4):
+        if d.has(T(d, "Cash 2", "Tiền mặt 2")):
+            break
+        d.scroll(1700, 900)
+    b = d.find(T(d, "Cash 2", "Tiền mặt 2"))
+    g.frame(2200, [("box", 2, (30, b[1] - 40, 1040, b[3] + 40))])
+    g.save()
+
+
+@guide
+def display(d):
+    g = Guide(d, "display_1")
+    from_home(d)
+    g.frame()
+    g.tab(1, "settings")
+    g.frame()
+    for n, label in ((2, "Theme color"), (3, "Dark mode")):
+        b = d.find(label)
+        g.frame(1500, [("box", n, (30, b[1] - 30, 1040, b[3] + 30))])
+    g.save()
+
+    g = Guide(d, "display_2")
+    g.frame()
+    g.tap(4, switch(d, "Custom font size"), after=2.5)
+    g.frame()
+    b = findp(d, "Font size: ", "Cỡ chữ: ")
+    g.frame(1500, [("box", 5, (30, b[1] - 20, 1040, b[3] + 150))])
+    g.save()
+
+
 if __name__ == "__main__":
     langs = {"en": ["en"], "vi": ["vi"], "all": ["en", "vi"]}[sys.argv[1] if len(sys.argv) > 1 else "all"]
     names = sys.argv[2:] or list(G)

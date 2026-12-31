@@ -27,6 +27,25 @@ enum class Guide(@StringRes val section: Int?, @StringRes val title: Int, vararg
         GuidePage(R.drawable.guide_settings, R.string.guide_tour_more),
     ),
 
+    MODES(
+        R.string.setting_mode, R.string.guide_modes_title,
+        GuidePage(R.drawable.guide_modes_simple, R.string.guide_modes_simple_text),
+        GuidePage(R.drawable.guide_modes_expert, R.string.guide_modes_expert_text),
+    ),
+    MODE_SWITCH(
+        R.string.setting_mode, R.string.guide_mode_switch_title,
+        GuidePage(R.drawable.guide_mode_to_simple, R.string.guide_mode_to_simple_text),
+        GuidePage(R.drawable.guide_mode_to_expert, R.string.guide_mode_to_expert_text),
+    ),
+    MODE_DATA(
+        R.string.setting_mode, R.string.guide_mode_data_title,
+        GuidePage(R.drawable.guide_mode_data, R.string.guide_mode_data_text),
+    ),
+    MODE_CASH(
+        R.string.setting_mode, R.string.guide_mode_cash_title,
+        GuidePage(R.drawable.guide_mode_cash, R.string.guide_mode_cash_text),
+    ),
+
     ADD(
         R.string.guide_section_transactions, R.string.guide_add_title,
         GuidePage(R.drawable.guide_add_1, R.string.guide_add_1_text),
@@ -105,6 +124,12 @@ enum class Guide(@StringRes val section: Int?, @StringRes val title: Int, vararg
         GuidePage(R.drawable.guide_chart_options, R.string.guide_chart_options_text),
         GuidePage(R.drawable.guide_chart_move, R.string.guide_chart_move_text),
         GuidePage(R.drawable.guide_chart_remove, R.string.guide_chart_remove_text),
+    ),
+
+    DISPLAY(
+        R.string.setting_section_display, R.string.guide_display_title,
+        GuidePage(R.drawable.guide_display_1, R.string.guide_display_1_text),
+        GuidePage(R.drawable.guide_display_2, R.string.guide_display_2_text),
     ),
 
     BACKUP(

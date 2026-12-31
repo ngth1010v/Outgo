@@ -184,6 +184,7 @@ fun OutgoRoot(openSetting: Boolean = false) {
                             analysisDay = analysisDay,
                             onAnalysisDayShown = { analysisDay = null },
                             onOpenDayAnalysis = { day -> selectTab(Routes.ANALYSIS) { analysisDay = day } },
+                            onCompareModes = { guide = Guide.MODES },
                         )
                     }
                     }
@@ -287,7 +288,6 @@ fun OutgoRoot(openSetting: Boolean = false) {
     OverlayHostContent(overlay)
     }
     }
-    guide?.let { GuideDialog(it, onDismiss = { guide = null }) }
     if (pickMode) {
         val activity = LocalContext.current as? ComponentActivity
         val scope = rememberCoroutineScope()
@@ -299,9 +299,12 @@ fun OutgoRoot(openSetting: Boolean = false) {
                     pickMode = false
                 }
             },
+            onCompare = { guide = Guide.MODES },
             onDismiss = { activity?.moveTaskToBack(true) },
         )
     }
+    // After the mode picker, so it is on top of it when both come back (e.g. after a rotation).
+    guide?.let { GuideDialog(it, onDismiss = { guide = null }) }
 }
 
 @Composable
@@ -312,6 +315,7 @@ private fun TabContent(
     analysisDay: Int?,
     onAnalysisDayShown: () -> Unit,
     onOpenDayAnalysis: (Int) -> Unit,
+    onCompareModes: () -> Unit,
 ) {
     when (route) {
         Routes.TRADE -> TradeScreen(
@@ -340,7 +344,7 @@ private fun TabContent(
             onOpenTrade = { tradeId -> navController.navigate(Routes.tradeEdit(tradeId)) },
             onOpenDay = onOpenDayAnalysis,
         )
-        Routes.SETTING -> SettingScreen(onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } })
+        Routes.SETTING -> SettingScreen(onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }, onCompareModes = onCompareModes)
     }
 }
 
