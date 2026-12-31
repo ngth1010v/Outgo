@@ -6,6 +6,7 @@ import androidx.compose.ui.focus.FocusRequester
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -13,9 +14,12 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
@@ -25,6 +29,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.focus.onFocusChanged
@@ -41,6 +47,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -595,13 +602,20 @@ private fun TradeForm(
                                 )
                             }
                             // The exception row's title sits lower in its row than a field's label: 4dp less over it.
-                            Spacer(Modifier.height(SECTION_GAP - TEXT_INSET - if (exemptShown) EXEMPT_ROW_LIFT else 0.dp))
-                            // At the top of the fields, as part of their section: its own bottom padding is the gap.
-                            if (state.type == CategoryKind.EXPENSE) BudgetExemptRow(state, viewModel::onBudgetExemptChange, gapBelow = 0.dp)
-                            else SavingExemptRow(state, viewModel::onSavingExemptChange, gapBelow = 0.dp)
+                            // Per type, like the amount: another type's form starts with its row in place.
+                            key(state.type) {
+                                val rowLift by animateDpAsState(if (exemptShown) EXEMPT_ROW_LIFT else 0.dp, tween(CHIP_MS), label = "exemptRowLift")
+                                Spacer(Modifier.height(SECTION_GAP - TEXT_INSET - rowLift))
+                                // At the top of the fields, as part of their section: its own bottom padding is the gap.
+                                PushedRow(exemptShown) {
+                                    val shown = lastWhile(exemptShown, state)
+                                    if (shown.type == CategoryKind.EXPENSE) BudgetExemptRow(shown, viewModel::onBudgetExemptChange, gapBelow = 0.dp)
+                                    else SavingExemptRow(shown, viewModel::onSavingExemptChange, gapBelow = 0.dp)
+                                }
+                            }
 
                             if (state.isTransfer) {
-                                if (state.isSelfTransfer) {
+                                PushedRow(state.isSelfTransfer) {
                                     Text(
                                         stringResource(R.string.trade_self_transfer_note),
                                         style = MaterialTheme.typography.bodySmall,
@@ -611,7 +625,9 @@ private fun TradeForm(
                                 }
                                 // "From budget" and "To budget" side by side (the first alone while the second can't
                                 // apply). A self-transfer missing both marks both; the message goes under the row.
-                                Row(horizontalArrangement = Arrangement.spacedBy(FIELD_GAP)) {
+                                // The second one's width grows from 0 and pushes the first one's edge; it is
+                                // drawn at its full width all along, so it slides in from the right.
+                                Row {
                                     BudgetDropdown(
                                         label = stringResource(R.string.trade_from_budget_label),
                                         budgets = state.budgetOptions,
@@ -622,16 +638,29 @@ private fun TradeForm(
                                         isError = selfTransferBudgetError != null,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    if (state.showToBudget) {
+                                    AnimatedVisibility(
+                                        state.showToBudget,
+                                        enter = expandHorizontally(tween(CHIP_MS), expandFrom = Alignment.Start, clip = false) + fadeIn(tween(CHIP_MS)),
+                                        exit = shrinkHorizontally(tween(CHIP_MS), shrinkTowards = Alignment.Start, clip = false) + fadeOut(tween(CHIP_MS)),
+                                        label = "toBudget",
+                                    ) {
+                                        val shown = lastWhile(state.showToBudget, state)
                                         BudgetDropdown(
                                             label = stringResource(R.string.trade_to_budget_label),
-                                            budgets = state.toBudgetOptions,
-                                            selected = state.effectiveToBudget,
+                                            budgets = shown.toBudgetOptions,
+                                            selected = shown.effectiveToBudget,
                                             onSelect = viewModel::onToBudgetSelected,
-                                            predicted = PredictField.TO_BUDGET in state.predicted,
+                                            predicted = PredictField.TO_BUDGET in shown.predicted,
                                             onOpen = { viewModel.dismissPrediction(PredictField.TO_BUDGET) },
                                             isError = selfTransferBudgetError != null,
-                                            modifier = Modifier.weight(1f),
+                                            // Half the row, with the gap between the two at its start.
+                                            modifier = Modifier
+                                                .layout { measurable, constraints ->
+                                                    val width = (constraints.maxWidth + FIELD_GAP.roundToPx()) / 2
+                                                    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                                                    layout(width, placeable.height) { placeable.place(0, 0) }
+                                                }
+                                                .padding(start = FIELD_GAP),
                                         )
                                     }
                                 }
@@ -827,8 +856,6 @@ private fun ExpenseIncomeToggle(type: Int, onTypeChange: (Int) -> Unit, enabled:
  */
 @Composable
 private fun BudgetExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit, gapBelow: Dp = FIELD_GAP) {
-    // Hidden, not shown disabled, where it can't apply: no budget counts this category.
-    if (!state.showBudgetExempt) return
     SectionHeader(stringResource(R.string.trade_budget_exception), stringResource(R.string.trade_budget_exception_info)) {
         SectionSwitch(
             checked = state.effectiveBudgetExempt,
@@ -842,8 +869,6 @@ private fun BudgetExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit, ga
 
 @Composable
 private fun SavingExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit, gapBelow: Dp = FIELD_GAP) {
-    // Hidden where it can't apply: the money doesn't go into a savings account.
-    if (!state.showSavingExempt) return
     SectionHeader(stringResource(R.string.trade_saving_exception), stringResource(R.string.trade_saving_exception_info)) {
         SectionSwitch(
             checked = state.effectiveSavingExempt,
@@ -853,6 +878,26 @@ private fun SavingExemptRow(state: TradeUiState, onChange: (Boolean) -> Unit, ga
         )
     }
     Spacer(Modifier.height(gapBelow))
+}
+
+/**
+ * A row that comes and goes between the form's sections: it slides out from under the section above,
+ * cut off at that edge, and pushes what is below it down; the same backwards when it goes.
+ */
+@Composable
+private fun ColumnScope.PushedRow(visible: Boolean, content: @Composable () -> Unit) = AnimatedVisibility(
+    visible,
+    enter = expandVertically(tween(CHIP_MS), expandFrom = Alignment.Bottom),
+    exit = shrinkVertically(tween(CHIP_MS), shrinkTowards = Alignment.Bottom),
+    label = "pushedRow",
+) { Column { content() } }
+
+/** [value] while [shown], then the last one it had: what something on its way out keeps showing. */
+@Composable
+private fun lastWhile(shown: Boolean, value: TradeUiState): TradeUiState {
+    val last = remember { arrayOf(value) }
+    if (shown) last[0] = value
+    return last[0]
 }
 
 /** How opaque a predicted field's value is drawn. */
@@ -869,9 +914,9 @@ private data class PickedCategory(val root: CategoryEntity, val category: Catego
 
 /**
  * The picked category under the amount. The first one slides down from behind the amount; another
- * one takes over from below as the old one drops away; with the same parent only the subcategory
- * fades over, and the parent moves aside to keep the row centered. A predicted category is drawn
- * faded; tapping it takes the prediction away.
+ * one comes up from below as the old one leaves upwards. With the same parent only the subcategory
+ * does so, and the parent moves aside to keep the row centered. Nothing fades: the row's edges cut
+ * them off (see [CropSwap]). A predicted category is drawn faded; tapping it takes the prediction away.
  */
 @Composable
 private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEntity?, predicted: Boolean, onDismiss: () -> Unit) {
@@ -881,21 +926,7 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
         last[0] = category?.let { PickedCategory(parent ?: it, it, predicted) }
     }
     val picked = last[0]
-    AnimatedContent(
-        targetState = picked?.root,
-        contentKey = { it?.id },
-        transitionSpec = {
-            val swap = initialState != null && targetState != null
-            val side = if (swap) 1 else -1
-            ContentTransform(
-                // A swap's new one shows a little later, once the old one is mostly gone.
-                fadeIn(if (swap) tween(CHIP_MS * 2 / 3, delayMillis = CHIP_MS / 3) else tween(CHIP_MS)) + slideInVertically(tween(CHIP_MS)) { side * it },
-                fadeOut(tween(CHIP_MS / 2)) + slideOutVertically(tween(CHIP_MS)) { side * it },
-                sizeTransform = null,
-            )
-        },
-        label = "pickedCategory",
-    ) { root ->
+    CropSwap(picked?.root, { it?.id }, label = "pickedCategory") { root ->
         // On its way out it keeps the subcategory it had.
         val own = remember { arrayOfNulls<PickedCategory>(1) }
         if (root != null && picked?.root?.id == root.id) own[0] = picked
@@ -903,6 +934,33 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
         if (shown == null) Spacer(Modifier.fillMaxWidth().height(CHIP_HEIGHT)) else CategoryChipRow(shown, onDismiss)
     }
 }
+
+/**
+ * Swaps [target]'s content: the old one leaves upwards, the new one comes up from below, or down from
+ * above when there was none. They are cut off at the top and bottom edge, never at the sides: the
+ * width changes along with the move, and would cut a name short.
+ */
+@Composable
+private fun <T> CropSwap(target: T, key: (T) -> Any?, label: String, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) = AnimatedContent(
+    targetState = target,
+    contentKey = key,
+    transitionSpec = {
+        val swap = key(initialState) != null && key(targetState) != null
+        ContentTransform(
+            slideInVertically(tween(CHIP_MS)) { if (swap) it else -it },
+            slideOutVertically(tween(CHIP_MS)) { -it },
+            sizeTransform = SizeTransform(clip = false) { _, _ -> tween(CHIP_MS) },
+        )
+    },
+    contentAlignment = Alignment.CenterStart,
+    modifier = modifier.drawWithContent {
+        clipRect(left = -CROP_SIDE, right = size.width + CROP_SIDE) { this@drawWithContent.drawContent() }
+    },
+    label = label,
+) { content(it) }
+
+/** Wider than any screen: [CropSwap] doesn't cut at the sides. */
+private const val CROP_SIDE = 10_000f
 
 @Composable
 private fun CategoryChipRow(picked: PickedCategory, onDismiss: () -> Unit) {
@@ -915,36 +973,28 @@ private fun CategoryChipRow(picked: PickedCategory, onDismiss: () -> Unit) {
             .predictedAlpha(picked.predicted)
             .padding(top = 2.dp),
     ) {
-        val parent = picked.root.takeIf { it.id != picked.category.id }
+        val sub = picked.category.takeIf { it.id != picked.root.id }
         // Names that wrap share the row: a long parent would else leave its subcategory no width.
-        val share = if (parent != null && ThemePrefs.nameLines > 1) Modifier.weight(1f, fill = false) else Modifier
-        if (parent != null) {
-            IconView(iconId = parent.iconId, size = 20.dp, color = parent.color)
-            Spacer(Modifier.width(6.dp))
-            Text(parent.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = share)
-            Spacer(Modifier.width(6.dp))
-            Text("/", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(6.dp))
-        }
-        AnimatedContent(
-            targetState = picked.category,
-            contentKey = { it.id },
-            // Its width changes along with the fade, which is what moves the parent.
-            transitionSpec = { fadeIn(tween(CHIP_MS)) togetherWith fadeOut(tween(CHIP_MS / 2)) using SizeTransform(clip = false) { _, _ -> tween(CHIP_MS) } },
-            contentAlignment = Alignment.CenterStart,
-            modifier = share,
-            label = "pickedSubcategory",
-        ) { category ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box {
-                    IconView(iconId = category.iconId, size = 20.dp, color = category.color)
-                    if (category.isExempt) ExceptionBadge(20.dp)
-                }
-                Spacer(Modifier.width(6.dp))
-                Text(category.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
+        val share = if (sub != null && ThemePrefs.nameLines > 1) Modifier.weight(1f, fill = false) else Modifier
+        CategoryLabel(picked.root, badge = sub == null && picked.root.isExempt, share)
+        // The "/" comes and goes with having a subcategory, and stays while one swaps for another.
+        CropSwap(sub, { if (it == null) null else true }, label = "hasSubcategory", share) { shown ->
+            if (shown != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("/", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp))
+                CropSwap(shown, { it.id }, label = "pickedSubcategory") { CategoryLabel(it, badge = it.isExempt) }
             }
         }
     }
+}
+
+@Composable
+private fun CategoryLabel(category: CategoryEntity, badge: Boolean, modifier: Modifier = Modifier) = Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Box {
+        IconView(iconId = category.iconId, size = 20.dp, color = category.color)
+        if (badge) ExceptionBadge(20.dp)
+    }
+    Spacer(Modifier.width(6.dp))
+    Text(category.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** The quick picks' card: its rows share one background, like the rows on the Accounts and Categories screens. */
