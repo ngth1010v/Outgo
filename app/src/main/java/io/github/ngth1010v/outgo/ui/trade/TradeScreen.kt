@@ -115,7 +115,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
@@ -476,6 +478,55 @@ private fun Density.restReference(): Int {
     return (gaps + row + label + 3 * field + button).roundToInt()
 }
 
+/**
+ * How much taller than [state]'s own quick-pick panel the tallest type's is, at a form width in px.
+ * Only the rows' cells differ between types: their names wrap to as many lines as
+ * [ThemePrefs.nameLines] lets them, and a row with nothing to pick is just a line of text.
+ * ponytail: mirrors [PickerCard], [PickerSection] and [PickCell] by hand; update it when they change.
+ */
+@Composable
+private fun rememberPanelNames(state: TradeUiState): (Int) -> Int {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val nameStyle = MaterialTheme.typography.labelSmall
+    val emptyStyle = MaterialTheme.typography.bodySmall
+    val noCategories = stringResource(R.string.trade_no_categories)
+    val noAccounts = stringResource(R.string.trade_no_accounts)
+    val lines = ThemePrefs.nameLines
+    return remember(state.type, state.simple, state.pickers, state.accounts, state.transferFromIds, state.transferToIds, density, lines, nameStyle, noCategories, noAccounts) {
+        fun Density.row(names: List<String>, empty: String, width: Int): Int {
+            if (names.isEmpty()) return measurer.measure(empty, emptyStyle, constraints = Constraints(maxWidth = width)).size.height
+            // The cells' widths as a Row shares them out: the first ones take what rounding leaves or lacks.
+            val cell = (width / 5f).roundToInt()
+            val left = width - cell * 5
+            return 56.dp.roundToPx() + names.withIndex().maxOf { (i, name) ->
+                val room = cell + (if (i < abs(left)) left.sign else 0) - 2 * 4.dp.roundToPx()
+                measurer.measure(name, nameStyle, TextOverflow.Ellipsis, maxLines = lines, constraints = Constraints(maxWidth = room.coerceAtLeast(0))).size.height
+            }
+        }
+        fun Density.rows(type: Int, width: Int): Int {
+            if (type == TradeType.TRANSFER) {
+                return row(state.fromPicks.map { it.name }, noAccounts, width) + row(state.toPicks.map { it.name }, noAccounts, width)
+            }
+            val picker = state.pickers[type]
+            return row(picker?.recent.orEmpty().take(5).map { it.name }, noCategories, width) +
+                row(picker?.top.orEmpty().take(5).map { it.name }, noCategories, width)
+        }
+        // Measured once per width, not on every frame of an animation under the panel.
+        val byWidth = HashMap<Int, Int>()
+        return@remember { formWidth: Int ->
+            byWidth.getOrPut(formWidth) {
+                with(density) {
+                    val width = (formWidth - 2 * 12.dp.roundToPx()).coerceAtLeast(0)
+                    // Simple mode has one type only.
+                    val types = if (state.simple) listOf(state.type) else TRADE_TYPES
+                    types.maxOf { rows(it, width) } - rows(state.type, width)
+                }
+            }
+        }
+    }
+}
+
 /** [content], with a layer over it that eats the taps when [locked]. */
 @Composable
 private fun Locked(locked: Boolean, content: @Composable () -> Unit) {
@@ -526,6 +577,9 @@ private fun TradeForm(
     // make room for the chip. Per type: another type's form starts where it should be.
     val nothingPicked = if (state.isTransfer) state.selectedAccount == null && state.selectedToAccount == null else state.selectedCategory == null
     val amountDrop = key(state.type) { animateDpAsState(if (nothingPicked) CHIP_HEIGHT / 2 else 0.dp, tween(CHIP_MS), label = "amountDrop") }
+    val panelNames = rememberPanelNames(state)
+    // How much taller than one line the picked names under the amount are; set as they are measured.
+    val chipExtra = remember { IntArray(1) }
     Layout(
         modifier = modifier,
         content = {
@@ -549,7 +603,16 @@ private fun TradeForm(
 
                         // Its row's height is kept with nothing picked, so the amount section stays the same size
                         // and the quick picks don't move when something is picked.
-                        Box(Modifier.fillMaxWidth().heightIn(min = CHIP_HEIGHT)) {
+                        Box(
+                            Modifier
+                                .layout { measurable, constraints ->
+                                    val placeable = measurable.measure(constraints)
+                                    chipExtra[0] = placeable.height - CHIP_HEIGHT.roundToPx()
+                                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                                }
+                                .fillMaxWidth()
+                                .heightIn(min = CHIP_HEIGHT),
+                        ) {
                             if (state.isTransfer) {
                                 SelectedAccountsChip(state, onDismiss = viewModel::dismissPrediction)
                             } else {
@@ -751,9 +814,13 @@ private fun TradeForm(
             textHeight(selfNote, 0.dp) + FIELD_GAP.roundToPx() + 4.dp.roundToPx() + textHeight(selfBudgetMessage),
             2 * 4.dp.roundToPx() + textHeight(fromMessage) + textHeight(toMessage),
         )
+        // Names that wrap make one type's panel taller than another's: every type leaves room for the tallest.
+        val tallestPanel = panelPlaced.height + panelNames(constraints.maxWidth)
         val panelTop = maxOf(
-            above + amountPlaced.height + below,
-            constraints.minHeight - restReference() - messages - panelPlaced.height,
+            above + amountPlaced.height - chipExtra[0] + below,
+            // Names that wrap under the amount take from the gap below them before they push the panel.
+            above + amountPlaced.height + FIELD_GAP.roundToPx(),
+            constraints.minHeight - restReference() - messages - tallestPanel,
         )
         // The amount section in the middle of the room it has.
         val lift = if (state.simple && !state.isEditing) SIMPLE_AMOUNT_LIFT.roundToPx() else 0
@@ -941,26 +1008,32 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
  * width changes along with the move, and would cut a name short.
  */
 @Composable
-private fun <T> CropSwap(target: T, key: (T) -> Any?, label: String, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) = AnimatedContent(
-    targetState = target,
-    contentKey = key,
-    transitionSpec = {
-        val swap = key(initialState) != null && key(targetState) != null
-        ContentTransform(
-            slideInVertically(tween(CHIP_MS)) { if (swap) it else -it },
-            slideOutVertically(tween(CHIP_MS)) { -it },
-            sizeTransform = SizeTransform(clip = false) { _, _ -> tween(CHIP_MS) },
-        )
-    },
-    contentAlignment = Alignment.CenterStart,
-    modifier = modifier.drawWithContent {
-        clipRect(left = -CROP_SIDE, right = size.width + CROP_SIDE) { this@drawWithContent.drawContent() }
-    },
-    label = label,
-) { content(it) }
+private fun <T> CropSwap(target: T, key: (T) -> Any?, label: String, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    val hang = with(LocalDensity.current) { BADGE_HANG.roundToPx() }
+    AnimatedContent(
+        targetState = target,
+        contentKey = key,
+        transitionSpec = {
+            val swap = key(initialState) != null && key(targetState) != null
+            ContentTransform(
+                slideInVertically(tween(CHIP_MS)) { if (swap) it + hang else -it - hang },
+                slideOutVertically(tween(CHIP_MS)) { -it - hang },
+                sizeTransform = SizeTransform(clip = false) { _, _ -> tween(CHIP_MS) },
+            )
+        },
+        contentAlignment = Alignment.CenterStart,
+        modifier = modifier.drawWithContent {
+            clipRect(left = -CROP_SIDE, right = size.width + CROP_SIDE, bottom = size.height + hang) { this@drawWithContent.drawContent() }
+        },
+        label = label,
+    ) { content(it) }
+}
 
 /** Wider than any screen: [CropSwap] doesn't cut at the sides. */
 private const val CROP_SIDE = 10_000f
+
+/** How far an [ExceptionBadge] and its shadow reach below a 20dp icon: [CropSwap] cuts under it. */
+private val BADGE_HANG = 6.dp
 
 @Composable
 private fun CategoryChipRow(picked: PickedCategory, onDismiss: () -> Unit) {
@@ -1007,15 +1080,29 @@ private fun PickerCard(content: @Composable ColumnScope.() -> Unit) = Column(
     content = content,
 )
 
-/** A transfer's accounts under its amount, "From → To"; a predicted one is faded, and a tap takes it away. */
+/**
+ * A transfer's accounts under its amount, "From → To"; a predicted one is faded, and a tap takes it
+ * away. It moves like [SelectedCategoryChip]: the first account brings the row down from behind the
+ * amount, then each side swaps on its own while the rest moves aside to stay centered.
+ */
 @Composable
 private fun SelectedAccountsChip(state: TradeUiState, onDismiss: (PredictField) -> Unit) {
+    val picked = state.selectedAccount != null || state.selectedToAccount != null
+    CropSwap(picked, { if (it) true else null }, label = "pickedAccounts") { shown ->
+        if (shown) AccountsChipRow(lastWhile(picked, state), onDismiss) else Spacer(Modifier.fillMaxWidth().height(CHIP_HEIGHT))
+    }
+}
+
+@Composable
+private fun AccountsChipRow(state: TradeUiState, onDismiss: (PredictField) -> Unit) {
     val from = state.selectedAccount
     val to = state.selectedToAccount
-    if (from == null && to == null) return
     @Composable
-    fun side(account: AccountEntity?, field: PredictField) {
-        val predicted = field in state.predicted
+    fun side(current: AccountEntity?, field: PredictField) = CropSwap(current, { it?.id ?: "none" }, label = "pickedAccount") { account ->
+        // On its way out it stays as faded as it was.
+        val own = remember { booleanArrayOf(field in state.predicted) }
+        if (account?.id == current?.id) own[0] = field in state.predicted
+        val predicted = own[0]
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
