@@ -5,7 +5,17 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
@@ -13,7 +23,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.IconButton
+import androidx.compose.runtime.key
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -377,6 +390,7 @@ fun TradeScreen(
     if (showAllCategories) {
         AllCategoriesSheet(
             type = state.type,
+            selectedId = state.selectedCategory?.id.takeIf { PredictField.CATEGORY !in state.predicted },
             onSelect = {
                 viewModel.onCategorySelected(it)
                 showAllCategories = false
@@ -501,11 +515,17 @@ private fun TradeForm(
     val toMessage = stringResource(R.string.trade_error_to_account)
     // Three blocks: the amount section, the quick-pick panel, and the rest (fields, buttons). An
     // automatic transfer shows its fields but takes no input: a layer on top of each eats the taps.
+    // With nothing picked the amount sits in the middle of its own line and the chip's; it goes up to
+    // make room for the chip. Per type: another type's form starts where it should be.
+    val nothingPicked = if (state.isTransfer) state.selectedAccount == null && state.selectedToAccount == null else state.selectedCategory == null
+    val amountDrop = key(state.type) { animateDpAsState(if (nothingPicked) CHIP_HEIGHT / 2 else 0.dp, tween(CHIP_MS), label = "amountDrop") }
     Layout(
         modifier = modifier,
         content = {
             Locked(state.locked) {
                 Column {
+                    // In front of the chip, which slides out from behind it.
+                    Column(Modifier.zIndex(1f).graphicsLayer { translationY = amountDrop.value.toPx() }) {
                         AmountField(
                             // A predicted amount shows faded where the "0" goes; typing replaces it.
                             amount = if (PredictField.AMOUNT in state.predicted) 0 else state.amount,
@@ -518,19 +538,22 @@ private fun TradeForm(
                             focusRequester = amountFocus ?: remember { FocusRequester() },
                         )
                         ErrorText(errorFor(TradeError.AMOUNT, R.string.trade_error_amount), centered = true)
+                    }
 
                         // Its row's height is kept with nothing picked, so the amount section stays the same size
                         // and the quick picks don't move when something is picked.
-                        Box(Modifier.fillMaxWidth().heightIn(min = 22.dp)) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = CHIP_HEIGHT)) {
                             if (state.isTransfer) {
                                 SelectedAccountsChip(state, onDismiss = viewModel::dismissPrediction)
                             } else {
-                                SelectedCategoryChip(
-                                    state.selectedParentCategory,
-                                    state.selectedCategory,
-                                    predicted = PredictField.CATEGORY in state.predicted,
-                                    onDismiss = { viewModel.dismissPrediction(PredictField.CATEGORY) },
-                                )
+                                key(state.type) {
+                                    SelectedCategoryChip(
+                                        state.selectedParentCategory,
+                                        state.selectedCategory,
+                                        predicted = PredictField.CATEGORY in state.predicted,
+                                        onDismiss = { viewModel.dismissPrediction(PredictField.CATEGORY) },
+                                    )
+                                }
                             }
                         }
                         if (!state.isTransfer) ErrorText(errorFor(TradeError.CATEGORY, R.string.trade_error_category), centered = true)
@@ -837,19 +860,62 @@ private const val PREDICTED_ALPHA = 0.4f
 
 private fun Modifier.predictedAlpha(predicted: Boolean) = if (predicted) alpha(PREDICTED_ALPHA) else this
 
-/** A predicted category is drawn faded; tapping it takes the prediction away. */
+/** The row under the amount that shows what is picked: a 20dp icon, 2dp under the amount. */
+private val CHIP_HEIGHT = 22.dp
+private const val CHIP_MS = 220
+
+/** What [SelectedCategoryChip] shows: [root] is the parent category, or [category] itself when it has none. */
+private data class PickedCategory(val root: CategoryEntity, val category: CategoryEntity, val predicted: Boolean)
+
+/**
+ * The picked category under the amount. The first one slides down from behind the amount; another
+ * one takes over from below as the old one drops away; with the same parent only the subcategory
+ * fades over, and the parent moves aside to keep the row centered. A predicted category is drawn
+ * faded; tapping it takes the prediction away.
+ */
 @Composable
 private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEntity?, predicted: Boolean, onDismiss: () -> Unit) {
-    if (category == null) return
+    // A pick's parent is read a moment after the pick: until then what was shown stays.
+    val last = remember { arrayOfNulls<PickedCategory>(1) }
+    if (category == null || category.parentId == parent?.id) {
+        last[0] = category?.let { PickedCategory(parent ?: it, it, predicted) }
+    }
+    val picked = last[0]
+    AnimatedContent(
+        targetState = picked?.root,
+        contentKey = { it?.id },
+        transitionSpec = {
+            val swap = initialState != null && targetState != null
+            val side = if (swap) 1 else -1
+            ContentTransform(
+                // A swap's new one shows a little later, once the old one is mostly gone.
+                fadeIn(if (swap) tween(CHIP_MS * 2 / 3, delayMillis = CHIP_MS / 3) else tween(CHIP_MS)) + slideInVertically(tween(CHIP_MS)) { side * it },
+                fadeOut(tween(CHIP_MS / 2)) + slideOutVertically(tween(CHIP_MS)) { side * it },
+                sizeTransform = null,
+            )
+        },
+        label = "pickedCategory",
+    ) { root ->
+        // On its way out it keeps the subcategory it had.
+        val own = remember { arrayOfNulls<PickedCategory>(1) }
+        if (root != null && picked?.root?.id == root.id) own[0] = picked
+        val shown = own[0]
+        if (shown == null) Spacer(Modifier.fillMaxWidth().height(CHIP_HEIGHT)) else CategoryChipRow(shown, onDismiss)
+    }
+}
+
+@Composable
+private fun CategoryChipRow(picked: PickedCategory, onDismiss: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .let { if (predicted) it.clickable(onClick = onDismiss) else it }
-            .predictedAlpha(predicted)
+            .let { if (picked.predicted) it.clickable(onClick = onDismiss) else it }
+            .predictedAlpha(picked.predicted)
             .padding(top = 2.dp),
     ) {
+        val parent = picked.root.takeIf { it.id != picked.category.id }
         // Names that wrap share the row: a long parent would else leave its subcategory no width.
         val share = if (parent != null && ThemePrefs.nameLines > 1) Modifier.weight(1f, fill = false) else Modifier
         if (parent != null) {
@@ -860,12 +926,24 @@ private fun SelectedCategoryChip(parent: CategoryEntity?, category: CategoryEnti
             Text("/", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(6.dp))
         }
-        Box {
-            IconView(iconId = category.iconId, size = 20.dp, color = category.color)
-            if (category.isExempt) ExceptionBadge(20.dp)
+        AnimatedContent(
+            targetState = picked.category,
+            contentKey = { it.id },
+            // Its width changes along with the fade, which is what moves the parent.
+            transitionSpec = { fadeIn(tween(CHIP_MS)) togetherWith fadeOut(tween(CHIP_MS / 2)) using SizeTransform(clip = false) { _, _ -> tween(CHIP_MS) } },
+            contentAlignment = Alignment.CenterStart,
+            modifier = share,
+            label = "pickedSubcategory",
+        ) { category ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box {
+                    IconView(iconId = category.iconId, size = 20.dp, color = category.color)
+                    if (category.isExempt) ExceptionBadge(20.dp)
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(category.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis)
+            }
         }
-        Spacer(Modifier.width(6.dp))
-        Text(category.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = ThemePrefs.nameLines, overflow = TextOverflow.Ellipsis, modifier = share)
     }
 }
 
@@ -1308,7 +1386,7 @@ private fun OutlineBox(text: String, icon: Int, modifier: Modifier = Modifier, o
 }
 
 @Composable
-private fun AllCategoriesSheet(type: Int, onSelect: (CategoryEntity) -> Unit, onDismiss: () -> Unit) {
+private fun AllCategoriesSheet(type: Int, selectedId: Long?, onSelect: (CategoryEntity) -> Unit, onDismiss: () -> Unit) {
     val container = LocalAppContainer.current
     // Remembered: a fresh Flow per recomposition would re-run the query.
     val all by remember(type) { container.categoryRepository.observeAllOfType(type) }.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -1319,7 +1397,7 @@ private fun AllCategoriesSheet(type: Int, onSelect: (CategoryEntity) -> Unit, on
         parentId = { it.parentId },
         id = { it.id },
         name = { it.name },
-        selectedId = null,
+        selectedId = selectedId,
         cell = { item, selected, onClick, modifier -> CategoryCell(item, selected, onClick, modifier) },
         onSelect = onSelect,
         onDismiss = onDismiss,

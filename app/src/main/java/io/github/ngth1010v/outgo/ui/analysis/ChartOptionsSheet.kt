@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import io.github.ngth1010v.outgo.R
 import io.github.ngth1010v.outgo.ui.component.OutgoSegmentedButton
 import io.github.ngth1010v.outgo.ui.component.PickCell
+import io.github.ngth1010v.outgo.ui.component.pickRing
 
 /**
  * One icon cell of [ChartOptionsSheet]: an account, category, savings account or budget, or (with
@@ -177,20 +176,10 @@ internal fun LazyListScope.cellRows(
 @Composable
 private fun SwitchCell(name: String, @DrawableRes icon: Int, color: Color, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.clickable(onClick = onClick).padding(4.dp)) {
-        val ring = MaterialTheme.colorScheme.primary
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .then(
-                    if (selected) {
-                        Modifier.drawBehind {
-                            val width = 2.dp.toPx()
-                            drawCircle(ring, radius = (size.minDimension - width) / 2, style = Stroke(width))
-                        }
-                    } else {
-                        Modifier
-                    },
-                )
+                .pickRing(selected, item = name)
                 .padding(4.dp)
                 .background(color.copy(alpha = 0.18f), CircleShape),
             contentAlignment = Alignment.Center,

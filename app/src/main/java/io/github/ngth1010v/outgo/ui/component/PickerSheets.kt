@@ -1,5 +1,7 @@
 package io.github.ngth1010v.outgo.ui.component
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,13 +28,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -40,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ngth1010v.outgo.R
@@ -48,6 +52,25 @@ import io.github.ngth1010v.outgo.data.db.entity.AccountEntity
 import io.github.ngth1010v.outgo.domain.CategoryKind
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.util.ThemePrefs
+
+private const val RING_MS = 220
+
+/**
+ * The ring around a picked icon: it fades in while it thickens to [width], and back out once
+ * unpicked. Drawn behind the content, so an exception badge stays on top of it, unless [onTop].
+ * [item] is what the cell shows: a cell given another one starts with its ring as it should be.
+ */
+@Composable
+fun Modifier.pickRing(selected: Boolean, item: Any?, width: Dp = 2.dp, onTop: Boolean = false): Modifier {
+    val color = MaterialTheme.colorScheme.primary
+    val shown = key(item) { animateFloatAsState(if (selected) 1f else 0f, tween(RING_MS), label = "pickRing") }
+    return drawWithContent {
+        if (onTop) drawContent()
+        val stroke = width.toPx() * shown.value
+        if (stroke > 0f) drawCircle(color, radius = (size.minDimension - stroke) / 2, alpha = shown.value, style = Stroke(stroke))
+        if (!onTop) drawContent()
+    }
+}
 
 @Composable
 fun PickCell(
@@ -58,21 +81,10 @@ fun PickCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.clickable(onClick = onClick).padding(4.dp),
     ) {
-        val ring = MaterialTheme.colorScheme.primary
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .then(
-                    if (selected) {
-                        // Behind the icon, unlike Modifier.border, so an exception badge stays on top of it.
-                        Modifier.drawBehind {
-                            val width = 2.dp.toPx()
-                            drawCircle(ring, radius = (size.minDimension - width) / 2, style = Stroke(width))
-                        }
-                    } else {
-                        Modifier
-                    },
-                )
+                .pickRing(selected, item = name to iconId)
                 .padding(2.dp),
             contentAlignment = Alignment.Center,
         ) {

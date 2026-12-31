@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -230,7 +229,7 @@ private fun IconCell(selected: Boolean, onClick: () -> Unit, content: @Composabl
             modifier = Modifier
                 .clip(CircleShape)
                 .selectable(selected = selected, onClick = onClick)
-                .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier),
+                .pickRing(selected, item = null, width = 3.dp, onTop = true),
         ) { content() }
     }
 }

@@ -217,6 +217,13 @@ fun AnalysisScreen(
                 index = pagerState.currentPage,
                 currentMonth = viewModel.currentMonth,
                 today = viewModel.today,
+                // Tied to the pager, so it follows a finger and a caret's slide alike: the period slips
+                // aside and fades until half way, where the next one comes in from the other side.
+                labelMotion = Modifier.graphicsLayer {
+                    val away = pagerState.currentPageOffsetFraction * 2
+                    translationX = -away * LabelShift.toPx()
+                    alpha = (1f - away * away).coerceIn(0f, 1f) * fade.value
+                },
                 onGoTo = { target -> scope.launch { pagerState.animateScrollToPage(target) } },
                 onSwitch = { target ->
                     scope.launch {
@@ -261,6 +268,9 @@ fun AnalysisScreen(
 }
 
 private const val ModeFadeMs = 220
+
+/** How far the header's period slips aside while the page changes. */
+private val LabelShift = 20.dp
 
 // ---------------------------------------------------------------- scroll sync
 
@@ -315,6 +325,8 @@ private fun AnalysisHeader(
     index: Int,
     currentMonth: Int,
     today: Int,
+    /** Moves the period's label with the pages. */
+    labelMotion: Modifier,
     onGoTo: (Int) -> Unit,
     /** Opens a page of the other pager. */
     onSwitch: (AnalysisPage) -> Unit,
@@ -384,7 +396,7 @@ private fun AnalysisHeader(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier
+                modifier = labelMotion
                     .width(labelWidth)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(enabled = current != null, onClickLabel = stringResource(R.string.analysis_pick_period)) { picking = true }

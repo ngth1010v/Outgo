@@ -552,11 +552,17 @@ class TradeViewModel(
         edit { it.copy(amount = amount.coerceAtMost(99_999_999_999_900L)) }
     }
 
+    /** Picks [category], or takes it away when it is the one picked (a predicted one is not picked yet). */
     fun onCategorySelected(category: CategoryEntity) {
+        if (raw.selectedCategory?.id == category.id) {
+            edit { it.copy(selectedCategory = null, selectedParentCategory = null, touched = it.touched + PredictField.CATEGORY) }
+            return
+        }
         edit { it.copy(selectedCategory = category, selectedParentCategory = null, touched = it.touched + PredictField.CATEGORY) }
         viewModelScope.launch {
             val parent = category.parentId?.let { categoryRepository.findById(it) }
-            edit { it.copy(selectedParentCategory = parent) }
+            // Unless another was picked, or this one taken away, meanwhile.
+            edit { if (it.selectedCategory?.id == category.id) it.copy(selectedParentCategory = parent) else it }
         }
     }
 
