@@ -19,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.dp
+import io.github.ngth1010v.outgo.ui.theme.SwipeMotion
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
@@ -61,7 +62,7 @@ private fun SwipeToDismissSnackbar(data: SnackbarData) {
                         }
                         val velocity = tracker.calculateVelocity().x
                         val width = size.width.toFloat()
-                        scope.launch {
+                        scope.launch(SwipeMotion) {
                             val x = offset.value
                             val dismiss = abs(x) > width * 0.35f ||
                                 (abs(velocity) > flingVelocity && sign(velocity) == sign(x))

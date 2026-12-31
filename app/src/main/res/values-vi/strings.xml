@@ -305,6 +305,8 @@
     <string name="setting_text_overflow_wrap">Xuống dòng</string>
     <string name="setting_max_lines">Số dòng tối đa</string>
     <string name="setting_max_lines_unlimited">Không giới hạn</string>
+    <string name="setting_no_animation">Tắt hiệu ứng chuyển động</string>
+    <string name="setting_no_animation_desc">Để ứng dụng chạy mượt nhất. Thao tác vuốt chuyển trang vẫn có hiệu ứng.</string>
     <string name="setting_language">Ngôn ngữ</string>
     <string name="setting_currency">Tiền tệ</string>
     <string name="setting_date_format">Ngày</string>

@@ -58,6 +58,7 @@ class OutgoApp : Application() {
             launch { container.settingRepository.observeThemeMode().collect { ThemePrefs.saveMode(this@OutgoApp, it) } }
             launch { container.settingRepository.observeFontPercent().collect { ThemePrefs.saveFontPercent(this@OutgoApp, it) } }
             launch { container.settingRepository.observeNameLines().collect { ThemePrefs.saveNameLines(this@OutgoApp, it) } }
+            launch { container.settingRepository.observeNoAnimation().collect { ThemePrefs.saveNoAnimation(this@OutgoApp, it) } }
             launch { container.settingRepository.observeMonthFirst().collect { DateTimePrefs.saveMonthFirst(this@OutgoApp, it) } }
             launch { container.settingRepository.observeAmPm().collect { DateTimePrefs.saveAmPm(this@OutgoApp, it) } }
             container.settingRepository.observeCurrency().collect { Money.symbol = it }

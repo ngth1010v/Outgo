@@ -74,6 +74,11 @@ class SettingViewModel(
         viewModelScope.launch { settingRepository.setNameLines(lines) }
     }
 
+    /** See [ThemePrefs.noAnimation]. */
+    fun setNoAnimation(on: Boolean) {
+        viewModelScope.launch { settingRepository.setNoAnimation(on) }
+    }
+
     fun setThemeColor(color: Int?) {
         viewModelScope.launch { settingRepository.setThemeColor(color) }
     }

@@ -114,6 +114,9 @@ object SettingKeys {
     /** Most lines a name or note may take: 1 (cut with "…"), 2, 3, or 0 for no limit. Absent means 1. */
     const val NAME_LINES = "name_lines"
 
+    /** "1" while the app's animations are off (swipes keep theirs). Absent means on. */
+    const val NO_ANIMATION = "no_animation"
+
     /** Colors picked in the color picker's Custom tab, newest first, as comma-separated signed ARGB ints. */
     const val CUSTOM_COLORS = "custom_colors"
 }

@@ -186,6 +186,12 @@ fun SettingScreen(onOpenGuide: () -> Unit, onCompareModes: () -> Unit) {
                     onClick = { showLinesPicker = true },
                 )
             }
+            SwitchRow(
+                stringResource(R.string.setting_no_animation),
+                stringResource(R.string.setting_no_animation_desc),
+                ThemePrefs.noAnimation,
+                viewModel::setNoAnimation,
+            )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 

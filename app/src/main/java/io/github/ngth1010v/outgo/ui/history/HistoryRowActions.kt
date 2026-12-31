@@ -69,6 +69,7 @@ import androidx.compose.ui.window.PopupProperties
 import io.github.ngth1010v.outgo.R
 import io.github.ngth1010v.outgo.data.db.entity.TradeEntity
 import io.github.ngth1010v.outgo.domain.TradeType
+import io.github.ngth1010v.outgo.ui.theme.SwipeMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -146,7 +147,7 @@ internal fun ActionTradeRow(
     var settle by remember { mutableStateOf<Job?>(null) }
     fun settleTo(target: Float) {
         settle?.cancel()
-        settle = scope.launch { animate(reveal, target) { value, _ -> reveal = value } }
+        settle = scope.launch(SwipeMotion) { animate(reveal, target) { value, _ -> reveal = value } }
     }
     // Another row swiped open, a long press, delete mode or leaving the tab shuts this one.
     val open = actions.swipedId == id

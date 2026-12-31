@@ -22,6 +22,7 @@ object ThemePrefs {
 
     private const val KEY_FONT = "font_percent"
     private const val KEY_LINES = "name_lines"
+    private const val KEY_NO_ANIMATION = "no_animation"
 
     /** Follow the phone's font size. */
     const val FONT_SYSTEM = 0
@@ -48,12 +49,16 @@ object ThemePrefs {
      */
     var nameLines by mutableIntStateOf(1)
 
+    /** Animations jump to their end, except a swipe's; see [io.github.ngth1010v.outgo.ui.theme.AppMotion]. */
+    var noAnimation by mutableStateOf(false)
+
     fun load(context: Context) {
         val prefs = context.getSharedPreferences(LocalePrefs.PREFS_NAME, Context.MODE_PRIVATE)
         color = if (prefs.contains(KEY)) prefs.getInt(KEY, 0) else null
         mode = prefs.getString(KEY_MODE, MODE_SYSTEM) ?: MODE_SYSTEM
         fontPercent = prefs.getInt(KEY_FONT, FONT_SYSTEM)
         nameLines = prefs.getInt(KEY_LINES, 1)
+        noAnimation = prefs.getBoolean(KEY_NO_ANIMATION, false)
     }
 
     fun save(context: Context, value: Int?) {
@@ -70,6 +75,11 @@ object ThemePrefs {
     fun saveNameLines(context: Context, value: Int) {
         nameLines = value
         context.getSharedPreferences(LocalePrefs.PREFS_NAME, Context.MODE_PRIVATE).edit().putInt(KEY_LINES, value).apply()
+    }
+
+    fun saveNoAnimation(context: Context, value: Boolean) {
+        noAnimation = value
+        context.getSharedPreferences(LocalePrefs.PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_NO_ANIMATION, value).apply()
     }
 
     /**

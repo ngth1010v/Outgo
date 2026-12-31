@@ -314,6 +314,8 @@
     <string name="setting_text_overflow_wrap">Continue on a new line</string>
     <string name="setting_max_lines">Maximum lines</string>
     <string name="setting_max_lines_unlimited">Unlimited</string>
+    <string name="setting_no_animation">Disable animations</string>
+    <string name="setting_no_animation_desc">For the best performance. Swiping between pages stays animated.</string>
     <string name="setting_language">Language</string>
     <string name="setting_currency">Currency</string>
     <string name="setting_date_format">Date</string>

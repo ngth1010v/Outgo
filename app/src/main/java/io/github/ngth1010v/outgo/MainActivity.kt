@@ -2,6 +2,7 @@ package io.github.ngth1010v.outgo
 
 import android.content.Context
 import android.os.Bundle
+import android.provider.Settings
 import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -9,9 +10,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import io.github.ngth1010v.outgo.data.backup.BackupManager
 import io.github.ngth1010v.outgo.ui.LocalAppContainer
 import io.github.ngth1010v.outgo.ui.nav.OutgoRoot
+import io.github.ngth1010v.outgo.ui.theme.AppMotion
 import io.github.ngth1010v.outgo.ui.theme.OutgoTheme
 import io.github.ngth1010v.outgo.ui.theme.isAppInDarkTheme
 import io.github.ngth1010v.outgo.util.LocalePrefs
@@ -26,6 +30,12 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(ThemePrefs.wrapFont(LocalePrefs.wrap(newBase)))
     }
 
+    override fun onStart() {
+        super.onStart()
+        AppMotion.system = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         // Switches off the plain-color "starting" theme (see themes.xml) and
         // into the real Material theme before the first Compose frame.
@@ -38,7 +48,8 @@ class MainActivity : ComponentActivity() {
         val openSetting = savedInstanceState == null &&
             intent.getBooleanExtra(BackupManager.EXTRA_RESTORED, false)
 
-        setContent {
+        // The default recomposer, except that AppMotion says how long animations take.
+        setContent(window.decorView.createLifecycleAwareWindowRecomposer(AppMotion, lifecycle)) {
             // System bar icons follow the app's light/dark pick, not only the phone's.
             val dark = isAppInDarkTheme()
             LaunchedEffect(dark) {

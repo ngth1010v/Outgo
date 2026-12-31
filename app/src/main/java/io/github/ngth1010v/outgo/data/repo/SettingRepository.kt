@@ -105,6 +105,14 @@ class SettingRepository(private val context: Context, private val settingDao: Se
         settingDao.set(SettingEntity(SettingKeys.NAME_LINES, (if (lines == Int.MAX_VALUE) 0 else lines).toString()))
     }
 
+    /** See [ThemePrefs.noAnimation]. */
+    fun observeNoAnimation(): Flow<Boolean> = settingDao.observe(SettingKeys.NO_ANIMATION).map { it == "1" }
+
+    suspend fun setNoAnimation(on: Boolean) {
+        ThemePrefs.noAnimation = on
+        setFlag(SettingKeys.NO_ANIMATION, on)
+    }
+
     suspend fun setLocale(languageTag: String) {
         settingDao.set(SettingEntity(SettingKeys.LOCALE, languageTag))
         // Mirrored to SharedPreferences so the next cold start can apply it in

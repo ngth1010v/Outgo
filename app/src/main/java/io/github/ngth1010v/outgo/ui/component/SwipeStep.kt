@@ -21,6 +21,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
+import io.github.ngth1010v.outgo.ui.theme.SwipeMotion
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -115,7 +116,7 @@ fun Modifier.swipeStep(level: SwipeLevel): Modifier {
             }
             val (owner, step) = ownerNow() ?: return@awaitEachGesture
             val moved = dx
-            scope.launch {
+            scope.launch(SwipeMotion) {
                 if (finished && abs(moved) > minDistance) {
                     step()
                     // The new content sits where it would in a pager: one width past the old one.
